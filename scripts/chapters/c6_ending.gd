@@ -4,7 +4,7 @@ extends Chapter
 ## final tem um arquivo em scripts/endings/, começa onde este o chama e termina na
 ## tela preta; "won" devolve a casa, para sair ou voltar pelo boneco.
 ##
-## Deixa em game.flags.ending o id do final e, na memória, finished e endings.
+## Deixa em game.flags.ending o id do final; o núcleo o guarda na memória.
 
 const Unsewing := preload("res://scripts/endings/unsewing.gd")
 const WallClock := preload("res://scripts/endings/wall_clock.gd")
@@ -90,6 +90,7 @@ func _set_house() -> void:
 	game.player.speed = Player.SPEED
 	game.player.set_physics_process(true)
 	game.player.camera.make_current()
+	game.apply_settings()
 	game.house.clear_props()
 	game.house.set_changed(false)
 	game.can_hide = false
@@ -133,9 +134,10 @@ func _wake_up() -> void:
 	await game.wait(3.0)
 
 
+## O armário em que ela acaba de achar você: a mesma regra do capítulo 5.
 func _last_closet() -> String:
-	var places: Array = game.flags.hideouts.filter(func(place: String) -> bool: return place.ends_with("WardrobeSpot") and game.hideouts.has_node(place))
-	return places[-1] if not places.is_empty() else "GuestWardrobeSpot"
+	var first: String = "" if game.flags.hideouts.is_empty() else game.flags.hideouts[0]
+	return first if first.ends_with("WardrobeSpot") and game.hideouts.has_node(first) else "KidsWardrobeSpot"
 
 
 ## A mensagem nova é uma só. As regras são de outros, de 2007: ela nunca pede nada.
@@ -516,7 +518,3 @@ func _finish(ending: String) -> void:
 	game.set_notes("")
 	game.flags.ending = ending
 	game.end_title = LAST_WORDS[ending]
-	var seen: Array = game.memory.get_or_add("endings", [])
-	if ending not in seen:
-		seen.append(ending)
-	game.memory.finished = true
