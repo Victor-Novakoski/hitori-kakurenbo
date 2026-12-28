@@ -5,7 +5,6 @@ extends Chapter
 func play() -> void:
 	game.advance_clock_to(75.0)
 	game.step = "volta"
-	game.set_notes("- voltar ao computador")
 	await game.call_to_computer()
 	await _last_talk()
 	await show_reflection()

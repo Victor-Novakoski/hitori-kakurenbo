@@ -10,8 +10,8 @@ const LIT := Color(1.0, 0.74, 0.42)
 const FIRST_THOUGHT: Array[String] = ["Uma luz acesa.\nDessas que se deixam de noite.", "A luz de novo.\nVocê tinha apagado."]
 ## Para quem fica: [segundos na sala, pensamento].
 const LINGER := [
-	[[24.0, "O chiado parece chuva no telhado."], [48.0, "Era aqui que se podia ficar.\nQuem estava na sala não valia."], [75.0, "Ninguém tem pressa."]],
-	[[24.0, "Nas noites de calor, vocês dormiam aqui.\nUm futon só, atravessado."], [48.0, "Você quase lembra da risada."], [75.0, "Ninguém tem pressa."]],
+	[[24.0, "O chiado parece chuva no telhado."], [48.0, "Era aqui que se podia ficar.\nQuem estava na sala não valia."], [75.0, "Ninguém tem pressa.\nA luz espera você apagar."]],
+	[[24.0, "Nas noites de calor, vocês dormiam aqui.\nUm futon só, atravessado."], [48.0, "Você quase lembra da risada."], [75.0, "Ninguém tem pressa.\nA luz espera você apagar."]],
 ]
 
 var lamp: Node3D
@@ -29,8 +29,9 @@ func play() -> void:
 	if not was.tv:
 		game.tv_sound.volume_db = -60.0
 		game.tv_sound.play()
-	create_tween().tween_property(game.tv_sound, "volume_db", -24.0, 3.0)
-	game.set_notes("- voltar para a sala da TV")
+	create_tween().tween_property(game.tv_sound, "volume_db", -13.0, 3.0)
+	# De longe só se ouve o chiado, e é ele que chama.
+	game.call_from(lamp.global_position, Callable(), "A TV voltou a chiar.\nTem uma luz acesa naquela sala.")
 	game.add_spot("respiro", lamp.global_position + Vector3.UP * 0.1, "Apagar a luz e continuar", game.remove_spot.bind("respiro"))
 	_stay()
 	while await game.spot_used != "respiro":
@@ -56,7 +57,8 @@ func _stay() -> void:
 		await game.next_frame()
 	if game.find_spot("respiro").is_empty():
 		return
-	game.set_notes("- apagar a luz, quando quiser continuar")
+	game.set_notes("")
+	create_tween().tween_property(game.tv_sound, "volume_db", -24.0, 2.0)
 	create_tween().tween_property(game.drone, "volume_db", -60.0, 4.0)
 	var index := clampi(after_round, 1, FIRST_THOUGHT.size()) - 1
 	game.think(FIRST_THOUGHT[index], 4.0)

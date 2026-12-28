@@ -23,14 +23,14 @@ func play() -> void:
 	begin()
 	await _take_cup()
 	if game.flags.swapped:
-		await search(6, false)
+		await search(4, false)
 	else:
 		await _teach_radar()
 		await _count()
 		if await hunt(fresh("round_2", VISITS)):
 			await _she_stops()
 		else:
-			await search(3, false)
+			await search(2, false)
 	game.must_stay_hidden = false
 	allow_hiding(false)
 	game.set_notes("")
@@ -52,12 +52,15 @@ func _house_returns() -> void:
 
 
 func _take_cup() -> void:
-	game.set_notes("- voltar à sala da TV")
 	water.put_down(TABLE)
+	game.call_from(TABLE, RoundSounds.glass, "Um copo tilintou na sala da TV.", 6.0)
 	await game.wait_for_spot("copo", TABLE + Vector3.UP * 0.05, "Pegar o copo")
 	game.set_notes("")
 	water.take()
-	game.think("Água com sal. Quem se esconde segura um gole na boca\ne não solta enquanto ela estiver perto.", 7.0)
+	if game.flags.swapped:
+		game.think("Água com sal, para quem se esconde.\nDessa vez não é você.", 6.0)
+	else:
+		game.think("Água com sal. Quem se esconde segura um gole na boca\ne não solta enquanto ela estiver perto.", 7.0)
 
 
 ## O boneco numa porta: perto dele a TV pulsa; quando ele some, ela sossega.
@@ -82,7 +85,7 @@ func _teach_radar() -> void:
 func _count() -> void:
 	game.step = "contando"
 	allow_hiding(true)
-	game.set_notes("- esconder-se")
+	game.call_from(Vector3.ZERO, Callable(), "Ela está contando.\nVocê ainda não se escondeu.")
 	await stay_far(14.0)
 	await count_aloud(Game.COUNT_WORDS)
 	game.set_notes("")

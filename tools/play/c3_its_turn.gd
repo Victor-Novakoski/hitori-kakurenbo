@@ -22,6 +22,7 @@ const BRANCHES := {
 	"r3_nao_olha": {"flags": {"round": 3, "gulps": 1}, "looks": false, "found": false},
 	"r3_sem_agua": {"flags": {"round": 3, "gulps": 0}, "style": "dry", "found": true},
 	"r3_no_aberto": {"flags": {"round": 3}, "style": "open", "found": true},
+	"r3_fechado": {"flags": {"round": 3, "gulps": 0, "hideouts": ["GuestWardrobeSpot", "KidsWardrobeSpot"]}, "style": "dry", "found": true},
 	"r3_trocado": {"flags": {"round": 3, "swapped": true}, "blind": true, "found": true},
 	"r3_trocado_sal": {"flags": {"round": 3, "swapped": true}, "style": "salt", "found": true},
 }
@@ -327,6 +328,7 @@ func _seek() -> void:
 	if search == null:
 		return
 	var place := search.place
+	check(place.global_position.length() < 20.0, "ela se esconde onde dá para chegar: %s" % place.name)
 	if plan.get("blind", false):
 		if _unseen.is_empty():
 			_unseen = search._wardrobes()

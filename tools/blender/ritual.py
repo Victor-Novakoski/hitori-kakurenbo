@@ -471,14 +471,16 @@ def skin(obj, joints, tips, materials):
     obj.data.materials.append(materials["Skin"])
 
 
-def nail_plate(kit, base, forward, up, width, length):
-    """Unha no dedo: placa curva deitada em [up], da raiz para [forward]."""
+def nail_plate(kit, base, forward, up, width, length, part=(0, 1)):
+    """Unha no dedo: placa curva deitada em [up], da raiz para [forward]. part é o
+    trecho que se quer, da raiz (0) à ponta (1)."""
     forward, up = forward.normalized(), up.normalized()
     side = forward.cross(up)
     up = side.cross(forward)
 
     def place(u, v):
         u = u * 2 - 1
+        v = part[0] + (part[1] - part[0]) * v
         narrow = math.sqrt(max(.04, 1 - max(0, .30 - v) ** 2 * 6))
         reach = length * (v - .10 * u * u * v + .08 * (1 - u * u) * v)
         return base + side * (u * width / 2 * narrow) + forward * reach + up * (.0014 * (1 - u * u) - .0004 - .0010 * v * v)
@@ -502,6 +504,10 @@ def sleeve(kit, start, end, radii):
     up = along.cross(side)
     middle = Vector(start).lerp(Vector(end), .10)
     kit.tube("Indigo", [middle + (side * math.cos(k * TAU / 22) + up * math.sin(k * TAU / 22)) * radii[0] * 1.05 for k in range(22)], .0014, 5, True)
+
+
+NAIL_WIDTHS = (.0106, .0112, .0104, .0086, .0128)
+NAIL_CUT = .76  # onde a tesoura corta o indicador, da raiz à ponta
 
 
 def ritual_hand_flat(materials):
@@ -529,11 +535,11 @@ def ritual_hand_flat(materials):
     shift = Vector((-.042, -.170, 0))
     skin(hand, joints, tips, materials)
     kit = Kit(1)
-    for points, width in zip(fingers, (.0106, .0112, .0104, .0086, .0128)):
+    for points, width in zip(fingers, NAIL_WIDTHS):
         a, b = Vector(points[-2][:3]), Vector(points[-1][:3])
         way = (b - a).normalized()
         up = (Vector((0, 0, 1)) - way * way.z).normalized()
-        nail_plate(kit, b + up * points[-1][3] * .93 - way * .0052, way, up, width, .0125)
+        nail_plate(kit, b + up * points[-1][3] * .93 - way * .0052, way, up, width, .0125, (0, NAIL_CUT if points is fingers[0] else 1))
     a, b = Vector(fingers[0][-2][:3]), Vector(fingers[0][-1][:3])
     way = (b - a).normalized()
     up = (Vector((0, 0, 1)) - way * way.z).normalized()
@@ -544,7 +550,8 @@ def ritual_hand_flat(materials):
     for obj in (hand, nails, cuff):
         obj.data.transform(Matrix.Translation(shift))
     kit = Kit(3)
-    crescent(kit, "Nail", .0100, .0024)
+    # A mesma placa do indicador, dali em diante: antes do corte não há emenda.
+    nail_plate(kit, Vector((0, -.0114, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)), NAIL_WIDTHS[0], .0125, (NAIL_CUT, 1))
     tip = kit.finish("NailTip", materials)
     base = b + up * fingers[0][-1][3] * .93 + way * .0062 + shift
     side = way.cross(up)

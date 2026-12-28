@@ -41,14 +41,14 @@ static func snip() -> AudioStreamWAV:
 		return Sfx.finish(samples, 0.62))
 
 
-## A agulha fura o pano esticado.
+## A agulha passa pelo pano: um roçar curto e seco.
 static func pierce() -> AudioStreamWAV:
 	return Sfx.one_of("pierce", 5, func() -> AudioStreamWAV:
 		var samples := Sfx._buffer(0.24)
-		Sfx.strike(samples, 0.0, [[150.0, 48.0, 0.7], [310.0, 75.0, 0.4], [820.0, 160.0, 0.2]], Sfx.vary(1.0, 0.1))
-		Sfx.hiss(samples, 0.0, 0.05, 500.0, 3500.0, 0.9, 0.001, 90.0)
-		Sfx.brush(samples, 0.03, 0.18, 900.0, 3800.0, 0.10, 0.25)
-		return Sfx.finish(samples, 0.62, 0.001))
+		# Só sopro, sem nota: qualquer tom grave aqui vira tambor.
+		Sfx.hiss(samples, 0.0, 0.09, 700.0, Sfx.vary(3200.0, 0.15), 0.8, 0.007, 48.0)
+		Sfx.brush(samples, 0.02, 0.2, 350.0, Sfx.vary(1700.0, 0.2), 0.45, 0.3)
+		return Sfx.finish(samples, 0.3, 0.003))
 
 
 ## A linha atravessando o pano: um raspar que sobe.
@@ -59,14 +59,14 @@ static func thread(seconds := 1.1) -> AudioStreamWAV:
 		return Sfx.finish(samples, 0.3))
 
 
-## A linha arranha fio por fio da trama, cada vez mais depressa. Os fios são golpes
-## bem curtos e desiguais, e por baixo o pano corre junto.
+## A linha corre pela trama: roçados de pano que se cobrem, um pouco mais agudos no
+## fim. Nada de golpes soltos, que soam como contas caindo.
 static func zip(samples: PackedFloat32Array, at: float, seconds: float, gain: float) -> void:
-	var time := 0.0
-	while time < seconds * 0.96:
-		var t := time / seconds
-		var force := gain * sin(PI * pow(t, 0.7))
-		Sfx.strike(samples, at + time, [[Sfx.vary(1500.0 + 1500.0 * t, 0.25), 420.0, force * Sfx.vary(0.7, 0.4)]])
-		time += Sfx.vary(1.0 / (70.0 + 110.0 * t), 0.3)
-	Sfx.brush(samples, at, seconds, 1000.0, 3600.0, gain * 0.4, 0.6)
-	Sfx.brush(samples, at, seconds, 200.0, 800.0, gain * 0.25, 0.5)
+	Sfx.brush(samples, at, seconds, 300.0, 1500.0, gain * 0.7, 0.5)
+	Sfx.brush(samples, at, seconds, 1300.0, 3800.0, gain * 0.35, 0.65)
+	var count := maxi(int(seconds * 7.0), 3)
+	for i in count:
+		var t := float(i) / count
+		var length := seconds / count * 1.9
+		var low := Sfx.vary(500.0 + 500.0 * t, 0.2)
+		Sfx.brush(samples, at + minf(seconds * t, seconds - length), length, low, low * 3.5, gain * Sfx.vary(0.5, 0.4), 0.45)

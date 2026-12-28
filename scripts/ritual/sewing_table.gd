@@ -135,7 +135,7 @@ func is_pouring() -> bool:
 func move_sack(present: bool, seconds: float) -> void:
 	_sack_pivot.visible = true
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_sack_pivot, "position", DOLL + (Vector3(0.03, 0.2, 0.0) if present else Vector3(0.35, 0.5, -0.02)), seconds)
+	tween.tween_property(_sack_pivot, "position", DOLL + (Vector3(0.008, 0.2, 0.018) if present else Vector3(0.35, 0.5, -0.02)), seconds)
 	await tween.finished
 	_sack_pivot.visible = present
 
@@ -315,15 +315,16 @@ func _grain_mesh() -> Mesh:
 
 func _build_grains() -> void:
 	add_child(_grains)
-	_grains.position = DOLL + Vector3(0.022, 0.19, 0.0)
+	# Em cima do meio do rasgo.
+	_grains.position = DOLL + Vector3(0.002, 0.19, 0.018)
 	_grains.mesh = _grain_mesh()
 	_grains.emitting = false
 	_grains.amount = 150
 	_grains.lifetime = 0.17
 	_grains.local_coords = false
 	_grains.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	_grains.emission_sphere_radius = 0.008
-	_grains.direction = Vector3(-0.15, -1.0, 0.1)
+	_grains.emission_sphere_radius = 0.006
+	_grains.direction = Vector3(-0.05, -1.0, 0.05)
 	_grains.spread = 4.0
 	_grains.initial_velocity_min = 0.1
 	_grains.initial_velocity_max = 0.3

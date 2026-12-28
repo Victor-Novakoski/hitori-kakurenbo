@@ -80,6 +80,7 @@ func _catalog() -> void:
 	_add("beside_you", Use.SCARE, -4.0, RoundSounds.beside_you, false)
 	_add("gulp", Use.HAND, -9.0, RoundSounds.gulp)
 	_add("splash", Use.HAND, -3.0, RoundSounds.splash)
+	_add("glass", Use.ALERT, _far(-4.0, 6.0, 5.0), RoundSounds.glass)
 	_add("heart", Use.HAND, -3.0, RoundSounds.heart, false)
 	_add("creak", Use.ALERT, _far(0.0, 4.0, 3.0), RoundSounds.creak)
 	_add("pour", Use.HAND, -11.0, RitualSfx.pour, false)

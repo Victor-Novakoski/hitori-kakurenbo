@@ -143,7 +143,6 @@ func _last_closet() -> String:
 
 ## A mensagem nova é uma só. As regras são de outros, de 2007: ela nunca pede nada.
 func _read_topic() -> void:
-	game.set_notes("- ler a mensagem no computador")
 	await game.call_to_computer()
 	game.set_notes("")
 	await _sit_and_read(true)
@@ -481,7 +480,7 @@ func _after_victory() -> String:
 	_tub_label = ""
 	game.step = "depois"
 	game.think("Acabou.", 4.0)
-	game.set_notes("- sair de casa")
+	game.call_from(DOOR, DollEyesSound.wood_creak, "A porta da frente está destrancada.", 11.0)
 	_update_spots()
 	game.add_spot("porta", DOOR, "Sair", _touch_door)
 	game.add_note("costura", SEWING, "Olhar", "Não há mais nada para desfazer.")

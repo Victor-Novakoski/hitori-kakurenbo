@@ -153,7 +153,7 @@ func _try_everything(past: Past) -> void:
 		check(past.quiet == mini(count, Past.QUIETEST), "a casa se cala depois de %s: %d" % [id, past.quiet])
 		check(game.step == "medo" and game.player.can_walk and game.black.color.a < 0.1, "tentar %s não prende" % id)
 		await shot("2007_tentou_" + id)
-	check("sair" in game._notes.text, "a lista diz para sair")
+	check("porta da frente" in game.reminder, "a porta chama para sair: " + game.reminder)
 
 
 ## Aperta [E] até o passo [param step], com uma foto antes de cada aperto.

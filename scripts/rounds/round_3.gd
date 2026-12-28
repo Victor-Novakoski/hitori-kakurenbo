@@ -20,13 +20,13 @@ func play() -> void:
 	begin()
 	water.take()
 	if game.flags.swapped:
-		await search(5, true)
+		await search(3, true)
 	else:
 		await _rules_change()
 		if await hunt(fresh("round_3", VISITS)) and await _hidden_at_last():
 			await _beside_you()
 		else:
-			await search(2, true)
+			await search(1, true)
 	game.must_stay_hidden = false
 	allow_hiding(false)
 	game.set_notes("")
@@ -52,7 +52,7 @@ func _rules_change() -> void:
 	game.say("")
 	game.step = "contando"
 	allow_hiding(true)
-	game.set_notes("- esconder-se")
+	game.call_from(Vector3.ZERO, Callable(), "Você ainda não se escondeu.")
 	await stay_far(13.0)
 	await count_aloud(Game.COUNT_WORDS.slice(0, SHORT_COUNT))
 	game.set_notes("")
@@ -63,7 +63,7 @@ func _rules_change() -> void:
 func _hidden_at_last() -> bool:
 	while true:
 		game.step = "ultima_espera"
-		game.set_notes("- esconder-se")
+		game.call_from(Vector3.ZERO, Callable(), "Você ainda não se escondeu.")
 		var time := 0.0
 		while time < 35.0 and not game.player.is_hidden:
 			time += get_process_delta_time()

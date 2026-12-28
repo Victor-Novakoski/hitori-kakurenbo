@@ -21,6 +21,9 @@ func play() -> void:
 		game.drop_part(part)
 	for number in range(first, ROUNDS.size() + 1):
 		game.flags.round = number
+		# Quem fecha o jogo no meio volta nesta rodada, e não na primeira.
+		if number > 1:
+			game.save_checkpoint()
 		if number > 1:
 			await game.diary.rest(number - 1)
 		await run_part(ROUNDS[number - 1])
@@ -58,7 +61,8 @@ func _settle_first_round() -> void:
 ## Da varanda que chama até as portas abrirem de novo, no oitavo corredor.
 func _house_changes() -> void:
 	game.step = "mudar"
-	game.set_notes("- seguir as batidas até a varanda")
+	# Só as batidas chamam.
+	game.set_notes("")
 	_call_to_ring()
 	while game.player.is_hidden or not game.house.is_well_inside(game.player.global_position):
 		await game.next_frame()

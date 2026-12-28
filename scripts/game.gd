@@ -67,6 +67,8 @@ const LIGHT := {
 }
 const REACH := 1.5
 const WORLD_BUS := "World"
+## Segundos sem avançar até call_from() lembrar o jogador.
+const REMIND_AFTER := 32.0
 ## Minutos da história entre as 3h e as 5h.
 const CLOCK_END := 120.0
 const TEST_MEMORY := "user://memory_test.json"
@@ -117,6 +119,10 @@ var _calling := false
 var _call_number := 0
 var _clock_speed := 0.0
 var _fixed_hint := ""
+## Muda a cada set_notes() e call_from(): o chamado antigo vê e para.
+var _call_turn := 0
+## O lembrete do chamado de agora, ou "".
+var reminder := ""
 var _set_aside: Array[Dictionary] = []
 var _spots_suspended := false
 var _thought_tween: Tween
@@ -359,18 +365,20 @@ func _play_from(first: int) -> void:
 		open_eyes(1.5)
 	for number in range(first, CHAPTERS.size() + 1):
 		chapter = number
-		_save_checkpoint()
+		save_checkpoint()
 		diary.prepare(number)
 		var part := make_part(CHAPTERS[number - 1])
 		await part.play()
 		drop_part(part)
 		set_hint("")
+		set_notes("")
 		resume_spots()
 	_finish()
 
 
+## O começo do capítulo, ou de um trecho dele que as flags sabem retomar.
 ## Sem left_at: a hora da última visita ainda vai ser usada na conversa.
-func _save_checkpoint() -> void:
+func save_checkpoint() -> void:
 	var saves: Dictionary = memory.get_or_add("saves", {})
 	saves[str(chapter)] = {"flags": flags.duplicate(true), "clock": clock}
 	memory.chapter = chapter
@@ -683,9 +691,38 @@ func show_center(text: String) -> void:
 	_center.visible = not text.is_empty()
 
 
-## O que fazer agora, no canto da tela. "" limpa.
+## O que fazer agora, no canto da tela. Só até a contagem do capítulo 2: depois disso
+## quem guia é o som (call_from). "" limpa a lista e cala o chamado.
 func set_notes(text: String) -> void:
 	_notes.text = text
+	reminder = ""
+	_call_turn += 1
+
+
+## Chama o jogador até [param at] com [param sound] (função que devolve um som; vazia,
+## não toca nada), a cada [param every] segundos. Quem demora ouve o pensamento
+## [param hint]. Vale até set_notes("") ou outro chamado. Não precisa de await.
+func call_from(at: Vector3, sound: Callable, hint := "", every := 7.0, volume := -4.0) -> void:
+	set_notes("")
+	reminder = hint
+	var turn := _call_turn
+	var until_sound := 2.0
+	var until_reminder := REMIND_AFTER
+	while turn == _call_turn:
+		await next_frame()
+		if turn != _call_turn:
+			return
+		if busy or seated:
+			continue
+		var delta := get_process_delta_time()
+		until_sound -= delta
+		until_reminder -= delta
+		if until_sound <= 0.0 and sound.is_valid():
+			until_sound = every
+			play_at(sound.call(), at, volume, 6.0)
+		if until_reminder <= 0.0 and not hint.is_empty() and _thought.modulate.a < 0.05:
+			until_reminder = REMIND_AFTER * 1.5
+			think(hint, 5.5)
 
 
 ## Dica embaixo da tela, no lugar das que o jogo mostra sozinho, até set_hint("").
