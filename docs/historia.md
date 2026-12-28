@@ -46,9 +46,9 @@ Decidido em 28/12/2026. Casa térrea antiga, numa cidade pequena fictícia.
   ("já posso ir?") e quem se esconde responde *mada da yo* ("ainda não") ou
   *mou ii yo* ("pode vir"). Ela pergunta o jogo inteiro. *Mou ii yo* também pode
   ser "já está tudo bem": é a frase do final secreto.
-- **O final principal:** a voz dela diz *watashi no kachi* ("eu venci") junto.
-- Fórum fictício, sem usar o nome real. Textos em português, falas-chave em
-  japonês com legenda; revisar com alguém que fale japonês.
+- **O final principal:** a frase dela aparece em japonês, 私の勝ち ("eu venci").
+- Fórum fictício, sem usar o nome real. Textos em português, frases-chave em
+  japonês com tradução; revisar com alguém que fale japonês.
 
 ## Os 3 sustos grandes
 1. **Armário:** a TV indica segurança, e o boneco está ao seu lado.
@@ -63,8 +63,8 @@ boneco, a cena do armário se repete invertida: quem assusta é o jogador.
 ## Finais
 | Final | Como chegar (proposta) | O que acontece |
 |---|---|---|
-| **Eu venci** (principal) | Encerrar o ritual pela regra | Na terceira vez, a voz dela fala junto. Quem venceu foi ela: achou você. Corte para o escuro e uma contagem até 10 |
-| Queimar | Encerrar e voltar para queimar o boneco | Você se salva e ouve a voz dela no fogo |
+| **Eu venci** (principal) | Encerrar o ritual pela regra | Na terceira vez, a frase dela se escreve junto com a sua. Quem venceu foi ela: achou você. Tela preta e uma contagem até 10, em texto |
+| Queimar | Encerrar e voltar para queimar o boneco | Você se salva, e a última mensagem dela chega enquanto o boneco queima |
 | Trocar de lugar | Descobrir a verdade da unha e pôr a sua | Ela sai; a última cena é vista de dentro da banheira |
 | Passou das 2 horas | Deixar o relógio da história zerar | Amanhece normal, com chuvisco em todas as TVs da rua |
 | Não brincar (secreto) | Saber a verdade, nunca ter usado o sal nela e desfazer a costura | Você tira a unha e pede desculpa. Único final em paz |
@@ -74,6 +74,24 @@ boneco, a cena do armário se repete invertida: quem assusta é o jogador.
 - O relógio é da história, não do mundo real: pausar não prejudica.
 - Depois do primeiro final, dá para recomeçar da última parte.
 - Todos usam a mesma casa, para o custo continuar baixo.
+
+## Sem vozes
+Decidido em 28/12/2026: o jogo é só com texto e som.
+
+- **Você** não fala: está com água salgada na boca.
+- **Ela** tem letra própria, de criança e torta. O jogador aprende a reconhecer.
+- **O chamado** vem de três batidas na madeira, com o texto *mou ii kai?* perto
+  de onde o som saiu.
+- **"Eu venci"** é escrito pelo jogador, letra por letra. Na terceira vez, a
+  frase começa a se escrever sozinha, na letra dela.
+- **Fórum:** "digitando...", pausa, a mensagem apagada e outra no lugar.
+- O medo vem do som: chiado, madeira, água, respiração, silêncio.
+
+Se um dia houver voz, no máximo sussurros curtos. Opção vista:
+[VOICEVOX](https://voicevox.hiroshiba.jp/term/), grátis, roda no Linux, pede
+crédito, e cada personagem tem termos próprios (não lidos). O
+[Amitaro](https://amitaro.net/voice/voice_rule/) permite jogos, mas proíbe gore
+e obra com classificação indicativa, então não serve bem aqui.
 
 ## Em aberto
 Nome do jogo, 2D ou 3D (sugestão: 3D, primeira pessoa) e nomes. Sugestão: Haru
