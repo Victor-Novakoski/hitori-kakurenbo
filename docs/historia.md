@@ -112,7 +112,7 @@ perder. O principal: a história, o computador e as mensagens ficaram de fora.
 **Conclusão:** três protótipos ajustaram um pega-pega. O medo tem de vir da
 história e da dúvida, não da perseguição.
 
-**Trecho da história (28/12/2026, a testar), ~10 min:** filme não
+**Trecho da história (28/12/2026), ~10 min:** filme não
 dá medo porque "não é comigo" e porque é óbvio. Regras que saíram daí:
 - O jogo usa o que o jogador faz: nome digitado, quantas vezes furou, se mentiu,
   se olhou para trás, onde se escondeu, se fechou o jogo no meio.
@@ -121,6 +121,13 @@ dá medo porque "não é comigo" e porque é óbvio. Regras que saíram daí:
 - A varanda vira um corredor sem saída que muda a cada quina.
 - O boneco aparece poucas vezes e nunca persegue.
 - A memória fica em `user://memory.json`, só no computador de quem joga.
+
+**Retorno:** primeiro que funcionou. Criou tensão e ambiente; surpreenderam o
+texto que se escreve sozinho e a casa que muda; interagir com a casa divertiu.
+Problemas: escuro demais, difícil achar o computador, perdido entre o
+esconderijo e o corredor, gráficos ruins. Corrigido em seguida: luz do celular,
+monitor que ilumina e pulsa, lista do que fazer, batidas que chamam até a
+varanda, materiais e detalhes da casa. Falta a arte do boneco e dos móveis.
 
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o

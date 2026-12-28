@@ -23,9 +23,9 @@ const HIDEOUT_NAMES := {
 }
 ## Luz de cada momento: [cômodos, luz ambiente].
 const LIGHT := {
-	Mood.SAFE: [3.2, 0.75],
-	Mood.RITUAL: [0.75, 0.18],
-	Mood.DARK: [0.24, 0.09],
+	Mood.SAFE: [3.8, 1.0],
+	Mood.RITUAL: [0.95, 0.24],
+	Mood.DARK: [0.34, 0.12],
 	Mood.MAZE: [1.6, 0.16],
 }
 
@@ -50,6 +50,7 @@ var _hideout: Marker3D
 var _stand_position := Vector3.ZERO
 var _echo_steps := false
 var _quit_armed := false
+var _has_light := false
 var _thought_tween: Tween
 var _low_pass: AudioEffectLowPassFilter
 var _base_energy := {}
@@ -60,6 +61,9 @@ var _base_energy := {}
 @onready var terminal: Terminal = $Ui/Terminal
 @onready var _seat: Marker3D = $House/ComputerSeat
 @onready var _hideouts: Node3D = $House/Hideouts
+@onready var _phone: SpotLight3D = $Player/Camera/PhoneLight
+@onready var _computer_light: OmniLight3D = $House/ComputerLight
+@onready var _lamp: MeshInstance3D = $House/PaperLamp
 @onready var _paper: MeshInstance3D = $House/ShojiPaper
 @onready var _tv_screen: MeshInstance3D = $House/TvScreen
 @onready var _tv_sound: AudioStreamPlayer3D = $House/TvScreen/Static
@@ -131,6 +135,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		interacted.emit()
 		_interact()
+	elif event.is_action_pressed("light") and _has_light and not _seated and not _busy:
+		_phone.visible = not _phone.visible
+		_play(Sfx.key_click(), -8.0)
 	elif event.is_action_pressed("restart") and step == "fim":
 		get_tree().reload_current_scene()
 	elif event.is_action_pressed("ui_cancel"):
@@ -357,6 +364,14 @@ func _update_notes() -> void:
 			_notes.text = "- ligar a TV e apagar as luzes"
 		"procurar":
 			_notes.text = "- achar %s" % doll_name
+		"furando":
+			_notes.text = "- furar %s e sair do banheiro" % doll_name
+		"furou":
+			_notes.text = "- ler a mensagem no computador"
+		"mudar":
+			_notes.text = "- seguir as batidas até a varanda"
+		"volta":
+			_notes.text = "- voltar ao computador"
 		_:
 			_notes.text = ""
 
@@ -440,6 +455,9 @@ func _count_to_ten() -> void:
 	player.can_look = true
 	_busy = false
 	step = "procurar"
+	_has_light = true
+	_phone.visible = true
+	_think("Só a luz do celular.  [F] liga e desliga", 6.0)
 	$House/Knife.visible = true
 	_remove_spot("banheira")
 	_add_spot("furar", Vector3(7.4, 0.55, -7.35), "Achei você, %s" % doll_name, _find_doll)
@@ -477,6 +495,7 @@ func _watch_leaving_tub() -> void:
 	while player.global_position.distance_to(doll.global_position) < 3.4 or doll.is_seen():
 		await get_tree().process_frame
 	step = "furou"
+	_update_notes()
 	doll.vanish()
 	$House/Knife.visible = false
 	_remove_spot("furar")
@@ -490,6 +509,7 @@ func _watch_leaving_tub() -> void:
 
 func _second_talk() -> void:
 	step = "conversa"
+	_update_notes()
 	_sit_down()
 	await terminal.pause(1.5)
 	if stabs == 1:
@@ -550,6 +570,8 @@ func _hide_and_seek(seconds: float) -> void:
 	_tv_sound.volume_db = -12.0
 	_set_mood(Mood.RITUAL)
 	step = "mudar"
+	_update_notes()
+	_call_to_ring()
 	_wait_for_ring()
 
 
@@ -635,11 +657,30 @@ func _walk_sound(from: Vector3, to: Vector3, count: int) -> void:
 
 # --- A casa muda ------------------------------------------------------------
 
+## Batidas na madeira da varanda, no ponto mais perto do jogador.
+func _call_to_ring() -> void:
+	await _wait(2.5)
+	while is_inside_tree() and step == "mudar":
+		var at := player.global_position
+		var ring := ChangingHouse.RING
+		if absf(at.x) > absf(at.z):
+			at = Vector3(signf(at.x) * ring, 1.0, clampf(at.z, -ring, ring))
+		else:
+			at = Vector3(clampf(at.x, -ring, ring), 1.0, signf(at.z) * ring)
+		for i in 3:
+			_knock.stream = Sfx.knock()
+			_knock.global_position = at
+			_knock.play()
+			await _wait(0.55)
+		await _wait(5.0)
+
+
 func _wait_for_ring() -> void:
 	while player.is_hidden or not house.is_well_inside(player.global_position):
 		await get_tree().process_frame
 	# Dentro da varanda, a luz falha um instante. Quando volta, é outra casa.
 	step = "labirinto"
+	_update_notes()
 	_light = [0.0, 0.0]
 	await _wait(0.2)
 	house.set_changed(true)
@@ -673,6 +714,7 @@ func _on_corridor(count: int) -> void:
 		8:
 			house.open_doors()
 			step = "volta"
+			_update_notes()
 			_ping.play()
 			_ring_until_answered()
 
@@ -695,6 +737,7 @@ func _doll_in_corridor() -> void:
 
 func _last_talk() -> void:
 	step = "conversa"
+	_update_notes()
 	_sit_down()
 	_drone.stop()
 	await terminal.pause(2.0)
@@ -791,7 +834,12 @@ func _update_light(_delta: float) -> void:
 	for light: Light3D in _base_energy:
 		light.light_energy = _base_energy[light] * _light[0] * noise
 	(_paper.material_override as StandardMaterial3D).emission_energy_multiplier = 0.26 * minf(_light[0], 1.0) * noise
+	(_lamp.material_override as StandardMaterial3D).emission_energy_multiplier = 0.5 * _light[0] * noise
 	_environment.ambient_light_energy = _light[1]
+	# O monitor não depende da luz da casa e pulsa quando há mensagem.
+	var calling := step in ["chegada", "furou", "volta"] and not _seated
+	_computer_light.light_energy = 0.8 + (1.1 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)) if calling else 0.0)
+	_phone.light_energy = 0.0 if player.is_hidden or _light[0] <= 0.0 else 1.6 * randf_range(0.95, 1.0)
 
 
 func _think(text: String, seconds: float) -> void:

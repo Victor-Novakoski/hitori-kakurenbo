@@ -8,7 +8,7 @@ minutos da história.
 
     godot --path .
 
-WASD anda, mouse olha, E interage, Esc duas vezes sai. Melhor com fone.
+WASD anda, mouse olha, E interage, F liga a luz do celular, Esc duas vezes sai. Melhor com fone.
 
 O jogo guarda o nome digitado e algumas escolhas em `user://memory.json`, só no
 seu computador. Apague o arquivo para começar do zero.
