@@ -11,9 +11,14 @@ const RATE := 22050
 ## Um susto nunca passa disto, em nenhum ponto.
 const SCARE_CEILING := 0.7
 
+## Ligado enquanto HouseAmbience gera os sons por fora: nesse meio tempo, a linha
+## principal repete uma versão pronta em vez de parar para fazer outra.
+static var is_warming := false
+
 static var _versions := {}
 static var _lock := Mutex.new()
-## Sorteio só dos sons, para não mexer no do jogo.
+## Sorteio só dos sons, para não mexer no do jogo. Várias linhas de execução usam:
+## só por _roll() e _fork().
 static var _dice := RandomNumberGenerator.new()
 
 
@@ -55,9 +60,9 @@ static func rice() -> AudioStreamWAV:
 	return one_of("rice", 4, func() -> AudioStreamWAV:
 		var samples := _buffer(1.3)
 		for grain in 17:
-			var at := 0.02 + 0.8 * pow(_dice.randf(), 1.4)
-			var pitch := _dice.randf_range(2100.0, 4300.0)
-			var loudness := _dice.randf_range(0.3, 1.0)
+			var at := 0.02 + 0.8 * pow(_roll(0.0, 1.0), 1.4)
+			var pitch := _roll(2100.0, 4300.0)
+			var loudness := _roll(0.3, 1.0)
 			# Cada grão quica: mais baixo e mais junto a cada vez.
 			for bounce in 3:
 				strike(samples, at, [[pitch, 480.0, loudness], [pitch * 0.43, 300.0, loudness * 0.4]])
@@ -140,16 +145,21 @@ static func stab() -> AudioStreamWAV:
 static func one_of(key: String, count: int, make: Callable) -> AudioStreamWAV:
 	_lock.lock()
 	var made: Array = _versions.get_or_add(key, [])
-	if made.size() >= count:
+	var is_enough := made.size() >= count
+	if is_warming and not made.is_empty() and OS.get_thread_caller_id() == OS.get_main_thread_id():
+		is_enough = true
+	if is_enough:
 		# As usadas vão para o fim, e a última não entra no sorteio.
-		var stream: AudioStreamWAV = made.pop_at(_dice.randi_range(0, maxi(count - 2, 0)))
+		var stream: AudioStreamWAV = made.pop_at(_dice.randi_range(0, maxi(made.size() - 2, 0)))
 		made.append(stream)
 		_lock.unlock()
 		return stream
 	_lock.unlock()
 	var stream: AudioStreamWAV = make.call()
 	_lock.lock()
-	made.append(stream)
+	# Outra linha pode ter completado a conta enquanto esta gerava.
+	if made.size() < count:
+		made.append(stream)
 	_lock.unlock()
 	return stream
 
@@ -162,19 +172,19 @@ static func make_together(sounds: Array[Callable]) -> void:
 
 ## [param value] mais ou menos uma fração [param amount] dele.
 static func vary(value: float, amount: float) -> float:
-	return value * _dice.randf_range(1.0 - amount, 1.0 + amount)
+	return value * _roll(1.0 - amount, 1.0 + amount)
 
 
 ## Verdadeiro em [param odds] das vezes, de 0 a 1.
 static func chance(odds: float) -> bool:
-	return _dice.randf() < odds
+	return _roll(0.0, 1.0) < odds
 
 
 ## Um golpe em algo que ressoa. [param modes]: [Hz, quão rápido some, força].
 static func strike(samples: PackedFloat32Array, at: float, modes: Array, size := 1.0) -> void:
 	var start := int(at * RATE)
 	for mode: Array in modes:
-		var turn := TAU * float(mode[0]) * size * _dice.randf_range(0.985, 1.015) / RATE
+		var turn := TAU * float(mode[0]) * size * _roll(0.985, 1.015) / RATE
 		var keep := exp(-float(mode[1]) / RATE)
 		var pull := 2.0 * keep * cos(turn)
 		var loss := keep * keep
@@ -211,10 +221,11 @@ static func brush(samples: PackedFloat32Array, at: float, seconds: float, low: f
 	shape.resize(count)
 	var tremble := 1.0
 	var wanted := 1.0
+	var dice := _fork()
 	for i in count:
 		var t := float(i) / count
 		if i % 400 == 0:
-			wanted = _dice.randf_range(0.55, 1.0)
+			wanted = dice.randf_range(0.55, 1.0)
 		tremble += (wanted - tremble) * 0.004
 		var side := t / peak if t < peak else (1.0 - t) / (1.0 - peak)
 		shape[i] = gain * tremble * side * side * (3.0 - 2.0 * side)
@@ -224,8 +235,8 @@ static func brush(samples: PackedFloat32Array, at: float, seconds: float, low: f
 ## [param count] estalinhos soltos ao longo de [param seconds].
 static func grains(samples: PackedFloat32Array, at: float, seconds: float, count: int, low: float, high: float, decay: float, gain: float) -> void:
 	for grain in count:
-		var start := at + _dice.randf() * seconds
-		strike(samples, start, [[_dice.randf_range(low, high), vary(decay, 0.3), gain * pow(_dice.randf(), 1.8)]])
+		var start := at + _roll(0.0, seconds)
+		strike(samples, start, [[_roll(low, high), vary(decay, 0.3), gain * pow(_roll(0.0, 1.0), 1.8)]])
 
 
 ## Gota: a bolha sobe de tom enquanto some.
@@ -246,7 +257,7 @@ static func groan(samples: PackedFloat32Array, at: float, seconds: float, pitch:
 	var time := 0.0
 	while time < seconds:
 		var t := time / seconds
-		var force := gain * sin(PI * t) * _dice.randf_range(0.5, 1.0)
+		var force := gain * sin(PI * t) * _roll(0.5, 1.0)
 		strike(samples, at + time, [[pitch, 150.0, force], [pitch * 1.83, 210.0, force * 0.5], [pitch * 2.9, 320.0, force * 0.22]], 1.0 + 0.12 * t)
 		time += vary(1.0 / (rate * (0.55 + 0.9 * sin(PI * t))), 0.25)
 
@@ -300,8 +311,10 @@ static func _noise(samples: PackedFloat32Array, at: float, low: float, high: flo
 	var once := 0.0
 	var twice := 0.0
 	var slow := 0.0
+	# Um sorteio por chamada: travar o comum a cada amostra custaria caro.
+	var dice := _fork()
 	for i in mini(shape.size(), samples.size() - start):
-		once += (_dice.randf_range(-1.0, 1.0) - once) * smooth
+		once += (dice.randf_range(-1.0, 1.0) - once) * smooth
 		twice += (once - twice) * smooth
 		slow += (twice - slow) * drift
 		samples[start + i] += (twice - slow) * makeup * shape[i]
@@ -315,6 +328,21 @@ static func _level(samples: PackedFloat32Array, peak: float) -> void:
 	var scale := peak / maxf(highest, 0.0001)
 	for i in samples.size():
 		samples[i] *= scale
+
+
+static func _roll(from: float, to: float) -> float:
+	_lock.lock()
+	var value := _dice.randf_range(from, to)
+	_lock.unlock()
+	return value
+
+
+static func _fork() -> RandomNumberGenerator:
+	var dice := RandomNumberGenerator.new()
+	_lock.lock()
+	dice.seed = _dice.randi()
+	_lock.unlock()
+	return dice
 
 
 static func _buffer(seconds: float) -> PackedFloat32Array:

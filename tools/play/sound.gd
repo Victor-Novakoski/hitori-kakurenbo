@@ -12,6 +12,9 @@ func play() -> void:
 	while house._loops.is_empty() and Time.get_ticks_msec() < limit:
 		await secs(0.5)
 	check(house._loops.size() == HouseAmbience.LOOPS.size(), "os sons da casa ficaram prontos")
+	check(not Sfx.is_warming, "o aquecimento acabou")
+	for key: String in ["chime", "grab", "altar_bell", "sewing_machine"]:
+		check(Sfx._versions.has(key), "o aquecimento deixou pronto: " + key)
 	await _rises("com a casa parada")
 	for source in house._loops:
 		check(source.playing and source.bus == Game.WORLD_BUS, "toca no canal da casa: %s" % source.global_position)

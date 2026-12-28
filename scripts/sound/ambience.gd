@@ -46,6 +46,7 @@ var _reverb: AudioEffectReverb
 func _ready() -> void:
 	# Ler uma folha para o jogo, mas não o ambiente. Ver _process().
 	process_mode = PROCESS_MODE_ALWAYS
+	Sfx.is_warming = true
 	_making = WorkerThreadPool.add_task(_warm, false, "sons")
 	_step.add_stream(0, StepSounds.step(StepSounds.floor_at(game.player.global_position)))
 	_step.random_volume_offset_db = 1.5
@@ -57,15 +58,14 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	# Sair no meio espera só o som que está sendo feito.
 	_is_closing = true
-	if _making != -1:
-		WorkerThreadPool.wait_for_task_completion(_making)
+	_finish_warming()
 
 
 func _process(delta: float) -> void:
 	if _making != -1 and WorkerThreadPool.is_task_completed(_making):
-		WorkerThreadPool.wait_for_task_completion(_making)
-		_making = -1
+		_finish_warming()
 		_start_loops()
 	var is_paused := get_tree().paused and game.drone.process_mode != PROCESS_MODE_ALWAYS
 	for source in _loops:
@@ -80,6 +80,14 @@ func _process(delta: float) -> void:
 	_follow_floor(delta)
 	if level > 0.9:
 		_sing(delta)
+
+
+func _finish_warming() -> void:
+	if _making == -1:
+		return
+	WorkerThreadPool.wait_for_task_completion(_making)
+	_making = -1
+	Sfx.is_warming = false
 
 
 ## Quanto da casa se deve ouvir agora.
@@ -179,6 +187,19 @@ func _warm() -> void:
 		[RoundSounds.creak, 4], [RoundSounds.gulp, 4], [RoundSounds.splash, 4], [RoundSounds.heart, 1], [RoundSounds.beside_you, 1],
 		[NIGHT.clock, 1], [NIGHT.frogs, 2], [NIGHT.small_shoe, 5], [NIGHT.cloth, 4], [NIGHT.thread, 4], [NIGHT.water, 3],
 		[NIGHT.sliding_door.bind(1.4, false), 1], [NIGHT.sliding_door.bind(3.2, true), 1], [NIGHT.ringback, 1],
+		# Sons do capítulo 2 ao fim, na ordem em que o jogo chega a eles.
+		[Sfx.sting, 1], [NIGHT.fridge, 1], [RitualSfx.rustle.bind(0.7), 4], [RitualSfx.rustle.bind(2.6), 4],
+		[DollEyesSound.cloth_step, 4], [DollEyesSound.drip, 4], [DollEyesSound.crickets, 1], [DollEyesSound.wood_creak, 4],
+		[DollEyesSound.sliding_door, 1], [DollEyesSound.sewing_machine, 1], [DollEyesSound.cicadas, 1], [DollEyesSound.rain, 1],
+		[DollEyesSound.cup_break, 1], [DollEyesSound.tape, 3], [DollEyesSound.wind, 1], [DollEyesSound.altar_bell, 1],
+		[EndingSounds.chime, 1], [EndingSounds.finger, 4], [EndingSounds.grab, 1], [EndingSounds.rice_pop, 5],
+		[EndingSounds.fire, 1], [EndingSounds.birds, 1], [EndingSounds.underwater, 1],
+		[NIGHT.sliding_door.bind(1.6, true), 1], [NIGHT.sliding_door.bind(1.4, true), 1],
+		[NIGHT.sliding_door.bind(1.2, false), 1], [NIGHT.sliding_door.bind(1.0, true), 1], [DiarySound.paper.bind(0.45), 5],
+		# A linha da costura: cada puxada dura de 1,6 a 2 segundos, e a volta menos.
+		[RitualSfx.thread.bind(0.5), 3], [RitualSfx.thread.bind(1.5), 3], [RitualSfx.thread.bind(1.6), 3],
+		[RitualSfx.thread.bind(1.7), 3], [RitualSfx.thread.bind(1.8), 3], [RitualSfx.thread.bind(1.9), 3],
+		[RitualSfx.thread.bind(2.0), 3],
 	])
 	for job in jobs:
 		for i: int in job[1]:
