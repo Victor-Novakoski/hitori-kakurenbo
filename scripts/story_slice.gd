@@ -30,6 +30,12 @@ const LIGHT := {
 	Mood.MAZE: [0.55, 0.15],
 }
 
+## Futons, almofada e lago: não barram o passo, mas esconderiam as pegadas.
+const SOFT_FLOOR: Array[Rect2] = [
+	Rect2(4.6, -1.8, 1.2, 1.8), Rect2(4.5, 0.1, 1.6, 2.0), Rect2(-6.1, 0.1, 1.6, 2.0),
+	Rect2(2.55, 6.55, 0.7, 0.7), Rect2(-2.5, 0.0, 2.0, 1.8),
+]
+
 var step := "chegada"
 var memory := {}
 var your_name := ""
@@ -39,6 +45,8 @@ var used_own_nail := false
 var looked := 0
 var door_locked := false
 var hidden_in := ""
+## Quem não se esconde é achado e vira quem procura: daí em diante, ela se esconde.
+var swapped := false
 var outcome := -1
 
 var _mood := Mood.SAFE
@@ -523,9 +531,11 @@ func _second_talk() -> void:
 	else:
 		await terminal.her("%s vezes." % _number_word(stabs), 1.4)
 		await terminal.her("eu contei.", 1.6)
-		await terminal.her("por que com tanta força?")
-		await terminal.ask_text()
-		await terminal.hesitate(3.0)
+	# A unha liga o boneco a alguém: a escolha da costura responde aqui.
+	if used_own_nail:
+		await terminal.her("dessa vez não doeu em mim.", 2.4)
+	else:
+		await terminal.her("eu senti." if stabs == 1 else "eu senti todas.", 2.8)
 	await terminal.her("%s é um nome bonito." % doll_name.to_lower(), 1.2)
 	await terminal.her("eu já tinha um nome.", 2.2)
 	var before := looked
@@ -571,7 +581,7 @@ func _hide_and_seek(seconds: float) -> void:
 		memory.outcome = outcome
 		await [_passes_by, _stays, _already_inside][outcome].call()
 	else:
-		await _walks_behind()
+		await _finds_you()
 	_tv_sound.volume_db = -12.0
 	_set_mood(Mood.RITUAL)
 	step = "mudar"
@@ -642,14 +652,62 @@ func _already_inside() -> void:
 	await _wait(5.0)
 
 
-## Quem não se esconde a ouve andando logo atrás, no próprio passo.
-func _walks_behind() -> void:
-	_echo_steps = true
-	await _wait(9.0)
-	_echo_steps = false
-	_say("você nem se escondeu")
-	await _wait(3.5)
+## Quem não se esconde é achado. Os passos chegam, a luz falha, e no chão
+## ficam pegadas molhadas que param nos pés de quem joga. Ela não aparece.
+func _finds_you() -> void:
+	swapped = true
+	var from := _clearest_direction(player.global_basis.z)
+	for i in 9:
+		_echo.global_position = player.global_position + from * lerpf(5.0, 0.9, i / 8.0) + Vector3.UP * 0.1
+		_echo.pitch_scale = randf_range(0.9, 1.05)
+		_echo.play()
+		await _wait(0.62)
+	await _wait(1.6)
+	player.can_walk = false
+	player.can_look = false
+	_light = [0.0, 0.0]
+	await _wait(0.3)
+	# No escuro, a cabeça vira para o lado de onde os passos vieram.
+	from = _clearest_direction(from)
+	player.rotation.y = atan2(-from.x, -from.z)
+	player.camera.rotation.x = -0.62
+	house.put_wet_steps(player.global_position, from, _clear_distance(from))
+	await _wait(0.5)
+	_set_mood(Mood.DARK)
+	_phone.visible = true
+	await _wait(1.8)
+	player.can_look = true
+	_say("achei você.")
+	await _wait(2.8)
+	_say("agora é a minha vez de me esconder.")
+	await _wait(3.8)
 	_say("")
+	player.can_walk = true
+
+
+func _clear_distance(direction: Vector3) -> float:
+	var from := player.global_position + Vector3.UP * 0.25
+	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 3.0, 3, [player.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var clear := 3.0 if hit.is_empty() else from.distance_to(hit.position)
+	for i in 30:
+		var spot := from + direction * i * 0.1
+		if SOFT_FLOOR.any(func(area: Rect2) -> bool: return area.has_point(Vector2(spot.x, spot.z))):
+			return minf(clear, i * 0.1)
+	return clear
+
+
+## O lado com mais chão livre, de preferência perto de [param wanted].
+func _clearest_direction(wanted: Vector3) -> Vector3:
+	var best := wanted
+	var best_score := -INF
+	for i in 16:
+		var direction := wanted.rotated(Vector3.UP, i * TAU / 16.0)
+		var score := _clear_distance(direction) + 0.8 * direction.dot(wanted)
+		if score > best_score:
+			best = direction
+			best_score = score
+	return best
 
 
 func _walk_sound(from: Vector3, to: Vector3, count: int) -> void:
@@ -698,7 +756,8 @@ func _on_corridor(count: int) -> void:
 	var side := house.next_side()
 	match count:
 		2:
-			_echo_steps = true
+			# Quem se escondeu fica quieta: sem passos atrás.
+			_echo_steps = not swapped
 		3:
 			# Os sapatos vermelhos da entrada, um par atrás do outro, indo embora.
 			var ahead := house.point_on(side, 1.0) - house.point_on(side, 0.0)
@@ -713,7 +772,7 @@ func _on_corridor(count: int) -> void:
 			_echo_steps = false
 			house.write_on_wall(side, 0.0, 0.9, "eu não me chamo %s" % doll_name.to_lower(), 90)
 			house.scatter_rice(side, 420)
-		6:
+		6 when not swapped:
 			doll.appear(house.point_on(side, 0.72), 1.35)
 			_doll_in_corridor()
 		8:
@@ -746,9 +805,9 @@ func _last_talk() -> void:
 	_sit_down()
 	_drone.stop()
 	await terminal.pause(2.0)
-	if hidden_in.is_empty():
-		await terminal.her("você não se escondeu.", 1.4)
-		await terminal.her("assim não tem graça.", 2.0)
+	if swapped:
+		await terminal.her("você não me procurou.", 2.2)
+		await terminal.her("de novo.", 2.4)
 	else:
 		await terminal.her("você se escondeu %s." % HIDEOUT_NAMES[hidden_in], 1.5)
 		await terminal.her("eu sempre soube onde você estava.", 2.0)
@@ -766,7 +825,7 @@ func _last_talk() -> void:
 		await terminal.her("de novo?", 2.4)
 	await terminal.her("por que você usou a minha unha?", 2.5)
 	# As mãos já não são de quem joga.
-	await terminal.force_text("mou ii yo. pode vir.")
+	await terminal.force_text("mou ii kai? já posso ir?" if swapped else "mou ii yo. pode vir.")
 	await terminal.pause(2.5)
 	_show_reflection()
 
@@ -775,7 +834,12 @@ func _last_talk() -> void:
 func _show_reflection() -> void:
 	step = "reflexo"
 	_set_mood(Mood.RITUAL)
-	doll.appear(Vector3(-6.5, 0.0, 6.35), 1.5)
+	if swapped:
+		# O esconderijo dela era a sua cadeira.
+		$Reflection/You.visible = false
+		doll.appear(Vector3(-7.1, 0.12, 6.85), 1.2, 0.75)
+	else:
+		doll.appear(Vector3(-6.5, 0.0, 6.35), 1.5)
 	$Reflection/FaceLight.visible = true
 	var viewport: SubViewport = $Reflection
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -798,7 +862,7 @@ func _show_reflection() -> void:
 	$Reflection/FaceLight.visible = false
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	await _wait(2.0)
-	_say("achei você")
+	_say("mou ii yo\n[font_size=22]pode vir[/font_size]" if swapped else "achei você")
 	await _wait(3.5)
 	_say("")
 	memory.unfinished = false

@@ -129,6 +129,20 @@ func put_torn_arm(arm: Node3D, spot: Vector3, seen_from: Vector3) -> void:
 	holder.scale = Vector3.ONE * 1.35
 
 
+## Pegadas que vêm de [param from] e param diante de [param feet].
+func put_wet_steps(feet: Vector3, from: Vector3, clear: float) -> void:
+	var across := from.cross(Vector3.UP)
+	var away := 0.42
+	var foot := 0
+	while away < clear - 0.12:
+		# As duas últimas ficam lado a lado: ela parou ali.
+		var spot := feet + from * away + across * (0.07 if foot % 2 == 0 else -0.07)
+		spot.y = 0.005
+		put_model("wet_foot_right" if foot % 2 == 0 else "wet_foot_left", spot, atan2(-from.x, -from.z) + randf_range(-0.08, 0.08))
+		away += 0.02 if foot == 0 else 0.27
+		foot += 1
+
+
 func _put(item: Node3D, spot: Vector3, yaw: float) -> void:
 	add_child(item)
 	item.global_position = spot

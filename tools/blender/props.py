@@ -787,6 +787,28 @@ def arm_end(kit):
         grain(kit, Vector((math.cos(a) * r, floor + .0005, .02 + math.sin(a) * r * 1.3)))
 
 
+def wet_foot(kit, side):
+    """Pegada molhada de criança descalça, dedos para -Y. side: 1 direito, -1 esquerdo."""
+    def puddle(cx, cy, rx, ry, sides=18):
+        kit.loft("Water", [[Vector((side * cx + math.cos(k * TAU / sides) * rx * g, cy + math.sin(k * TAU / sides) * ry * g, z)) for k in range(sides)] for g, z in ((1, 0), (.96, .0016), (.7, .0024))])
+    plan = ((.082, .012, 0), (.074, .021, 0), (.055, .025, 0), (.030, .020, -.006), (.005, .017, -.010), (-.020, .022, -.006), (-.042, .031, 0), (-.058, .031, .002), (-.070, .020, .004))
+    outer = [(-w - c, y) for y, w, c in plan] + [(w - c * .2, y) for y, w, c in reversed(plan)]
+    kit.loft("Water", [[Vector((side * -x * g, y * g, z)) for x, y in outer] for g, z in ((1, 0), (.97, .0016), (.8, .0024))])
+    for cx, cy, r in ((-.024, -.087, .0105), (-.006, -.092, .0075), (.008, -.088, .0070), (.020, -.081, .0065), (.030, -.071, .0060)):
+        puddle(cx, cy, r, r * 1.2, 12)
+    for _ in range(5):
+        r = kit.rng.uniform(.002, .006)
+        puddle(kit.rng.uniform(-.07, .07), kit.rng.uniform(-.12, .11), r, r, 10)
+
+
+def wet_foot_right(kit):
+    wet_foot(kit, 1)
+
+
+def wet_foot_left(kit):
+    wet_foot(kit, -1)
+
+
 def grain(kit, spot):
     a = kit.rng.uniform(0, math.pi)
     along = Vector((math.cos(a), 0, math.sin(a))) * .0034
@@ -962,6 +984,6 @@ def pictures():
 if __name__ == "__main__":
     main([clothesline, washer, washtub, laundry_basket, mannequin, counter, fridge, kids_desk, wall_drawings, futon, futon_folded, futon_double,
           low_table, cushion, bookshelf, crate, carton, shoes_man, shoes_woman, shoes_child, front_door, lamp_frame, calendar, knife,
-          garden, tree, stone_lantern, arm_end, you],
+          garden, tree, stone_lantern, arm_end, you, wet_foot_right, wet_foot_left],
          {"mannequin": (1.6, .65), "washer": (1.6, .6), "fridge": (2.2, .85), "shoes_child": (.5, .02), "shoes_man": (.6, .03), "arm_end": (.5, .0), "you": (1.5, .8), "tree": (5, 1.4), "knife": (.4, 0)},
          pictures)

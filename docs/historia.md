@@ -151,6 +151,22 @@ contam história e precisam continuar coerentes:
 - O braço arrancado solta linha vermelha e arroz. Depois disso, o boneco aparece
   sem ele no reflexo final.
 
+**Decisões de história (28/12/2026), escolhidas pelo victor:**
+- **A pergunta saiu.** "Por que com tanta força?" pedia uma resposta que não
+  servia para nada. No lugar, ela conta as facadas e responde à escolha da costura:
+  com a unha dela, "eu senti todas."; com a sua, "dessa vez não doeu em mim.".
+  Prepara a pergunta final: "por que você usou a minha unha?".
+- Recusada: as mãos digitarem sozinhas a resposta do jogador. Fugia da história.
+- **Quem não se esconde troca de papel com ela**, pela regra da brincadeira: quem é
+  achado vira quem procura.
+  1. Passos chegam, a luz falha, e pegadas molhadas param nos pés do jogador.
+     "achei você. agora é a minha vez de me esconder."
+  2. No corredor que muda, nem passos atrás nem boneco. Ele fica à espera do nada.
+  3. No computador: "você não me procurou. de novo."
+  4. As mãos digitam a pergunta de quem procura, *mou ii kai?*. No reflexo, o
+     boneco está na cadeira, no lugar do jogador, e ela responde *mou ii yo*.
+- Quem se esconde segue a versão de antes, que termina em "achei você".
+
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
 Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código

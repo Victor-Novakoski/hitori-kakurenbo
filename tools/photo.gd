@@ -1,6 +1,7 @@
 ## Fotografa cômodos de dentro do jogo e mede o tempo de quadro na placa.
 ## Uso: godot --path . --disable-vsync --audio-driver Dummy --script tools/photo.gd -- <pasta> [vista ...]
-## Sem vistas, fotografa todas. Cenas montadas: braco, fileira, arroz e reflexo.
+## Sem vistas, fotografa todas. Cenas montadas: braco, fileira, arroz, pegadas,
+## reflexo e reflexo_trocado.
 ## "varanda" tem o boneco a um metro. Para medir, abra uma cópia só de cada vez. "nome:ritual" usa a luz de depois da contagem, com lanterna.
 extends SceneTree
 
@@ -50,7 +51,7 @@ func _run(folder: String, names: PackedStringArray) -> void:
 	root.scaling_3d_scale = clampf(1080.0 / root.size.y, 0.25, 2.0)
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	for entry in names:
-		if entry in ["braco", "fileira", "arroz", "reflexo"]:
+		if entry in ["braco", "fileira", "arroz", "reflexo", "reflexo_trocado", "pegadas"]:
 			await _stage(game, entry)
 			root.get_texture().get_image().save_png("%s/%s.png" % [folder, entry])
 			continue
@@ -80,9 +81,19 @@ func _run(folder: String, names: PackedStringArray) -> void:
 ## Monta de improviso o que só aparece no fim da história.
 func _stage(game: Node, what: String) -> void:
 	var camera: Camera3D = game.player.camera
-	if what == "reflexo":
+	if what == "pegadas":
+		game.player.place_at(Vector3(-6.5, 0.02, 0.6), 0.0)
+		game._has_light = true
+		game._finds_you()
+		await create_timer(9.7).timeout
+		await RenderingServer.frame_post_draw
+		return
+	if what == "reflexo_trocado":
+		game.swapped = true
+	if what.begins_with("reflexo"):
 		game.player.enter_hideout(game._seat)
-		game.doll.lose_arm()
+		if not game.swapped:
+			game.doll.lose_arm()
 		game._show_reflection()
 		await create_timer(9.0).timeout
 		await RenderingServer.frame_post_draw
