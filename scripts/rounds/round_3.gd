@@ -47,7 +47,7 @@ func _rules_change() -> void:
 	await game.wait(3.0)
 	game.say("a última.")
 	await game.wait(2.6)
-	game.say("ninguém se esconde duas vezes no mesmo lugar.")
+	game.say("onde você já ficou\neu fechei o que deu.")
 	await game.wait(4.2)
 	game.say("")
 	game.step = "contando"
