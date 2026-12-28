@@ -1,4 +1,199 @@
-## Esqueleto: o capítulo passa direto.
+## Joga o capítulo inteiro e compara a casa de antes com a de depois.
+## As escolhas de antes vêm em flags: só mudam o armário do fim.
 extends "res://tools/play/bot.gd"
 
-const BRANCHES := {"passa_direto": {}}
+const BRANCHES := {
+	"visitas": {"last": "GuestWardrobe"},
+	"trocado": {"flags": {"swapped": true, "hideouts": [], "outcome": -1}, "last": "KidsWardrobe", "wanders": true},
+	"lencois": {"flags": {"hideouts": ["LaundryWardrobeSpot", "TubSpot"]}, "last": "LaundryWardrobe"},
+}
+
+var _time := 0.0
+
+
+func play() -> void:
+	var chapter: Node = game.get_children().filter(func(n: Node) -> bool: return n is Chapter)[0]
+	check(game.step == "olhos_chamado" and game.black.color.a == 1.0, "começa na tela preta")
+	var before := _snapshot()
+	var started := Time.get_ticks_msec()
+	_count_time()
+	await until(func() -> bool: return not game.busy, 40.0, "abrir os olhos")
+	var then: HouseThen = chapter.then
+	check(game.player.eye_height < 1.0, "câmera baixa")
+	check(not game.house.changed and not game.house.get_node("Maze").visible, "o jardim voltou")
+	check(_seen("Drawings") and not _seen("CrateModel0") and not _seen("ShoesMan"), "a casa é a de 2007")
+	await secs(1.8)
+	await shot("banheiro")
+	if plan.get("wanders", false):
+		# Quem sai do caminho também acha armários vazios, e nada anda sem a quina.
+		await use("espiar_ParentsWardrobe")
+		await until(func() -> bool: return not game.busy, 10.0, "espiar fora de hora")
+		check(game.step == "olhos_criancas", "o tempo só anda na hora")
+	await route(Vector3(6.3, 0, -3.4))
+	await aim(Vector3(7.9, 0.8, -3.3))
+	await shot("chamado")
+	await use("espiar_KidsWardrobe")
+	await secs(2.2)
+	await shot("espiar")
+	await until(func() -> bool: return game.step == "olhos_sapatos", 25.0, "os pais chegarem")
+	await aim(Vector3(7.2, 0.2, 0.0))
+	await shot("luz_sob_a_porta")
+	check(then.has("door_kids") and then.has("man"), "os pais chegaram")
+
+	await route(Vector3(-2.2, 0, 5.6))
+	await aim(Vector3(-2.7, 0.3, 7.8))
+	await shot("entrada")
+	await use("sapatos")
+	await secs(1.0)
+	await shot("sapatos")
+	await until(func() -> bool: return not game.find_spot("porta").is_empty(), 25.0, "a porta")
+	await use("porta")
+	await secs(4.0)
+
+	await route(Vector3(-3.6, 0, 1.0))
+	await aim(Vector3(-4.6, 0.9, -2.0))
+	await shot("verao")
+	await route(Vector3(-6.3, 0, -1.3))
+	await aim(Vector3(-7.6, 0.7, -3.0))
+	await until(func() -> bool: return chapter._lure == null, 5.0, "a costura parar")
+	check(then.has("tea") and not then.has("man"), "verão: chá na costura, sapatos dele a menos")
+	await shot("costura")
+	await use("vestido")
+	await secs(1.6)
+	await shot("vestido")
+	await until(func() -> bool: return game.step == "olhos_lencois", 25.0, "seguir para os lençóis")
+
+	await use("espiar_LaundryWardrobe")
+	await until(func() -> bool: return not game.busy, 25.0, "espiar nos lençóis")
+	check(_seen("Clothesline") and not then.has("tea"), "outono: lençóis no varal, sem chá")
+	await aim(Vector3(-6.6, 1.0, -7.0))
+	await shot("lencois")
+	for i in 3:
+		await use("chamar")
+		await secs(0.1)
+		if i == 1:
+			await shot("bater")
+	await until(func() -> bool: return then.has("cup"), 10.0, "a xícara cair")
+	await until(func() -> bool: return not game.find_spot("xicara").is_empty(), 10.0, "poder olhar a xícara")
+	await route(Vector3(1.4, 0, -6.3))
+	await aim(Vector3(2.4, 0.1, -6.8))
+	await shot("xicara")
+	await use("xicara")
+	await until(func() -> bool: return game.step == "olhos_desenhos", 25.0, "seguir para o quarto")
+
+	await route(Vector3(3.6, 0, -3.6))
+	await aim(Vector3(1.0, 0.9, -0.5))
+	await secs(6.0)
+	await shot("neve")
+	await route(Vector3(6.2, 0, -1.9))
+	await aim(Vector3(4.5, 0.8, -0.9))
+	await shot("sem_desenhos")
+	check(not _seen("Drawings") and then.drawings_up == 0 and not then.has("futon"), "inverno: parede vazia, um futon a menos")
+	for i in 4:
+		await use("desenho_%d" % i)
+		await secs(0.75)
+		if i == 1:
+			await aim(Vector3(4.5, 0.85, -0.9))
+			await shot("com_desenho")
+	check(_seen("Drawings") and then.drawings_up == 4, "os desenhos voltaram")
+	await until(func() -> bool: return game.step == "olhos_altar", 25.0, "seguir para o altar")
+
+	await route(Vector3(3.6, 0, 3.6))
+	await use("altar")
+	await shot("altar")
+	check(then.has("photo") and not then.has("altar") and not then.has("door_hall"), "anos: retrato deitado, porta aberta")
+	await use("retrato")
+	await secs(1.2)
+	await shot("retrato")
+	await until(func() -> bool: return not game.find_spot("sapatos").is_empty(), 40.0, "a mãe ir embora")
+
+	check(not then.has("woman"), "a mãe recolheu os sapatos dela")
+	await use("sapatos")
+	await secs(1.0)
+	await shot("so_os_meus")
+	await secs(5.0)
+	await use("espiar_GuestWardrobe")
+	await until(func() -> bool: return not game.busy, 25.0, "espiar no quarto das visitas")
+	check(then.has("boxes") and game.room_light < 2.0, "casa vazia e escura")
+	await aim(Vector3(-4.9, 0.4, 3.8))
+	await shot("vazia")
+	await route(Vector3(-3.6, 0, -3.6))
+	await use("contar")
+	check(not _seen("LowTableModel"), "a sala ficou vazia")
+	await secs(1.0)
+	await shot("maos_no_rosto")
+	await until(func() -> bool: return _seen("TvScreen"), 45.0, "a conta acabar em hoje")
+	check(game.black.color.a == 1.0 and _seen("LowTableModel"), "hoje volta na tela preta")
+	await until(func() -> bool: return not game.busy, 25.0, "abrir os olhos hoje")
+	await shot("tv_ligada")
+
+	# Na partida inteira, o armário depende de onde o robô se escondeu.
+	var last: String = chapter._last_wardrobe()
+	check(plan.get("last", last) == last, "o armário do fim: " + last)
+	var ward: Node3D = game.house.get_node(last)
+	await until(func() -> bool: return then.has("you"), 5.0, "alguém no armário")
+	await route(ward.to_global(Vector3(0.1, 0, 2.1)))
+	await aim(ward.to_global(Vector3(0, 1.0, 0.3)))
+	await shot("armario_longe")
+	# Aqui ela para sozinha, antes de chegar.
+	await walk(ward.to_global(Vector3(0, 0, 1.0)), 0.2, 1.2)
+	check(game.step == "olhos_frente", "ela para na frente")
+	await secs(6.2)
+	await shot("vulto")
+	await secs(1.2)
+	await shot("olhos")
+	await secs(3.9)
+	await shot("recuo")
+	await secs(3.0)
+	await shot("cresceu")
+	await until(func() -> bool: return game.step == "olhos_fim", 20.0, "o fim")
+	var after := _snapshot()
+	check(game.black.color.a == 1.0, "termina na tela preta")
+	_compare(before, after, "depois do capítulo")
+	chapter.settle()
+	_compare(after, _snapshot(), "settle() e o fim jogado")
+	check(game.player.global_position.distance_to(Vector3(-6.6, 0.02, 6.7)) < 0.1, "de pé diante do computador")
+	print("      %s: %.0f s de história, em %.0f s" % [last, _time, (Time.get_ticks_msec() - started) / 1000.0])
+
+
+func _count_time() -> void:
+	while game.step != "olhos_fim":
+		await secs(0.5)
+		_time += 0.5
+
+
+func _seen(item: String) -> bool:
+	return (game.house.get_node(item) as Node3D).visible
+
+
+## Tudo o que o capítulo poderia deixar fora do lugar, por caminho e propriedade.
+func _snapshot() -> Dictionary:
+	var found := {}
+	var environment: Environment = (game.get_node("WorldEnvironment") as WorldEnvironment).environment
+	found["ambiente"] = environment.ambient_light_color
+	found["olhos"] = [game.player.eye_height, game.player.speed, game.player.camera.fov, game.player.camera.get_child_count(), game.player.camera.position.x]
+	found["passo"] = [game.player.get_node("Steps").stream, game.player.get_node("Steps").volume_db]
+	found["jogo"] = [game.has_phone, game.phone.visible, game.can_hide, game.must_stay_hidden, game.echo_steps, game.hideout]
+	found["pontos"] = game._spots.map(func(s: Dictionary) -> String: return s.id)
+	found["tv"] = game.tv_sound.volume_db
+	found["labirinto"] = game.house.changed
+	for node: Node in game.house.find_children("*", "", true, false):
+		var state := []
+		for property: String in ["visible", "transform", "collision_layer", "light_color", "material_override"]:
+			if property in node:
+				state.append(node.get(property))
+		found[String(game.house.get_path_to(node))] = state
+	return found
+
+
+func _compare(before: Dictionary, after: Dictionary, when: String) -> void:
+	var wrong: Array[String] = []
+	for path: String in before:
+		if not after.has(path):
+			wrong.append("sumiu " + path)
+		elif before[path] != after[path]:
+			wrong.append("%s era %s e ficou %s" % [path, before[path], after[path]])
+	for path: String in after:
+		if not before.has(path):
+			wrong.append("sobrou " + path)
+	check(wrong.is_empty(), "%s: %d diferenças, %s" % [when, wrong.size(), wrong.slice(0, 4)])

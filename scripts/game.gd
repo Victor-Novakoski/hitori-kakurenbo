@@ -41,6 +41,7 @@ const DEFAULT_FLAGS := {
 	"outcome": -1,  # desfecho da primeira rodada, 0 a 2
 	"swapped": false,  # foi achado e virou quem procura
 	"salt_used_on_her": false,
+	"gulps": 3,  # goles de água salgada que restam
 	"pages": [],  # páginas e desenhos achados, por id
 	"ending": "",
 }
@@ -176,6 +177,7 @@ func _ready() -> void:
 	doll.player = player
 	doll.vanish()
 	house.player = player
+	terminal.hour = clock_text
 	terminal.looked_back.connect(_look_back)
 	terminal.left_chair.connect(stand_up)
 	player.stepped.connect(_on_player_step)

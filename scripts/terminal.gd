@@ -13,6 +13,8 @@ const YOUR_COLOR := "8fb8a0"
 const OLD_COLOR := "6f7f78"
 
 var can_leave := false
+## Hora no canto do fórum: a da história, posta pelo núcleo.
+var hour := func() -> String: return ""
 ## Encurta as esperas da conversa nos testes automáticos.
 var haste := 1.0
 
@@ -69,8 +71,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
-	# A hora é a do computador de quem joga.
-	_clock.text = Time.get_time_string_from_system().substr(0, 5)
+	_clock.text = hour.call()
 	_footer.text = "[Tab] Olhar para trás" + ("     [Esc] Levantar" if can_leave else "") if _title.visible else ""
 
 

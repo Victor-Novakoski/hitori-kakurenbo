@@ -123,7 +123,8 @@ func route(target: Vector3, stop := 0.25) -> bool:
 		return false
 	for i in path.size():
 		if not await walk(path[i], stop if i == path.size() - 1 else 0.15):
-			check(false, "travou em %s indo a %s" % [game.player.global_position, path[i]])
+			# Uma cena que começa no meio do caminho segura o jogador: não é travar.
+			check(game.busy, "travou em %s indo a %s" % [game.player.global_position, path[i]])
 			return false
 	return true
 

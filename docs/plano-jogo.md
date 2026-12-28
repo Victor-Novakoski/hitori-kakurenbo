@@ -135,13 +135,25 @@ Encaixes já chamados pelo jogo, cada um terminado só no próprio arquivo:
 
 **[proposta]** Decidido na fundação:
 - Hora em que cada capítulo começa: 3h, 3h10, 3h30, 4h15, 4h30 e 4h40. Nas rodadas,
-  um minuto jogado é um minuto da história. A hora ainda não aparece na tela.
+  um minuto jogado é um minuto da história. A hora aparece no canto do fórum.
 - Abrir o jogo começa sempre do capítulo 1, como hoje, para ela perguntar "por que
   você saiu?". Continuar é pedido (`--continue`; depois, o menu, com `Game.start`).
 - O começo de cada capítulo jogado fica guardado em `memory.json`, e o do 6 continua
   lá depois do fim: é por ele que o menu recomeça o encerramento.
 - A casa que muda vem logo depois da primeira rodada, e o respiro e a segunda rodada
   recebem a casa ainda mudada, com as portas abertas.
+
+**[proposta]** Decidido nas levas, para o victor rever jogando:
+- *Costura:* o lenço tem barra vermelha; cortar a própria unha nunca mostra sangue.
+- *Rodadas:* [Q] segura a água, 3 goles. Achado com água custa o copo; sem água, os
+  papéis trocam. Cuspir o sal nela fica guardado para o final. Quem trocou de papel
+  não vê o susto grande 1: encontra ela pela fresta.
+- *2007:* ela lembra do oito quando você esquece. Você dá três facadas no boneco e a
+  criança dá mais oito. A página dizia uma. O papai estava vivo.
+- *Diário:* cinco folhas trazem uma letra do nome e, em flores, a posição dela. A folha
+  do lenço é um segredo que você prometeu guardar. Ler pausa o jogo.
+- *Menu:* o título fica em `MainMenu.TITLE`. O nome do projeto não muda, porque ele
+  define a pasta da memória salva.
 
 ## Ordem do trabalho
 Cada parte numa sessão com worktree próprio, a partir de `feat/casa-e-escolhas`.
