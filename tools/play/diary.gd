@@ -76,7 +76,7 @@ func _later_chapters() -> void:
 	await secs(0.6)
 	await tap(KEY_ESCAPE)
 	await secs(0.2)
-	check(not tree.paused and not game._quit_armed, "Esc só fecha o diário")
+	check(not tree.paused and not game.pause_menu.visible, "Esc só fecha o diário")
 	game.diary.prepare(5)
 	check(_spots().is_empty(), "nada do diário no capítulo 5")
 	game.diary.prepare(6)

@@ -35,7 +35,8 @@ func play() -> void:
 ## Anota uma falha quando [param ok] é falso.
 func check(ok: bool, what: String) -> void:
 	if not ok:
-		failures.append("%s  (capítulo %d, passo %s)" % [what, game.chapter, game.step])
+		var where := "capítulo %d, passo %s" % [game.chapter, game.step] if is_instance_valid(game) else "fora do jogo"
+		failures.append("%s  (%s)" % [what, where])
 
 
 func secs(seconds: float) -> void:

@@ -1,7 +1,7 @@
 ## Joga com teclas simuladas e sai com erro se algo falhar. A memória é um
 ## arquivo temporário, nunca a do jogador.
 ## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>]
-## O que jogar: core, diary, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
+## O que jogar: core, diary, menu, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
 ## full (partida inteira, planos 0 a 2), full:1, continue. Sem nada, joga tudo.
 ## Com janela e --shots, tira fotos (--disable-vsync --audio-driver Dummy): olhe as
 ## imagens, o teste não enxerga. Capítulo novo entra em CHAPTERS.
@@ -39,11 +39,12 @@ func _initialize() -> void:
 		else:
 			wanted.append(arg)
 	if wanted.is_empty():
-		wanted.assign(["core", "diary"] + CHAPTERS + ["full", "continue"])
+		wanted.assign(["core", "diary", "menu"] + CHAPTERS + ["full", "continue"])
 	OS.add_logger(_catcher)
 	# Só as fotos precisam da casa desenhada: ver shot() em bot.gd.
 	root.disable_3d = true
 	Memory.path = "%s/hitori_test_%d.json" % [OS.get_temp_dir(), OS.get_process_id()]
+	Settings.path = Memory.path.replace(".json", ".cfg")
 	_run(wanted)
 
 
@@ -51,7 +52,11 @@ func _run(wanted: Array[String]) -> void:
 	for entry in wanted:
 		var what := entry.get_slice(":", 0)
 		var only := entry.get_slice(":", 1) if ":" in entry else ""
-		var branches: Dictionary = {"": {}} if what == "continue" else FULL if what == "full" else _load_bot(what).BRANCHES
+		var bot := _load_bot(what) if what not in ["continue", "full"] else null
+		if bot == null and what not in ["continue", "full"]:
+			_failed += 1
+			continue
+		var branches: Dictionary = {"": {}} if what == "continue" else FULL if what == "full" else bot.BRANCHES
 		if not only.is_empty() and not branches.has(only):
 			printerr("ramo que não existe: ", entry)
 			_failed += 1
@@ -88,6 +93,8 @@ func _play(what: String, branch: String, plan: Dictionary) -> void:
 		printerr("      ", failure)
 	_failed += int(not failures.is_empty())
 	DirAccess.remove_absolute(Memory.path)
+	if FileAccess.file_exists(Settings.path):
+		DirAccess.remove_absolute(Settings.path)
 
 
 ## Abre a cena como Game.start pede e joga [param names] em sequência.
@@ -103,6 +110,9 @@ func _play_chapters(names: Array, branch: String, plan: Dictionary, failures: Ar
 	var shot_count := 0
 	for name: String in names:
 		var bot := _load_bot(name)
+		if bot == null:
+			failures.append("o teste %s não carregou" % name)
+			return
 		bot.tree = self
 		bot.game = game
 		bot.plan = plan
@@ -115,6 +125,12 @@ func _play_chapters(names: Array, branch: String, plan: Dictionary, failures: Ar
 			await create_timer(2.0).timeout
 			await bot.shot("comeco")
 		await bot.play()
+		# O teste pode ter trocado de cena: daqui em diante vale o jogo que ele deixou
+		# aberto, se deixou algum.
+		if not is_instance_valid(bot.game) or not bot.game.is_inside_tree():
+			failures.append_array(bot.failures)
+			return
+		game = bot.game
 		if number > 0:
 			await bot.until(func() -> bool: return game.chapter > number or game.ended, 30.0, "acabar " + name)
 		if game.ended and name == names[-1]:
@@ -149,5 +165,11 @@ func _play_and_continue(failures: Array[String]) -> void:
 	_check_end(failures)
 
 
+## O teste pronto para jogar, ou null se o arquivo não existe ou tem erro de sintaxe:
+## chamar new() nele pararia este script no meio, e o Godot ficaria aberto para sempre.
 func _load_bot(name: String) -> RefCounted:
-	return load(FOLDER + name + ".gd").new()
+	var script := load(FOLDER + name + ".gd") as GDScript
+	if script == null or not script.can_instantiate():
+		printerr("FALHA ", name, ": o teste não carrega (erro de sintaxe?)")
+		return null
+	return script.new()
