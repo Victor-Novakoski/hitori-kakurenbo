@@ -1,0 +1,14 @@
+#!/bin/bash
+# Suíte inteira em processos paralelos, só com o resumo. Uso: tools/play/all.sh
+cd "$(dirname "$0")/../.." || exit 1
+out=$(mktemp -d); trap 'rm -rf "$out"' EXIT; i=0; pids=()
+for part in "core diary c1_return c2_your_turn" "c3_its_turn" "c4_who_writes c5_doll_eyes" "c6_ending menu" "full continue"; do
+	i=$((i + 1))
+	# shellcheck disable=SC2086
+	timeout 110 godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- $part > "$out/$i.txt" 2>&1 &
+	pids+=($!)
+done
+failed=0; for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+grep -hE "^FALH|SCRIPT ERROR|travou" "$out"/*.txt
+echo "ok: $(cat "$out"/*.txt | grep -c '^ok')  falhou: $failed"
+exit $failed
