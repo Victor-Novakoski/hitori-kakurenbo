@@ -170,7 +170,7 @@ contam história e precisam continuar coerentes:
 **Retorno depois dos cinco pontos (28/12/2026):** faltava céu (feito: lua, nuvens e
 estrelas). A costura é texto na tela; ele preferia fazer cada passo com as mãos.
 Depois de várias partidas, o jogo perdeu a graça e o medo: quem testa já sabe tudo.
-O medo passa a ser medido com quem nunca jogou.
+Proposta, ainda sem decisão: medir o medo com quem nunca jogou.
 
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
