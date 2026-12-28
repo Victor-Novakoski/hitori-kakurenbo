@@ -1,0 +1,12 @@
+# Jogo de terror (nome provisório)
+
+Jogo de terror feito em Godot 4.8. Tema, nome e estilo (2D ou 3D) ainda não
+definidos: a cena atual é só um corredor de teste.
+
+## Rodar
+
+    godot --path .
+
+## Abrir no editor
+
+    godot -e --path .
