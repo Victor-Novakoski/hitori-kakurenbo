@@ -1,7 +1,7 @@
 extends Node3D
-## Protótipo 2: achar 3 páginas na casa enquanto o boneco anda sem ser visto.
-## Regras: olhar segura o boneco; quando a contagem acaba, a luz some e olhar
-## não adianta mais, só se esconder. Ele lembra do último esconderijo.
+## Protótipo 3: casa em volta de um jardim. Achar 4 páginas e desligar a TV.
+## Pegar uma página faz barulho: ela conta até dez, a luz cai e olhar não segura
+## mais. Quem se esconde bem ganha um tempo de calma e uma pista.
 
 enum Phase { INTRO, EXPLORING, COUNTING, DARK, CAUGHT, OVER }
 
@@ -9,28 +9,28 @@ const COUNT_WORDS: Array[String] = [
 	"ichi", "ni", "san", "shi", "go", "roku", "shichi", "hachi", "kyuu", "juu"
 ]
 const PAGE_TEXTS: Array[String] = [
-	"Ela não anda quando eu olho.\nAcho que é vergonha.",
+	"Ela não anda quando eu olho.\nMas não gosta que encarem.",
 	"Me escondi duas vezes no mesmo lugar.\nEla já estava lá dentro.",
 	"Ela cresceu.\nOu fui eu que diminuí?",
+	"Quando eu brinco direito,\nela me conta segredos.",
 ]
 const CALL_TEXT := "mou ii kai?\n[font_size=22]já posso ir?[/font_size]"
 const REACH := 1.5
 const DARK_LIGHT := 0.14
-const GRACE := 4.0
 const WORLD_BUS := "World"
 const TV_VOLUME := -12.0
-const SPEEDS: Array[float] = [0.6, 0.75, 0.95, 1.15]
-const SCALES: Array[float] = [0.55, 0.8, 1.15, 1.55]
-
-@export var first_count_delay := 24.0
-@export var count_delay := 34.0
+const HUNT_TIME := 15.0
+const CALM_TIME := 14.0
+const STARE_WARNING := 2.0
+const STARE_LIMIT := 4.5
+const SPEEDS: Array[float] = [0.8, 0.9, 1.0, 1.1, 1.25]
+const SCALES: Array[float] = [0.55, 0.75, 1.0, 1.3, 1.6]
 
 var phase := Phase.INTRO
 var pages_found := 0
 
 var _clock := 0.0
-var _next_count := 0.0
-var _next_blink := 12.0
+var _next_mood := 0.0
 var _light := 1.0
 var _tv_volume := TV_VOLUME
 var _hideout: Marker3D
@@ -67,16 +67,19 @@ func _ready() -> void:
 	for light: Light3D in _lights.get_children():
 		_base_energy[light] = light.light_energy
 	_scatter_pages()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# As colisões da casa só existem depois do primeiro passo de física.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	stalker.setup(player, $House/Waypoints)
 	stalker.reached_player.connect(_on_caught)
 	_apply_growth()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_restart_sequence()
-	_sequence.tween_interval(1.5)
-	_sequence.tween_callback(_say.bind("agora é a minha vez"))
-	_sequence.tween_interval(3.0)
+	_sequence.tween_interval(2.0)
+	_sequence.tween_callback(_say.bind("ainda estou brincando"))
+	_sequence.tween_interval(3.5)
 	_sequence.tween_callback(_say.bind(""))
-	_sequence.tween_callback(_begin_exploring.bind(first_count_delay))
+	_sequence.tween_callback(_begin_exploring.bind(5.0))
 
 
 func _process(delta: float) -> void:
@@ -85,10 +88,7 @@ func _process(delta: float) -> void:
 	_update_dread(delta)
 	_update_hint()
 	if phase == Phase.EXPLORING:
-		if _clock >= _next_count:
-			_start_counting()
-		elif _clock >= _next_blink:
-			_blink()
+		_direct_stalker()
 	elif phase == Phase.DARK and _hideout != null and not _visit_done:
 		var front: Marker3D = _hideout.get_node("Front")
 		if stalker.walk_towards(front.global_position, delta):
@@ -105,36 +105,76 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().quit()
 
 
-func _begin_exploring(delay: float) -> void:
+## Durante a calma ela só vagueia: dá para ouvir, mas não ameaça.
+func _begin_exploring(calm: float) -> void:
 	phase = Phase.EXPLORING
-	_next_count = _clock + delay
-	_next_blink = _clock + randf_range(8.0, 13.0)
 	stalker.in_dark = false
-	get_tree().create_timer(GRACE).timeout.connect(func() -> void:
-		if phase == Phase.EXPLORING:
-			stalker.active = true)
+	stalker.speed = SPEEDS[pages_found]
+	stalker.set_mood(Stalker.Mood.WANDER)
+	_next_mood = _clock + calm
 
 
-## A TV pisca: um instante de escuro em que olhar não segura o boneco.
-func _blink() -> void:
-	_next_blink = _clock + randf_range(8.0, 14.0)
+func _direct_stalker() -> void:
+	if stalker.stare_time > STARE_LIMIT:
+		_punish_stare()
+		return
+	# Observando: some assim que o jogador desvia o olhar.
+	if stalker.mood == Stalker.Mood.WATCH and stalker.was_noticed and not stalker.is_seen():
+		stalker.relocate(5.0, 30.0)
+		_choose_mood()
+	elif _clock >= _next_mood and not stalker.is_seen():
+		_choose_mood()
+
+
+func _choose_mood() -> void:
+	var pressure := 0.08 * pages_found
+	var roll := randf()
+	var duration := randf_range(9.0, 18.0)
+	if roll < 0.28 and stalker.relocate(4.0, 11.0, true):
+		stalker.set_mood(Stalker.Mood.WATCH)
+	elif roll < 0.48 and stalker.relocate(3.5, 9.0):
+		stalker.set_mood(Stalker.Mood.AMBUSH)
+		duration = randf_range(15.0, 28.0)
+	elif roll < 0.76 + pressure:
+		stalker.set_mood(Stalker.Mood.STALK)
+		duration = randf_range(12.0, 22.0)
+	else:
+		stalker.set_mood(Stalker.Mood.WANDER)
+	_next_mood = _clock + duration
+
+
+## Encarar segura o boneco só até certo ponto. Depois a luz falha: ele some ou
+## aparece mais perto, e o jogador nunca sabe qual dos dois.
+func _punish_stare() -> void:
+	stalker.stare_time = 0.0
 	_restart_sequence()
-	_sequence.tween_callback(func() -> void:
-		_light = 0.0
-		stalker.in_dark = true)
-	_sequence.tween_interval(0.4)
-	_sequence.tween_callback(func() -> void:
-		_light = 1.0
-		stalker.in_dark = false)
+	_light = 0.0
+	if randf() < 0.5:
+		stalker.lunge(1.3)
+		stalker.set_mood(Stalker.Mood.STALK)
+		_next_mood = _clock + 12.0
+	else:
+		stalker.global_position.y = -10.0
+		_sequence.tween_interval(0.25)
+		_sequence.tween_callback(func() -> void:
+			stalker.relocate(4.0, 30.0)
+			_choose_mood())
+	_sequence.tween_interval(0.3)
+	_sequence.tween_callback(func() -> void: _light = 1.0)
 
 
 func _start_counting() -> void:
 	phase = Phase.COUNTING
+	stalker.set_mood(Stalker.Mood.IDLE)
+	stalker.global_position.y = -10.0
 	_restart_sequence()
+	_sequence.tween_interval(1.2)
+	_sequence.tween_callback(_say.bind("ouvi você\n[font_size=22]vou contar até dez[/font_size]"))
+	_sequence.tween_interval(2.6)
 	for i in COUNT_WORDS.size():
-		_sequence.tween_callback(_say.bind(COUNT_WORDS[i]))
+		_sequence.tween_callback(_say.bind("%s\n[font_size=22]%d[/font_size]" % [COUNT_WORDS[i], i + 1]))
 		_sequence.tween_property(self, "_light", 1.0 - 0.07 * i, 0.2)
-		_sequence.tween_interval(0.85)
+		_sequence.tween_interval(0.95)
 	_sequence.tween_callback(_go_dark)
 
 
@@ -144,16 +184,19 @@ func _go_dark() -> void:
 	_light = DARK_LIGHT
 	_tv_volume = -50.0
 	_visit_done = false
+	stalker.in_dark = true
+	stalker.global_position.y = 0.0
+	stalker.relocate(5.0, 12.0)
+	_apply_growth()
 	if _hideout != null:
-		stalker.active = false
-		stalker.relocate_away(3.0)
-		stalker.speed = 1.25
+		stalker.set_mood(Stalker.Mood.IDLE)
+		stalker.speed = 1.6
 	else:
-		stalker.in_dark = true
-		stalker.speed = 1.7
+		stalker.speed = 1.85
+		stalker.set_mood(Stalker.Mood.HUNT)
 		_restart_sequence()
-		_sequence.tween_interval(9.0)
-		_sequence.tween_callback(_lights_back)
+		_sequence.tween_interval(HUNT_TIME)
+		_sequence.tween_callback(_lights_back.bind(false))
 
 
 func _visit() -> void:
@@ -166,17 +209,30 @@ func _visit() -> void:
 	_sequence.tween_interval(randf_range(2.5, 5.0))
 	_sequence.tween_callback(_say.bind(""))
 	# Sem som de passos indo embora: o jogador não sabe se ele saiu.
-	_sequence.tween_callback(stalker.relocate_away.bind(3.5))
+	_sequence.tween_callback(stalker.relocate.bind(3.5, 30.0))
 	_sequence.tween_interval(2.0)
-	_sequence.tween_callback(_lights_back)
+	_sequence.tween_callback(_lights_back.bind(true))
 
 
-func _lights_back() -> void:
+func _lights_back(played_well: bool) -> void:
 	_light = 1.0
 	_tv_volume = TV_VOLUME
-	_apply_growth()
-	stalker.relocate_away(4.0)
-	_begin_exploring(count_delay + randf_range(-6.0, 6.0))
+	stalker.global_position.y = 0.0
+	stalker.relocate(5.0, 30.0)
+	_begin_exploring(maxf(CALM_TIME - 3.5 * pages_found, 1.0) if played_well else 4.0)
+	if played_well:
+		_whisper_hint()
+
+
+## Prêmio por se esconder: ela conta em que cômodo está uma página.
+func _whisper_hint() -> void:
+	var page := _any_page()
+	if page == null:
+		return
+	_say(page.get_meta("hint"))
+	_restart_sequence()
+	_sequence.tween_interval(5.0)
+	_sequence.tween_callback(_say.bind(""))
 
 
 func _interact() -> void:
@@ -199,13 +255,19 @@ func _interact() -> void:
 
 
 func _hide_in(spot: Marker3D) -> void:
-	if spot == _last_hideout and phase == Phase.COUNTING:
+	if spot == _last_hideout and phase in [Phase.COUNTING, Phase.DARK]:
 		stalker.sit_at(spot.get_node("Seat"))
 		_sting.play()
 		player.snap_look_at(stalker.global_position + Vector3.UP * stalker.scale.y * 0.85, 0.25)
 		_on_caught()
 		return
 	_hideout = spot
+	if phase == Phase.DARK:
+		# Escondeu-se já no escuro: ela larga a caçada e vem conferir.
+		stalker.set_mood(Stalker.Mood.IDLE)
+		stalker.speed = 1.6
+		_visit_done = false
+		_restart_sequence()
 	player.enter_hideout(spot)
 	_low_pass.cutoff_hz = 2600.0
 	_breath.play()
@@ -223,16 +285,16 @@ func _take_page(page: Node3D) -> void:
 	_page_text.text = PAGE_TEXTS[pages_found]
 	pages_found += 1
 	page.queue_free()
-	_apply_growth()
 	var tween := create_tween()
 	tween.tween_property(_page_text, "modulate:a", 1.0, 0.4)
-	tween.tween_interval(5.0)
+	tween.tween_interval(4.0)
 	tween.tween_property(_page_text, "modulate:a", 0.0, 1.0)
+	_start_counting()
 
 
 func _on_caught() -> void:
 	phase = Phase.CAUGHT
-	stalker.active = false
+	stalker.set_mood(Stalker.Mood.IDLE)
 	player.can_walk = false
 	player.can_look = false
 	_tv_volume = -60.0
@@ -249,7 +311,7 @@ func _on_caught() -> void:
 	_sequence.tween_interval(1.0)
 	_sequence.tween_callback(_say.bind("achei você"))
 	_sequence.tween_interval(2.2)
-	_sequence.tween_callback(_say.bind("agora é a minha vez de novo"))
+	_sequence.tween_callback(_say.bind("de novo"))
 	_sequence.tween_interval(2.4)
 	_sequence.tween_callback(_return_to_tv)
 
@@ -263,14 +325,13 @@ func _return_to_tv() -> void:
 	player.place_at($Start.global_position, $Start.global_rotation.y)
 	player.can_walk = true
 	player.can_look = true
-	stalker.clear_rice()
 	_black.color.a = 0.0
-	_lights_back()
+	_lights_back(false)
 
 
 func _finish() -> void:
 	phase = Phase.OVER
-	stalker.active = false
+	stalker.set_mood(Stalker.Mood.IDLE)
 	_restart_sequence()
 	_black.color.a = 1.0
 	for sound: Node in [_tv_sound, _drone, _breath]:
@@ -285,17 +346,25 @@ func _finish() -> void:
 
 func _apply_growth() -> void:
 	stalker.speed = SPEEDS[pages_found]
-	# Só cresce longe dos olhos do jogador.
-	if stalker.player == null or not stalker.is_seen():
-		stalker.scale = Vector3.ONE * SCALES[pages_found]
+	stalker.scale = Vector3.ONE * SCALES[pages_found]
 
 
+## Uma página por cômodo, em cômodos sorteados.
 func _scatter_pages() -> void:
 	var spots := $House/PageSpots.get_children()
+	spots.shuffle()
 	for page: Node3D in _pages.get_children():
-		var group := spots.filter(func(s: Node) -> bool: return s.get_meta("room") == page.get_index())
-		page.global_position = (group.pick_random() as Node3D).global_position
+		var spot: Node3D = spots[page.get_index()]
+		page.global_position = spot.global_position
 		page.rotation.y = randf() * TAU
+		page.set_meta("hint", spot.get_meta("hint"))
+
+
+func _any_page() -> Node3D:
+	for page: Node3D in _pages.get_children():
+		if not page.is_queued_for_deletion():
+			return page
+	return null
 
 
 func _page_in_reach() -> Node3D:
@@ -341,11 +410,12 @@ func _update_hint() -> void:
 
 
 func _update_light() -> void:
-	var noise := randf_range(0.86, 1.0)
+	var strain := clampf((stalker.stare_time - STARE_WARNING) / (STARE_LIMIT - STARE_WARNING), 0.0, 1.0)
+	var noise := randf_range(0.86 - strain * 0.6, 1.0)
 	for light: Light3D in _base_energy:
 		light.light_energy = _base_energy[light] * _light * noise
 	(_paper.material_override as StandardMaterial3D).emission_energy_multiplier = 0.28 * _light * noise
-	_environment.ambient_light_energy = lerpf(0.06, 0.1, _light)
+	_environment.ambient_light_energy = lerpf(0.06, 0.13, _light)
 	_tv_screen.visible = _light > DARK_LIGHT
 	_tv_sound.volume_db = _tv_volume if _light > DARK_LIGHT else -60.0
 
@@ -353,7 +423,7 @@ func _update_light() -> void:
 ## Zumbido grave que cresce com a distância. Avisa sem dizer de onde vem.
 func _update_dread(delta: float) -> void:
 	var distance := player.global_position.distance_to(stalker.global_position)
-	var near := clampf(1.0 - (distance - 1.0) / 4.0, 0.0, 1.0) if phase in [Phase.EXPLORING, Phase.COUNTING, Phase.DARK] else 0.0
+	var near := clampf(1.0 - (distance - 1.0) / 4.0, 0.0, 1.0) if stalker.mood in [Stalker.Mood.STALK, Stalker.Mood.HUNT] else 0.0
 	_drone.volume_db = lerpf(_drone.volume_db, lerpf(-50.0, -8.0, near), minf(delta * 3.0, 1.0))
 
 

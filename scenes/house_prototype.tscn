@@ -9,7 +9,7 @@
 background_mode = 1
 ambient_light_source = 2
 ambient_light_color = Color(0.3, 0.4, 0.6, 1)
-ambient_light_energy = 0.1
+ambient_light_energy = 0.13
 tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jryo8"]
@@ -28,80 +28,89 @@ size = Vector3(0.15, 0.004, 0.21)
 [sub_resource type="BoxMesh" id="BoxMesh_uudat"]
 size = Vector3(0.15, 0.004, 0.21)
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mtkik"]
+[sub_resource type="BoxMesh" id="BoxMesh_mtkik"]
+size = Vector3(0.15, 0.004, 0.21)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bedg0"]
 radius = 0.24
 height = 1.6
 
-[node name="HousePrototype" type="Node3D" unique_id=53233398]
+[node name="HousePrototype" type="Node3D" unique_id=522012566]
 script = ExtResource("1_7h8al")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1370871169]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1601632895]
 environment = SubResource("Environment_pk64s")
 
-[node name="House" parent="." unique_id=446766505 instance=ExtResource("2_glptb")]
+[node name="House" parent="." unique_id=1816510753 instance=ExtResource("2_glptb")]
 
-[node name="Stalker" parent="." unique_id=1075091397 instance=ExtResource("3_0daxv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, 0)
+[node name="Stalker" parent="." unique_id=479343283 instance=ExtResource("3_0daxv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 6)
 
-[node name="Start" type="Marker3D" parent="." unique_id=779400894]
-transform = Transform3D(-0.29552022, 0, 0.9553365, 0, 1, 0, -0.9553365, 0, -0.29552022, -1.1, 0.02, 0.9)
+[node name="Start" type="Marker3D" parent="." unique_id=1503245518]
+transform = Transform3D(0.9689124, 0, 0.24740396, 0, 1, 0, -0.24740396, 0, 0.9689124, -2, 0.02, -5.6)
 
-[node name="Pages" type="Node3D" parent="." unique_id=65545768]
+[node name="Pages" type="Node3D" parent="." unique_id=1745693700]
 
-[node name="Page0" type="MeshInstance3D" parent="Pages" unique_id=665680251]
+[node name="Page0" type="MeshInstance3D" parent="Pages" unique_id=592803470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
 material_override = SubResource("StandardMaterial3D_jryo8")
 mesh = SubResource("BoxMesh_6bm4w")
 
-[node name="Page1" type="MeshInstance3D" parent="Pages" unique_id=1265475752]
+[node name="Page1" type="MeshInstance3D" parent="Pages" unique_id=853341707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.01, 0)
 material_override = SubResource("StandardMaterial3D_jryo8")
 mesh = SubResource("BoxMesh_eghx5")
 
-[node name="Page2" type="MeshInstance3D" parent="Pages" unique_id=2127330865]
+[node name="Page2" type="MeshInstance3D" parent="Pages" unique_id=2041732457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.01, 0)
 material_override = SubResource("StandardMaterial3D_jryo8")
 mesh = SubResource("BoxMesh_uudat")
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1191018226]
-transform = Transform3D(-0.29552022, 0, 0.9553365, 0, 1, 0, -0.9553365, 0, -0.29552022, -1.1, 0.02, 0.9)
+[node name="Page3" type="MeshInstance3D" parent="Pages" unique_id=371693913]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0.01, 0)
+material_override = SubResource("StandardMaterial3D_jryo8")
+mesh = SubResource("BoxMesh_mtkik")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1154762735]
+transform = Transform3D(0.9689124, 0, 0.24740396, 0, 1, 0, -0.24740396, 0, 0.9689124, -2, 0.02, -5.6)
+collision_mask = 3
 script = ExtResource("4_ebvk5")
 
-[node name="Camera" type="Camera3D" parent="Player" unique_id=1413887840]
+[node name="Camera" type="Camera3D" parent="Player" unique_id=1068021141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 current = true
 fov = 70.0
 near = 0.03
 
-[node name="Shape" type="CollisionShape3D" parent="Player" unique_id=1082551757]
+[node name="Shape" type="CollisionShape3D" parent="Player" unique_id=2137521237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
-shape = SubResource("CapsuleShape3D_mtkik")
+shape = SubResource("CapsuleShape3D_bedg0")
 
-[node name="Steps" type="AudioStreamPlayer" parent="Player" unique_id=1438494353]
+[node name="Steps" type="AudioStreamPlayer" parent="Player" unique_id=1569278679]
 volume_db = -16.0
 
-[node name="Knock" type="AudioStreamPlayer3D" parent="." unique_id=592467549]
+[node name="Knock" type="AudioStreamPlayer3D" parent="." unique_id=519108342]
 volume_db = -4.0
 unit_size = 5.0
 
-[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=1138202473]
+[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=290282684]
 volume_db = -50.0
 
-[node name="Breath" type="AudioStreamPlayer" parent="." unique_id=2086798009]
+[node name="Breath" type="AudioStreamPlayer" parent="." unique_id=1649769459]
 volume_db = -20.0
 
-[node name="Sting" type="AudioStreamPlayer" parent="." unique_id=1855388649]
+[node name="Sting" type="AudioStreamPlayer" parent="." unique_id=576570631]
 
-[node name="Ui" type="CanvasLayer" parent="." unique_id=1387871823]
+[node name="Ui" type="CanvasLayer" parent="." unique_id=1901338005]
 
-[node name="Black" type="ColorRect" parent="Ui" unique_id=112781409]
+[node name="Black" type="ColorRect" parent="Ui" unique_id=1258292591]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
 
-[node name="HerText" type="RichTextLabel" parent="Ui" unique_id=854071344]
+[node name="HerText" type="RichTextLabel" parent="Ui" unique_id=376385613]
 anchors_preset = -1
 anchor_top = 0.74
 anchor_right = 1.0
@@ -112,7 +121,7 @@ theme_override_colors/default_color = Color(0.85, 0.8, 0.75, 0.92)
 bbcode_enabled = true
 scroll_active = false
 
-[node name="PageText" type="Label" parent="Ui" unique_id=11296447]
+[node name="PageText" type="Label" parent="Ui" unique_id=2102897290]
 modulate = Color(1, 0.96, 0.85, 0)
 anchors_preset = -1
 anchor_top = 0.2
@@ -121,7 +130,7 @@ anchor_bottom = 1.0
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="Ui" unique_id=1640453071]
+[node name="Hint" type="Label" parent="Ui" unique_id=1377712073]
 anchors_preset = -1
 anchor_top = 0.9
 anchor_right = 1.0
@@ -129,7 +138,7 @@ anchor_bottom = 1.0
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 
-[node name="Ending" type="Label" parent="Ui" unique_id=2018246832]
+[node name="Ending" type="Label" parent="Ui" unique_id=1693783148]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0

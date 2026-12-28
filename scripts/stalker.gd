@@ -2,16 +2,27 @@ class_name Stalker
 extends Node3D
 ## O boneco. Com luz, só anda quando ninguém olha. No escuro, anda sempre.
 ## O jogador nunca deve ver o movimento, só o resultado dele.
+## Nem sempre persegue: também vagueia, observa de longe e espera parado.
 
 signal reached_player
+
+enum Mood { IDLE, WANDER, WATCH, AMBUSH, STALK, HUNT }
+
+const SIGHT_MASK := 1
+const SOLID_MASK := 3
 
 const REACTION := 0.35
 const CATCH_DISTANCE := 0.8
 const STEP_LENGTH := 0.42
 const RICE_EVERY := 0.9
-const MAX_RICE := 90
+const MAX_RICE := 150
+const REPATH := 0.3
 
-var active := false
+var mood := Mood.IDLE
+var mood_time := 0.0
+var was_noticed := false
+## Quanto tempo o jogador está encarando sem parar.
+var stare_time := 0.0
 var in_dark := false
 var speed := 0.9
 var player: Player
@@ -20,6 +31,10 @@ var _graph := AStar3D.new()
 var _unseen_time := 0.0
 var _step_distance := 0.0
 var _rice_distance := 0.0
+var _wander_goal := Vector3.ZERO
+var _next := Vector3.ZERO
+var _next_goal := Vector3.INF
+var _repath := 0.0
 var _rice: Array[Node3D] = []
 var _rice_mesh := SphereMesh.new()
 var _rice_material := StandardMaterial3D.new()
@@ -41,37 +56,74 @@ func setup(target: Player, waypoints: Node3D) -> void:
 	player = target
 	for point: Marker3D in waypoints.get_children():
 		_graph.add_point(point.get_index(), point.global_position)
-	for a: Marker3D in waypoints.get_children():
-		for neighbor: String in a.get_meta("links", []):
-			_graph.connect_points(a.get_index(), waypoints.get_node(neighbor).get_index())
+	for a in _graph.get_point_ids():
+		for b in _graph.get_point_ids():
+			if a < b and _is_clear(_graph.get_point_position(a), _graph.get_point_position(b)):
+				_graph.connect_points(a, b)
+
+
+func set_mood(value: Mood) -> void:
+	mood = value
+	mood_time = 0.0
+	was_noticed = false
+	stare_time = 0.0
+	_next_goal = Vector3.INF
+	if mood == Mood.WANDER:
+		_pick_wander_goal()
 
 
 func _physics_process(delta: float) -> void:
-	if not active or player == null:
+	if mood == Mood.IDLE or player == null:
 		return
-	if not in_dark and is_seen():
+	mood_time += delta
+	var seen := is_seen()
+	if seen and not in_dark:
+		was_noticed = true
+		stare_time += delta
 		_unseen_time = 0.0
 		return
+	stare_time = maxf(stare_time - delta * 0.5, 0.0)
 	_unseen_time += delta
 	if _unseen_time < REACTION and not in_dark:
 		return
-	var goal := player.global_position
-	if _flat_distance(goal) < CATCH_DISTANCE and not player.is_hidden:
-		active = false
+	if mood != Mood.WANDER and not player.is_hidden and _flat_distance(player.global_position) < CATCH_DISTANCE \
+			and _is_clear(global_position, player.global_position):
+		set_mood(Mood.IDLE)
 		reached_player.emit()
 		return
-	if not player.is_hidden:
-		var before := global_transform
-		walk_towards(goal, delta)
-		# Um passo que o deixaria à vista não acontece: ele espera na quina.
-		if not in_dark and is_seen():
-			global_transform = before
+	match mood:
+		Mood.WANDER:
+			if _step_unseen(_wander_goal, delta):
+				_pick_wander_goal()
+		Mood.STALK, Mood.HUNT:
+			if not player.is_hidden:
+				_step_unseen(player.global_position, delta)
+		Mood.WATCH, Mood.AMBUSH:
+			_pose()
+
+
+## Um passo que o deixaria à vista não acontece: ele espera na quina.
+func _step_unseen(goal: Vector3, delta: float) -> bool:
+	var before := global_transform
+	var arrived := walk_towards(goal, delta)
+	if not in_dark and is_seen():
+		global_transform = before
+	return arrived
+
+
+func _pick_wander_goal() -> void:
+	var ids := _graph.get_point_ids()
+	_wander_goal = _graph.get_point_position(ids[randi() % ids.size()])
 
 
 ## Devolve true quando chega.
 func walk_towards(goal: Vector3, delta: float) -> bool:
-	var next := _next_point(goal)
-	var offset := next - global_position
+	_repath -= delta
+	if _repath <= 0.0 or _flat_distance(_next) < 0.05 or _next_goal.distance_to(goal) > 1.0:
+		_repath = REPATH
+		_next_goal = goal
+		_next = _next_point(goal)
+	var offset := _next - global_position
 	offset.y = 0.0
 	var travel := minf(speed * delta, offset.length())
 	if offset.length() > 0.01:
@@ -90,26 +142,56 @@ func is_seen() -> bool:
 			continue
 		var query := PhysicsRayQueryParameters3D.create(camera.global_position, point)
 		query.exclude = [player.get_rid()]
+		query.collision_mask = SIGHT_MASK
 		if space.intersect_ray(query).is_empty():
 			return true
 	return false
 
 
-## Escolhe um lugar longe e fora da vista. Nunca aparece do nada na cara.
-func relocate_away(minimum: float) -> void:
-	var original := global_position
+## Escolhe um lugar fora da vista entre as distâncias dadas. Com [param facing],
+## exige linha de visão livre: é de lá que ele observa o jogador.
+func relocate(nearest: float, farthest: float, facing := false) -> bool:
+	var original := global_transform
 	var ids := Array(_graph.get_point_ids())
 	ids.shuffle()
 	for id: int in ids:
 		global_position = _graph.get_point_position(id)
-		if _flat_distance(player.global_position) >= minimum and not is_seen():
-			_pose()
-			return
-	global_position = original
+		var distance := _flat_distance(player.global_position)
+		if distance < nearest or distance > farthest or is_seen():
+			continue
+		if facing and not _has_sight_line():
+			continue
+		_pose()
+		_next_goal = Vector3.INF
+		return true
+	global_transform = original
+	return false
+
+
+## Chega mais perto num piscar de luz, sem encostar.
+func lunge(gap: float) -> void:
+	var offset := player.global_position - global_position
+	offset.y = 0.0
+	var travel := offset.length() - gap
+	if travel > 0.0 and _is_clear(global_position, player.global_position):
+		global_position += offset.normalized() * minf(travel, offset.length() * 0.6)
+	_pose()
+
+
+func distance_to_player() -> float:
+	return _flat_distance(player.global_position)
+
+
+func _has_sight_line() -> bool:
+	var chest := global_position + Vector3.UP * 0.6 * scale.y
+	var query := PhysicsRayQueryParameters3D.create(player.camera.global_position, chest)
+	query.exclude = [player.get_rid()]
+	query.collision_mask = SIGHT_MASK
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func sit_at(spot: Marker3D) -> void:
-	active = false
+	set_mood(Mood.IDLE)
 	global_position = spot.global_position
 	_pose()
 
@@ -149,11 +231,12 @@ func _is_clear(from: Vector3, to: Vector3) -> bool:
 	var b := Vector3(to.x, 0.25, to.z)
 	if a.distance_to(b) < 0.05:
 		return true
-	var side := (b - a).normalized().cross(Vector3.UP) * 0.16
+	var side := (b - a).normalized().cross(Vector3.UP) * 0.22
 	var space := get_world_3d().direct_space_state
 	for shift: Vector3 in [side, -side]:
 		var query := PhysicsRayQueryParameters3D.create(a + shift, b + shift)
 		query.exclude = [player.get_rid()]
+		query.collision_mask = SOLID_MASK
 		if not space.intersect_ray(query).is_empty():
 			return false
 	return true

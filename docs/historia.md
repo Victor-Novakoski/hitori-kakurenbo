@@ -98,12 +98,18 @@ e obra com classificação indicativa, então não serve bem aqui.
 tensão; pareceu bobo. Funcionaram os passos, o chiado e a contagem em japonês.
 Um esconderijo só deixou o susto óbvio, e o jogador assistia sem correr perigo.
 
-**Protótipo 2 (a testar):**
-- O boneco só anda quando ninguém olha. Nunca se vê o movimento.
-- Arroz no chão e passos mostram por onde ele andou.
-- Três esconderijos; repetir o mesmo é perigoso, porque ela lembra.
-- Quando a contagem acaba, a luz cai e olhar não adianta: só se esconder.
-- Ela cresce a cada página. Ser achado custa tempo, não progresso.
+**Protótipo 2 (28/12/2026):** o boneco só anda quando ninguém olha. Ser pego deu
+um gelo, melhor ainda quando foi imprevisível (olhar de canto). Passos pesados e
+arroz funcionaram. Problemas: perseguir o tempo todo ficou fácil, porque bastava
+olhar; se esconder não dava nada; casa pequena; contagem sem motivo claro.
+
+**Protótipo 3 (a testar):**
+- Casa em volta de um jardim: 12 cômodos, varanda com vidro, 6 esconderijos.
+- Ela alterna: vagueia, observa de longe, espera num cômodo ou persegue.
+- Encarar por mais de 4,5 s falha a luz: ela some ou aparece mais perto.
+- Pegar uma página faz barulho; só isso começa a contagem.
+- Esconder-se bem dá um tempo de calma e uma pista verdadeira dela.
+- A calma encolhe a cada página. Repetir o esconderijo entrega o jogador.
 
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o

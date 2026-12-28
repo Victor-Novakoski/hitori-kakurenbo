@@ -1,8 +1,8 @@
 # Jogo de terror (nome provisório)
 
 Terror psicológico curto em primeira pessoa, feito em Godot 4.8, baseado na
-lenda japonesa Hitori Kakurenbo. Por enquanto existe um protótipo: achar 3
-páginas numa casa onde o boneco só anda quando ninguém olha.
+lenda japonesa Hitori Kakurenbo. Por enquanto existe um protótipo: achar 4
+páginas numa casa japonesa onde o boneco só anda quando ninguém olha.
 
 ## Rodar
 

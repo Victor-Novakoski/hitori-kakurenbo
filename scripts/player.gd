@@ -2,7 +2,7 @@ class_name Player
 extends CharacterBody3D
 ## Jogador em primeira pessoa: anda, olha e se esconde.
 
-const SPEED := 1.9
+const SPEED := 2.0
 const GRAVITY := 9.8
 const MOUSE_SENSITIVITY := 0.0022
 const EYE_HEIGHT := 1.45
