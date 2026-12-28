@@ -1,7 +1,7 @@
 ## Joga com teclas simuladas e sai com erro se algo falhar. A memória é um
 ## arquivo temporário, nunca a do jogador.
 ## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>] [--half=0|1]
-## O que jogar: core, diary, menu, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
+## O que jogar: core, diary, menu, sound, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
 ## full (partida inteira, um plano por final, 0 a 4), full:1, continue. Sem nada, joga tudo.
 ## Com janela e --shots, tira fotos (--disable-vsync --audio-driver Dummy): olhe as
 ## imagens, o teste não enxerga. Capítulo novo entra em CHAPTERS.
@@ -45,7 +45,7 @@ func _initialize() -> void:
 		else:
 			wanted.append(arg)
 	if wanted.is_empty():
-		wanted.assign(["core", "diary", "menu"] + CHAPTERS + ["full", "continue"])
+		wanted.assign(["core", "diary", "menu", "sound"] + CHAPTERS + ["full", "continue"])
 	OS.add_logger(_catcher)
 	# Só as fotos precisam da casa desenhada: ver shot() em bot.gd.
 	root.disable_3d = true

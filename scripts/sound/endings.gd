@@ -1,116 +1,97 @@
 class_name EndingSounds
-## Sons do encerramento, gerados por código como os de Sfx.
+## Sons do encerramento, gerados por código com as peças de Sfx.
 
 
-## Uma batida do relógio de parede.
+## Uma batida do relógio de parede. Uma só versão: relógio bate sempre igual.
 static func chime() -> AudioStreamWAV:
-	var samples := Sfx._buffer(3.2)
-	for i in samples.size():
-		var t := float(i) / Sfx.RATE
-		var tone := sin(TAU * 311.0 * t) * exp(-t * 1.5) + 0.5 * sin(TAU * 623.5 * t) * exp(-t * 2.6) + 0.35 * sin(TAU * 934.0 * t) * exp(-t * 4.0)
-		samples[i] = tone * 0.3 + randf_range(-0.25, 0.25) * exp(-t * 130.0)
-	return Sfx._to_wav(samples)
+	return Sfx.one_of("chime", 1, func() -> AudioStreamWAV:
+		var samples := Sfx._buffer(3.2)
+		Sfx.strike(samples, 0.0, [[311.0, 1.5, 1.0], [623.5, 2.6, 0.5], [934.0, 4.0, 0.35]])
+		Sfx.hiss(samples, 0.0, 0.03, 500.0, 3000.0, 0.5, 0.001, 150.0)
+		return Sfx.finish(samples, 0.55, 0.003, 0.5))
 
 
-## Um pingo na banheira cheia.
+## Um pingo na banheira cheia: o mesmo da casa de antes.
 static func drip() -> AudioStreamWAV:
-	var samples := Sfx._buffer(0.5)
-	for i in samples.size():
-		var t := float(i) / Sfx.RATE
-		samples[i] = sin(TAU * (620.0 + 1500.0 * t) * t) * exp(-t * 24.0) * 0.4
-	return Sfx._to_wav(samples)
+	return DollEyesSound.drip()
 
 
-## O dedo molhado riscando a madeira.
+## O dedo molhado riscando a madeira: o roçar e um guincho fino.
 static func finger() -> AudioStreamWAV:
-	var samples := Sfx._buffer(0.3)
-	var low := 0.0
-	for i in samples.size():
-		var t := float(i) / samples.size()
-		low = lerpf(low, randf_range(-1.0, 1.0), 0.16)
-		samples[i] = (low * 0.6 + sin(TAU * (260.0 + 70.0 * t) * t * 0.3) * 0.05) * sin(PI * t)
-	return Sfx._to_wav(samples)
+	return Sfx.one_of("finger", 4, func() -> AudioStreamWAV:
+		var samples := Sfx._buffer(0.3)
+		Sfx.brush(samples, 0.0, 0.3, 200.0, 1800.0, 0.6, 0.5)
+		Sfx.groan(samples, 0.02, 0.26, Sfx.vary(850.0, 0.15), 0.12, 70.0)
+		return Sfx.finish(samples, Sfx.vary(0.33, 0.05), 0.003))
 
 
 ## O susto do pulso: a água se abre e uma nota grave fica. Diferente do armário, que
-## é seco. O teto está aqui: nenhum ponto passa de 0.7.
+## é seco. Toca quase no volume cheio, então o pico fica abaixo do teto de Sfx.
 static func grab() -> AudioStreamWAV:
-	var samples := Sfx._buffer(2.6)
-	var low := 0.0
-	for i in samples.size():
-		var t := float(i) / Sfx.RATE
-		low = lerpf(low, randf_range(-1.0, 1.0), 0.5 * exp(-t * 2.5) + 0.05)
-		var water := low * exp(-t * 4.5) * 1.5
-		var hit := sin(TAU * (92.0 - 22.0 * t) * t) * exp(-t * 5.0) * 0.8
-		var after := (sin(TAU * 58.0 * t) + sin(TAU * 61.5 * t)) * 0.16 * exp(-t * 1.1) * minf(t * 4.0, 1.0)
-		samples[i] = clampf(water + hit + after, -0.7, 0.7)
-	return Sfx._to_wav(samples)
+	return Sfx.one_of("grab", 1, func() -> AudioStreamWAV:
+		var samples := Sfx._buffer(2.6)
+		Sfx.strike(samples, 0.0, [[92.0, 5.0, 0.8], [71.0, 6.0, 0.5]])
+		Sfx.strike(samples, 0.0, [[58.0, 1.4, 0.25], [61.5, 1.4, 0.25], [174.0, 2.4, 0.08]])
+		Sfx.hiss(samples, 0.0, 0.9, 150.0, 3200.0, 1.0, 0.004, 5.0)
+		for i in 26:
+			Sfx.drop(samples, 0.03 + 0.8 * pow(Sfx.vary(0.5, 1.0), 1.5), Sfx.vary(800.0, 0.5), Sfx.vary(0.14, 0.7), 45.0)
+		for i in samples.size():
+			samples[i] = tanh(samples[i] * 1.3)
+		return Sfx.finish(samples, 0.55, 0.004, 0.4))
 
 
 ## Fogo pequeno em pano (laço).
 static func fire() -> AudioStreamWAV:
-	var samples := Sfx._buffer(3.0)
-	var low := 0.0
-	for i in samples.size():
-		var t := float(i) / samples.size()
-		low = lerpf(low, randf_range(-1.0, 1.0), 0.06)
-		samples[i] = low * (0.55 + 0.2 * sin(TAU * 3.0 * t) + 0.12 * sin(TAU * 7.0 * t))
-	for spark in 26:
-		var start := randi_range(0, samples.size() - 1)
-		var loudness := randf_range(0.06, 0.3)
-		for i in 180:
-			samples[(start + i) % samples.size()] += randf_range(-1.0, 1.0) * exp(-i / 30.0) * loudness
-	return _loop(samples)
+	return Sfx.one_of("fire", 1, func() -> AudioStreamWAV:
+		var samples := Sfx._buffer(3.3)
+		Sfx.hiss(samples, 0.0, 3.3, 60.0, 420.0, 0.35, 0.0, 0.0)
+		for i in 9:
+			Sfx.brush(samples, i * 0.34, Sfx.vary(0.5, 0.3), 150.0, Sfx.vary(900.0, 0.3), Sfx.vary(0.25, 0.5))
+		Sfx.grains(samples, 0.0, 3.2, 40, 900.0, 5000.0, 500.0, 0.9)
+		return Sfx.loop(Sfx.seamless(samples, 0.3), 0.33))
 
 
 ## Um grão de arroz estourando no fogo.
 static func rice_pop() -> AudioStreamWAV:
-	var samples := Sfx._buffer(0.12)
-	for i in samples.size():
-		var t := float(i) / Sfx.RATE
-		samples[i] = sin(TAU * 1250.0 * t) * exp(-t * 95.0) * 0.4 + randf_range(-0.6, 0.6) * exp(-t * 300.0)
-	return Sfx._to_wav(samples)
+	return Sfx.one_of("rice_pop", 5, func() -> AudioStreamWAV:
+		var samples := Sfx._buffer(0.12)
+		var size := Sfx.vary(1.0, 0.2)
+		Sfx.strike(samples, 0.0, [[1250.0, 95.0, 0.6], [2900.0, 240.0, 0.3]], size)
+		Sfx.hiss(samples, 0.0, 0.03, 1200.0, 5000.0, 0.6, 0.001, 250.0)
+		return Sfx.finish(samples, 0.62, 0.001, 0.03))
 
 
 ## Pardais de manhã cedo (laço).
 static func birds() -> AudioStreamWAV:
-	var samples := Sfx._buffer(7.0)
-	for bird in 5:
-		var pitch := randf_range(3100.0, 4700.0)
-		var at := randf_range(0.0, 2.0)
-		while at < 6.6:
-			var start := int(at * Sfx.RATE)
-			var loudness := randf_range(0.03, 0.1)
-			for i in 1300:
-				var t := float(i) / 1300.0
-				samples[(start + i) % samples.size()] += sin(TAU * (pitch + 700.0 * sin(PI * t)) * i / Sfx.RATE) * sin(PI * t) * loudness
-			at += randf_range(0.11, 0.2) if randf() < 0.7 else randf_range(0.8, 1.7)
-	return _loop(samples)
+	return Sfx.one_of("birds", 1, func() -> AudioStreamWAV:
+		const LENGTH := 1300
+		var samples := Sfx._buffer(7.0)
+		for bird in 5:
+			var pitch := Sfx.vary(3900.0, 0.2)
+			var at := Sfx.vary(1.0, 1.0)
+			while at < 6.6:
+				var start := int(at * Sfx.RATE)
+				var loudness := Sfx.vary(0.065, 0.5)
+				for i in LENGTH:
+					var t := float(i) / LENGTH
+					samples[(start + i) % samples.size()] += sin(TAU * (pitch + 700.0 * sin(PI * t)) * i / Sfx.RATE) * sin(PI * t) * loudness
+				at += Sfx.vary(0.155, 0.3) if Sfx.chance(0.7) else Sfx.vary(1.25, 0.35)
+		return Sfx.loop(samples, 0.17))
 
 
 ## O mundo ouvido debaixo da água (laço).
 static func underwater() -> AudioStreamWAV:
-	var samples := Sfx._buffer(4.0)
-	var low := 0.0
-	for i in samples.size():
-		var t := float(i) / samples.size()
-		low = lerpf(low, randf_range(-1.0, 1.0), 0.02)
-		samples[i] = low * 1.3 + sin(TAU * 48.0 * 4.0 * t) * 0.14 * (0.7 + 0.3 * sin(TAU * 2.0 * t))
-	return _loop(samples)
+	return Sfx.one_of("underwater", 1, func() -> AudioStreamWAV:
+		var samples := Sfx._buffer(4.4)
+		Sfx.hiss(samples, 0.0, 4.4, 30.0, 170.0, 0.3, 0.0, 0.0)
+		samples = Sfx.seamless(samples, 0.4)
+		# Uma nota grave que incha devagar, fechada nos quatro segundos.
+		for i in samples.size():
+			var t := float(i) / samples.size()
+			samples[i] += sin(TAU * 192.0 * t) * 0.14 * (0.7 + 0.3 * sin(TAU * 2.0 * t))
+		return Sfx.loop(samples, 0.43))
 
 
-## O sininho do altar.
+## O sininho do altar, o mesmo de antes.
 static func altar_bell() -> AudioStreamWAV:
-	var samples := Sfx._buffer(5.0)
-	for i in samples.size():
-		var t := float(i) / Sfx.RATE
-		var beat := 0.85 + 0.15 * sin(TAU * 2.2 * t)
-		samples[i] = (sin(TAU * 1046.0 * t) * exp(-t * 0.9) + 0.4 * sin(TAU * 2790.0 * t) * exp(-t * 2.4)) * beat * 0.26 * minf(t * 400.0, 1.0)
-	return Sfx._to_wav(samples)
-
-
-static func _loop(samples: PackedFloat32Array) -> AudioStreamWAV:
-	var stream := Sfx._to_wav(samples)
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_end = samples.size()
-	return stream
+	return DollEyesSound.altar_bell()

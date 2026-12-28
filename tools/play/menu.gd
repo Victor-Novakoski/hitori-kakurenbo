@@ -131,9 +131,10 @@ func _options() -> void:
 	# O mouse: clique numa escolha e no meio de um número.
 	await _click(page.controls.less_bob)
 	await _click(page.controls.quality)
-	await _click(page.controls.brightness)
+	# Fora do meio exato (1,25), que arredonda para um lado ou outro conforme a janela.
+	await _click(page.controls.brightness, 0.6)
 	check(is_equal_approx(tree.root.scaling_3d_scale, Settings.QUALITY[0][0]), "a qualidade vale na hora")
-	var wanted := {"volume": 0.8, "loud": 1, "sensitivity": 1.1, "invert_y": true, "fov": 75.0, "brightness": 1.3, "fullscreen": false, "quality": 0, "text_size": 0, "less_bob": true, "notice_seen": true}
+	var wanted := {"volume": 0.8, "loud": 1, "sensitivity": 1.1, "invert_y": true, "fov": 75.0, "brightness": 1.4, "fullscreen": false, "quality": 0, "text_size": 0, "less_bob": true, "notice_seen": true}
 	_check_settings(wanted, "mudadas")
 	check(not Memory.load_all().has("options") and not Memory.load_all().has("volume"), "opções fora da memória")
 	Settings.values = Settings.DEFAULTS.duplicate()
@@ -278,14 +279,16 @@ func _press(text: String) -> void:
 	check(false, "não chegou com as setas em " + text)
 
 
-func _click(control: Control) -> void:
+## Clica em [param control], em [param along] da largura dele.
+func _click(control: Control, along := 0.5) -> void:
 	_page().get_parent().ensure_control_visible(control)
 	await secs(0.1)
 	for down: bool in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = down
-		event.position = tree.root.get_final_transform() * control.get_global_rect().get_center()
+		var area := control.get_global_rect()
+		event.position = tree.root.get_final_transform() * (area.position + area.size * Vector2(along, 0.5))
 		event.global_position = event.position
 		Input.parse_input_event(event)
 		await secs(0.05)
