@@ -76,8 +76,8 @@ const MENU := "res://scenes/menu.tscn"
 
 ## Como a próxima cena começa; vazio lê a linha de comando. O menu e os testes
 ## preenchem antes de abrir a cena: {"chapter": 3, "flags": {"swapped": true}}
-## começa direto, {"resume": 0} continua de onde parou e {"resume": 6} volta ao
-## capítulo 6 como foi salvo.
+## começa direto, {"resume": 0} continua de onde parou, {"resume": 6} volta ao
+## capítulo 6 como foi salvo e {"new_game": true} começa sem ela lembrar de você.
 static var start := {}
 
 ## Escolhas desta partida (ver DEFAULT_FLAGS). Salvas no começo de cada capítulo.
@@ -175,6 +175,8 @@ func _ready() -> void:
 	if options.has("chapter") and Memory.path == Memory.PATH:
 		Memory.path = TEST_MEMORY
 	memory = Memory.load_all()
+	if options.get("new_game", false):
+		forget_player(memory)
 	_setup_audio()
 	Settings.load_all()
 	apply_settings()
@@ -286,6 +288,13 @@ func drop_part(part: Chapter) -> void:
 func remember() -> void:
 	memory.left_at = Time.get_unix_time_from_system()
 	Memory.save_all(memory)
+
+
+## Tira de [param from] quem jogou e a visita interrompida. Os finais vistos, o começo
+## do encerramento e os sorteios da última partida (para não repetir) ficam.
+static func forget_player(from: Dictionary) -> void:
+	for key: String in ["name", "unfinished", "left_at"]:
+		from.erase(key)
 
 
 ## Se há partida para continuar com {"resume": 0}.
@@ -662,10 +671,12 @@ func _update_light() -> void:
 
 # --- Textos -----------------------------------------------------------------
 
-## Pensamento do jogador, embaixo da tela. O novo troca o anterior.
+## Pensamento do jogador, embaixo da tela. O novo troca o anterior. Com texto dela
+## na tela, fica acima dele.
 func think(text: String, seconds: float) -> void:
 	if _thought_tween != null:
 		_thought_tween.kill()
+	_lift_thought(not _her_text.text.is_empty())
 	_thought.text = text
 	_thought_tween = create_tween()
 	_thought_tween.tween_property(_thought, "modulate:a", 0.95, 0.3)
@@ -683,6 +694,14 @@ func clear_thought() -> void:
 ## Texto dela na tela, tremido. Fica até say(""). Aceita BBCode.
 func say(text: String) -> void:
 	_her_text.text = "" if text.is_empty() else "[center][shake rate=6 level=5]%s[/shake][/center]" % text
+	# Quando ela se cala, o pensamento não desce: quem está lendo não perde a linha.
+	if not text.is_empty() and _thought.modulate.a > 0.0:
+		_lift_thought(true)
+
+
+func _lift_thought(up: bool) -> void:
+	_thought.anchor_top = 0.61 if up else 0.78
+	_thought.anchor_bottom = _thought.anchor_top + 0.22
 
 
 ## Texto parado no meio da tela, visível também no preto. "" some com ele.
