@@ -183,10 +183,14 @@ script = ExtResource("2_script")
 func inst(p: String, nm: String, pos: Vector3) -> Node3D:
 	var n: Node3D = load(p).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE); return add(root_node,n,nm,pos)
 func full(c: Control) -> void: c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+# a lua do ceu fica de onde vem a luz "Moon"
+func night_sky() -> Sky:
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/night_sky.gdshader"); m.set_shader_parameter("moon_direction",Basis.from_euler(Vector3(-1.0,.6,0)).z)
+	var s := Sky.new(); s.sky_material = m; s.radiance_size = Sky.RADIANCE_SIZE_32; return s
 func proto() -> void:
 	root_node = Node3D.new(); root_node.name = "StorySlice"; var r := root_node
 	r.set_script(load("res://scripts/story_slice.gd"))
-	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color.BLACK; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.3,.4,.6); e.ambient_light_energy = .13; e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.7; e.ssao_enabled = true; e.ssao_intensity = 2.5; e.glow_enabled = true; e.glow_intensity = .5; e.glow_bloom = .05; e.volumetric_fog_enabled = true; e.volumetric_fog_density = .018; e.volumetric_fog_albedo = Color(.6,.65,.7); e.volumetric_fog_length = 20
+	var e := Environment.new(); e.background_mode = Environment.BG_SKY; e.sky = night_sky(); e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.3,.4,.6); e.ambient_light_energy = .13; e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.7; e.ssao_enabled = true; e.ssao_intensity = 2.5; e.glow_enabled = true; e.glow_intensity = .5; e.glow_bloom = .05; e.volumetric_fog_enabled = true; e.volumetric_fog_density = .018; e.volumetric_fog_albedo = Color(.6,.65,.7); e.volumetric_fog_length = 20; e.volumetric_fog_sky_affect = .25
 	var we := WorldEnvironment.new(); we.environment = e; add(r,we,"WorldEnvironment")
 	inst("res://scenes/house.tscn","House",Vector3.ZERO)
 	inst("res://scenes/doll.tscn","Doll",Vector3(2.2,0,6.0))

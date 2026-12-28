@@ -167,6 +167,11 @@ contam história e precisam continuar coerentes:
      boneco está na cadeira, no lugar do jogador, e ela responde *mou ii yo*.
 - Quem se esconde segue a versão de antes, que termina em "achei você".
 
+**Retorno depois dos cinco pontos (28/12/2026):** faltava céu (feito: lua, nuvens e
+estrelas). A costura é texto na tela; ele preferia fazer cada passo com as mãos.
+Depois de várias partidas, o jogo perdeu a graça e o medo: quem testa já sabe tudo.
+O medo passa a ser medido com quem nunca jogou.
+
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
 Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código

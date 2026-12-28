@@ -28,6 +28,8 @@ const VIEWS := {
 	"sala": [Vector3(-1.2, 1.45, -5.2), Vector3(-3.6, 0.4, -6.2)],
 	"jardim": [Vector3(-2.2, 1.45, 3.6), Vector3(0.8, 0.8, -0.8)],
 	"jardim_perto": [Vector3(3.6, 1.45, 2.6), Vector3(-0.6, 0.6, 0.0)],
+	"ceu": [Vector3(-2.4, 1.45, -2.0), Vector3(-1.2, 4.2, 0.4)],
+	"ceu_varanda": [Vector3(-3.6, 1.45, -2.6), Vector3(0.5, 3.4, 1.8)],
 	"varanda": [Vector3(3.62, 1.45, 0.3), Vector3(3.3, 0.8, -1.2)],
 	"arvore": [Vector3(3.6, 1.45, 0.8), Vector3(1.4, 1.5, -1.5)],
 }

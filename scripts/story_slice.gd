@@ -911,6 +911,8 @@ func _update_light(_delta: float) -> void:
 	(_paper.material_override as StandardMaterial3D).emission_energy_multiplier = 0.26 * minf(_light[0], 1.0) * noise
 	(_lamp.material_override as StandardMaterial3D).emission_energy_multiplier = 0.5 * _light[0] * noise if _mood in [Mood.SAFE, Mood.MAZE] else 0.0
 	_environment.ambient_light_energy = _light[1]
+	# No apagão o céu some junto; no resto do tempo a lua continua lá.
+	_environment.background_energy_multiplier = 1.0 if _light[0] > 0.0 else 0.0
 	# O monitor não depende da luz da casa e pulsa quando há mensagem.
 	var calling := step in ["chegada", "furou", "volta"] and not _seated
 	_computer_light.light_energy = 0.8 + (1.1 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)) if calling else 0.0)
