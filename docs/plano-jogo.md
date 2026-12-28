@@ -74,7 +74,8 @@ páginas do diário. O nome de quem joga é o digitado.
 - `scripts/chapters/chapter.gd`: classe base `Chapter`, com `game`, `play()` (termina
   com `await` quando o capítulo acaba) e `fake_flags()` (o que supor quando se começa
   direto nele). Um arquivo por capítulo, em ordem numa lista em `game.gd`.
-- Começar em qualquer capítulo: `godot --path . -- --chapter=3`.
+- Começar em qualquer capítulo: `godot --path . -- --chapter=3`, com escolhas por
+  `--flag=swapped:true`. Usa memória de teste, nunca a do jogador.
 - Objeto que só um capítulo usa nasce no código dele ou em cena própria, não em
   `tools/build_scenes.gd`. Modelo novo vai em arquivo próprio em `tools/blender/`
   (importando `Kit` de `furniture.py`).
@@ -84,6 +85,63 @@ páginas do diário. O nome de quem joga é o digitado.
 - Testes: `tools/play/bot.gd` tem o que é comum (andar, mirar, conversar, fotografar);
   cada capítulo tem `tools/play/<capítulo>.gd`, que o joga até o fim sem janela, em
   segundos, cobrindo cada ramo. Memória sempre em arquivo temporário.
+
+## Como escrever um capítulo
+Um capítulo é uma história contada de cima para baixo em `play()`, com `await`. Os
+serviços estão em `scripts/game.gd`, comentados: o que não começa com `_` é público.
+
+```gdscript
+extends Chapter
+## 5. Os olhos do boneco.
+
+func play() -> void:
+	game.advance_clock_to(90.0)
+	game.step = "ela_procura"                 # etiqueta para os testes
+	game.set_notes("- procurar")
+	await game.wait_for_spot("armario", Vector3(5, 1, -3), "Abrir")
+	await game.blackout(0.3)
+	game.set_mood(Game.Mood.DARK)             # todo apagão devolve a luz
+	await run_part("res://scripts/chapters/c5_mother.gd")  # parte em outro arquivo
+
+func fake_flags() -> Dictionary:              # só o que o capítulo 4 decidiria
+	return {"hideouts": ["TubSpot"]}
+
+func settle() -> void:                        # a casa como este capítulo a deixa
+	game.set_mood(Game.Mood.RITUAL)
+```
+
+- **Fim:** o capítulo acaba quando `play()` termina. Esperas, sinais e pontos que ele
+  deixou acabam junto; o que mudou na casa, na luz e no som fica para o seguinte.
+- **`settle()`** repete em um instante, sem `await`, o que `play()` deixa mudado. Ao
+  abrir o capítulo N ou continuar nele, o núcleo soma as flags e chama o `settle()`
+  de 1 a N-1. Mudou o fim de um capítulo, mude o `settle()` dele.
+- **Escolhas** ficam em `game.flags`: `DEFAULT_FLAGS` lista e explica cada uma. Chave
+  própria pode, com valor que caiba em JSON. Só o começo de cada capítulo é salvo.
+- **Esperas:** `game.wait()`, `game.next_frame()` e `terminal.pause()`, que param na
+  pausa. Nunca `create_timer()` direto.
+- **Relógio:** `advance_clock_to()` no começo do capítulo e `run_clock()` nas rodadas.
+  Às 5h sai `clock_ran_out`.
+- **Teste:** em `tools/play/<capítulo>.gd`, `BRANCHES` diz os ramos (com `flags` de
+  partida) e `play()` joga com `use()`, `route()`, `talk()` e `check()`.
+
+Encaixes já chamados pelo jogo, cada um terminado só no próprio arquivo:
+
+| Arquivo | Quem chama | O que entrega |
+|---|---|---|
+| `scripts/ritual/sewing.gd` | cap. 2, na mesa com os três itens | flags `used_own_nail` e `doll_name` |
+| `scripts/rounds/round_2.gd`, `round_3.gd` | cap. 3 (`--flag=round:2`) | jogador livre e caminho até o computador |
+| `scripts/diary.gd` | núcleo (`prepare`, todo capítulo) e cap. 3 (`rest`, entre rodadas) | flag `pages` |
+| `scripts/chapters/c4_night_2007.gd` | cap. 4, na tela preta depois do reflexo | tela preta no fim |
+
+**[proposta]** Decidido na fundação:
+- Hora em que cada capítulo começa: 3h, 3h10, 3h30, 4h15, 4h30 e 4h40. Nas rodadas,
+  um minuto jogado é um minuto da história. A hora ainda não aparece na tela.
+- Abrir o jogo começa sempre do capítulo 1, como hoje, para ela perguntar "por que
+  você saiu?". Continuar é pedido (`--continue`; depois, o menu, com `Game.start`).
+- O começo de cada capítulo jogado fica guardado em `memory.json`, e o do 6 continua
+  lá depois do fim: é por ele que o menu recomeça o encerramento.
+- A casa que muda vem logo depois da primeira rodada, e o respiro e a segunda rodada
+  recebem a casa ainda mudada, com as portas abertas.
 
 ## Ordem do trabalho
 Cada parte numa sessão com worktree próprio, a partir de `feat/casa-e-escolhas`.

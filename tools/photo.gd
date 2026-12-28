@@ -2,7 +2,8 @@
 ## Uso: godot --path . --disable-vsync --audio-driver Dummy --script tools/photo.gd -- <pasta> [vista ...]
 ## Sem vistas, fotografa todas. Cenas montadas: braco, fileira, arroz, pegadas,
 ## reflexo e reflexo_trocado.
-## "varanda" tem o boneco a um metro. Para medir, abra uma cópia só de cada vez. "nome:ritual" usa a luz de depois da contagem, com lanterna.
+## "varanda" tem o boneco a um metro. Para medir, abra uma cópia só de cada vez.
+## "nome:ritual" usa a luz de depois da contagem, com lanterna.
 extends SceneTree
 
 # nome: [de onde, para onde]
@@ -43,10 +44,11 @@ func _initialize() -> void:
 
 func _run(folder: String, names: PackedStringArray) -> void:
 	seed(1)
-	change_scene_to_file("res://scenes/story_slice.tscn")
+	Game.start = {"flags": {}}
+	change_scene_to_file("res://scenes/game.tscn")
 	await create_timer(3.4).timeout
-	var game: Node = current_scene
-	game._think("", 0.0)
+	var game: Game = current_scene
+	game.clear_thought()
 	game.player.can_walk = false
 	game.player.set_physics_process(false)
 	# A janela pode não caber na tela: desenha sempre como se fosse 1920x1080.
@@ -59,8 +61,8 @@ func _run(folder: String, names: PackedStringArray) -> void:
 			continue
 		var parts := entry.split(":")
 		var dark := parts.size() > 1
-		game._set_mood(game.Mood.RITUAL if dark else game.Mood.SAFE)
-		game._phone.visible = dark
+		game.set_mood(game.Mood.RITUAL if dark else game.Mood.SAFE)
+		game.phone.visible = dark
 		var camera: Camera3D = game.player.camera
 		camera.global_position = VIEWS[parts[0]][0]
 		camera.look_at(VIEWS[parts[0]][1])
@@ -81,30 +83,30 @@ func _run(folder: String, names: PackedStringArray) -> void:
 
 
 ## Monta de improviso o que só aparece no fim da história.
-func _stage(game: Node, what: String) -> void:
+func _stage(game: Game, what: String) -> void:
 	var camera: Camera3D = game.player.camera
 	if what == "pegadas":
 		game.player.place_at(Vector3(-6.5, 0.02, 0.6), 0.0)
-		game._has_light = true
-		game._finds_you()
+		game.has_phone = true
+		game.make_part("res://scripts/rounds/round_1.gd").finds_you()
 		await create_timer(9.7).timeout
 		await RenderingServer.frame_post_draw
 		return
 	if what == "reflexo_trocado":
-		game.swapped = true
+		game.flags.swapped = true
 	if what.begins_with("reflexo"):
-		game.player.enter_hideout(game._seat)
-		if not game.swapped:
+		game.player.enter_hideout(game.seat)
+		if not game.flags.swapped:
 			game.doll.lose_arm()
-		game._show_reflection()
+		game.make_part("res://scripts/chapters/c4_who_writes.gd").show_reflection()
 		await create_timer(9.0).timeout
 		await RenderingServer.frame_post_draw
 		return
 	game.house.set_changed(true)
 	game.house.set_process(false)
-	game._set_mood(game.Mood.MAZE)
-	game._phone.visible = true
-	game._say("")
+	game.set_mood(game.Mood.MAZE)
+	game.phone.visible = true
+	game.say("")
 	game.house._side = ChangingHouse.Side.WEST
 	var side: int = game.house.next_side()
 	var from: Vector3 = game.house.point_on(side, -0.5, 1.45)
@@ -116,7 +118,7 @@ func _stage(game: Node, what: String) -> void:
 			game.house.put_torn_arm(game.doll.lose_arm(), to, from)
 		"fileira":
 			game.house.clear_props()
-			game._on_corridor(3)
+			game.make_part("res://scripts/chapters/c3_its_turn.gd").on_corridor(3)
 		"arroz":
 			game.house.clear_props()
 			game.house.scatter_rice(side, 420)

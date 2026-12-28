@@ -13,6 +13,10 @@ WASD anda, mouse olha, E interage, F liga a luz do celular, Esc duas vezes sai. 
 O jogo guarda o nome digitado e algumas escolhas em `user://memory.json`, só no
 seu computador. Apague o arquivo para começar do zero.
 
+Cada capítulo é salvo quando começa. Para continuar da última partida:
+
+    godot --path . -- --continue
+
 ## Abrir no editor
 
     godot -e --path .

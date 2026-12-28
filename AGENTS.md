@@ -16,9 +16,16 @@ Siga também `~/projects/AGENTS.md`.
   em `import_script/path` no `.glb.import`. O Godot não nota mudança só no
   `.import` nem nesse script: apague `.godot/imported/<móvel>.glb-*` e importe.
 - Fotos dos cômodos e tempo de quadro: `tools/photo.gd` (uso no topo).
-- Teste da história inteira: `tools/play_story.gd` (uso no topo do arquivo). Com
-  janela e uma pasta, tira fotos: olhe as imagens, o teste não enxerga.
-- Todo apagão usa `_blackout()` e devolve a luz com `_set_mood()`.
+- Núcleo em `scripts/game.gd` (`scenes/game.tscn`), um arquivo por capítulo em
+  `scripts/chapters/`. Antes de mexer num capítulo, leia "Como escrever um
+  capítulo" em `docs/plano-jogo.md`.
+- Começar num capítulo: `godot --path . -- --chapter=3 --flag=swapped:true`
+  (memória de teste). Continuar do que foi salvo: `-- --continue`.
+- Testes: `godot --headless --path . --fixed-fps 60 --script tools/play/run.gd`
+  joga tudo em segundos; `-- c3_its_turn:achado` joga só um ramo. Com janela e
+  `--shots=<pasta>`, tira fotos: olhe as imagens, o teste não enxerga.
+- Todo apagão usa `blackout()` e devolve a luz com `set_mood()`. Espera é
+  `game.wait()` ou `game.next_frame()`, que param na pausa.
 - História, regras e o que cada teste ensinou: `docs/historia.md` (spoilers).
 - O que falta, arquitetura e ordem do trabalho: `docs/plano-jogo.md` (spoilers).
 - Assets só com licença livre; anote a origem e a licença de cada um.

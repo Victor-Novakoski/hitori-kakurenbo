@@ -10,6 +10,9 @@ const MOUSE_SENSITIVITY := 0.0022
 const EYE_HEIGHT := 1.45
 const HIDDEN_YAW_LIMIT := deg_to_rad(110.0)
 
+## Altura dos olhos e passo: mudam quando o jogador é outra pessoa.
+var eye_height := EYE_HEIGHT
+var speed := SPEED
 var can_walk := true
 var can_look := true
 var is_hidden := false
@@ -47,8 +50,8 @@ func _physics_process(delta: float) -> void:
 	if can_walk:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := basis * Vector3(input.x, 0.0, input.y)
-	velocity.x = direction.x * SPEED
-	velocity.z = direction.z * SPEED
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
 	move_and_slide()
 	_update_bob(delta)
@@ -69,7 +72,7 @@ func enter_hideout(spot: Marker3D) -> void:
 func leave_hideout() -> void:
 	is_hidden = false
 	global_position = _exit_position
-	camera.position.y = EYE_HEIGHT
+	camera.position.y = eye_height
 	_shape.disabled = false
 
 
@@ -93,12 +96,12 @@ func snap_look_at(target: Vector3, seconds: float) -> void:
 
 
 func _update_bob(delta: float) -> void:
-	var speed := Vector2(velocity.x, velocity.z).length()
-	if speed > 0.2:
+	var pace := Vector2(velocity.x, velocity.z).length()
+	if pace > 0.2:
 		var before := _bob
-		_bob += speed * delta * 4.2
+		_bob += pace * delta * 4.2
 		if floorf(before / PI) != floorf(_bob / PI):
 			_steps.pitch_scale = randf_range(1.15, 1.35)
 			_steps.play()
 			stepped.emit()
-	camera.position.y = EYE_HEIGHT + sin(_bob * 2.0) * 0.012
+	camera.position.y = eye_height + sin(_bob * 2.0) * 0.012

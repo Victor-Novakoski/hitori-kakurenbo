@@ -13,7 +13,7 @@ const YOUR_COLOR := "8fb8a0"
 const OLD_COLOR := "6f7f78"
 
 var can_leave := false
-## Encurta as esperas nos testes automáticos.
+## Encurta as esperas da conversa nos testes automáticos.
 var haste := 1.0
 
 var _lines: Array[String] = []
@@ -183,8 +183,9 @@ func choose(index: int) -> void:
 		_answered.emit(index)
 
 
+## Espera (await) que para junto com a pausa do jogo.
 func pause(seconds: float) -> void:
-	await get_tree().create_timer(seconds * haste).timeout
+	await get_tree().create_timer(seconds * haste, false).timeout
 
 
 func _on_text_submitted(text: String) -> void:

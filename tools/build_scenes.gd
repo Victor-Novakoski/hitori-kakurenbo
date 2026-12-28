@@ -1,4 +1,4 @@
-## Gera as cenas da casa, do boneco e do trecho. Sobrescreve scenes/*.tscn e
+## Gera as cenas da casa, do boneco e do jogo. Sobrescreve scenes/*.tscn e
 ## as teclas em project.godot: ajuste feito à mão no editor se perde.
 ## Uso: godot --headless --path . --script tools/build_scenes.gd
 extends SceneTree
@@ -27,10 +27,10 @@ func key(action: String, codes: Array) -> void:
 		var e := InputEventKey.new(); e.physical_keycode = c; e.device = -1; ev.append(e)
 	ProjectSettings.set_setting("input/" + action, {"deadzone": 0.2, "events": ev})
 func _init() -> void:
-	house(); make_doll(); proto()
+	house(); make_doll(); game()
 	key("move_forward", [KEY_W, KEY_UP]); key("move_back", [KEY_S, KEY_DOWN]); key("move_left", [KEY_A, KEY_LEFT]); key("move_right", [KEY_D, KEY_RIGHT])
 	key("interact", [KEY_E]); key("restart", [KEY_R]); key("light", [KEY_F])
-	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/story_slice.tscn")
+	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/game.tscn")
 	print("proj ", ProjectSettings.save()); quit()
 func omni(p: Node, nm: String, pos: Vector3, c: Color, e: float, r: float) -> void:
 	var l := OmniLight3D.new(); l.light_color = c; l.light_energy = e; l.omni_range = r; l.shadow_enabled = true; add(p,l,nm,pos)
@@ -187,9 +187,9 @@ func full(c: Control) -> void: c.set_anchors_preset(Control.PRESET_FULL_RECT); c
 func night_sky() -> Sky:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/night_sky.gdshader"); m.set_shader_parameter("moon_direction",Basis.from_euler(Vector3(-1.0,.6,0)).z)
 	var s := Sky.new(); s.sky_material = m; s.radiance_size = Sky.RADIANCE_SIZE_32; return s
-func proto() -> void:
-	root_node = Node3D.new(); root_node.name = "StorySlice"; var r := root_node
-	r.set_script(load("res://scripts/story_slice.gd"))
+func game() -> void:
+	root_node = Node3D.new(); root_node.name = "Game"; var r := root_node
+	r.set_script(load("res://scripts/game.gd"))
 	var e := Environment.new(); e.background_mode = Environment.BG_SKY; e.sky = night_sky(); e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.3,.4,.6); e.ambient_light_energy = .13; e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.7; e.ssao_enabled = true; e.ssao_intensity = 2.5; e.glow_enabled = true; e.glow_intensity = .5; e.glow_bloom = .05; e.volumetric_fog_enabled = true; e.volumetric_fog_density = .018; e.volumetric_fog_albedo = Color(.6,.65,.7); e.volumetric_fog_length = 20; e.volumetric_fog_sky_affect = .25
 	var we := WorldEnvironment.new(); we.environment = e; add(r,we,"WorldEnvironment")
 	inst("res://scenes/house.tscn","House",Vector3.ZERO)
@@ -220,4 +220,4 @@ func proto() -> void:
 	var fl := OmniLight3D.new(); fl.light_energy = .5; fl.omni_range = 1.6; fl.light_color = Color(.6,.8,.9); fl.visible = false; add(sv,fl,"FaceLight",Vector3(-6.2,1.5,7.1))
 	var pg := AudioStreamPlayer3D.new(); pg.unit_size = 7; add(r,pg,"Ping",Vector3(-7.0,1,7.8))
 	var es := AudioStreamPlayer3D.new(); es.unit_size = 4; add(r,es,"EchoSteps")
-	save("res://scenes/story_slice.tscn")
+	save("res://scenes/game.tscn")

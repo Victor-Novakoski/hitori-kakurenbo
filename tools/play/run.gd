@@ -1,0 +1,153 @@
+## Joga com teclas simuladas e sai com erro se algo falhar. A memória é um
+## arquivo temporário, nunca a do jogador.
+## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>]
+## O que jogar: core, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
+## full (partida inteira, planos 0 a 2), full:1, continue. Sem nada, joga tudo.
+## Com janela e --shots, tira fotos (--disable-vsync --audio-driver Dummy): olhe as
+## imagens, o teste não enxerga. Capítulo novo entra em CHAPTERS.
+extends SceneTree
+
+const FOLDER := "res://tools/play/"
+const CHAPTERS: Array[String] = ["c1_return", "c2_your_turn", "c3_its_turn", "c4_who_writes", "c5_doll_eyes", "c6_ending"]
+const FULL := {
+	"0": {"choice": 0, "stabs": 1, "outcome": 0, "watch_doll": true},
+	"1": {"choice": 1, "stabs": 5, "outcome": 2, "lock": false, "look_back": true, "name": "vc não sabe nem eu"},
+	"2": {"choice": 0, "stabs": 3, "hide": false},
+}
+
+
+## Erro de script no meio da partida também é falha.
+class ErrorCatcher extends Logger:
+	var errors: Array[String] = []
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor: bool, type: int, _traces: Array[ScriptBacktrace]) -> void:
+		# Janela sem foco não prende o mouse: é do ambiente, não do jogo.
+		if type != ERROR_TYPE_WARNING and rationale != "NO GRAB" and code != "NO GRAB":
+			errors.append("%s (%s:%d, %s)" % [rationale if not rationale.is_empty() else code, file, line, function])
+
+
+var _catcher := ErrorCatcher.new()
+var _shots := ""
+var _failed := 0
+
+
+func _initialize() -> void:
+	var wanted: Array[String] = []
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			_shots = arg.trim_prefix("--shots=")
+		else:
+			wanted.append(arg)
+	if wanted.is_empty():
+		wanted.assign(["core"] + CHAPTERS + ["full", "continue"])
+	OS.add_logger(_catcher)
+	# Só as fotos precisam da casa desenhada: ver shot() em bot.gd.
+	root.disable_3d = true
+	Memory.path = "%s/hitori_test_%d.json" % [OS.get_temp_dir(), OS.get_process_id()]
+	_run(wanted)
+
+
+func _run(wanted: Array[String]) -> void:
+	for entry in wanted:
+		var what := entry.get_slice(":", 0)
+		var only := entry.get_slice(":", 1) if ":" in entry else ""
+		var branches: Dictionary = {"": {}} if what == "continue" else FULL if what == "full" else _load_bot(what).BRANCHES
+		if not only.is_empty() and not branches.has(only):
+			printerr("ramo que não existe: ", entry)
+			_failed += 1
+		for branch: String in branches:
+			if only.is_empty() or branch == only:
+				await _play(what, branch, branches[branch])
+	print("TUDO OK" if _failed == 0 else "FALHARAM %d" % _failed)
+	quit(mini(_failed, 1))
+
+
+func _play(what: String, branch: String, plan: Dictionary) -> void:
+	var clock := Time.get_ticks_msec()
+	seed(1)
+	_catcher.errors.clear()
+	Memory.save_all(plan.get("memory", {}))
+	var failures: Array[String] = []
+	var number := CHAPTERS.find(what) + 1
+	match what:
+		"core":
+			Game.start = {}
+			await _play_chapters([what], branch, plan, failures)
+		"full":
+			Game.start = {}
+			await _play_chapters(CHAPTERS, branch, plan, failures)
+			_check_end(failures)
+		"continue":
+			await _play_and_continue(failures)
+		_:
+			Game.start = {"chapter": number, "flags": plan.get("flags", {})}
+			await _play_chapters([what], branch, plan, failures)
+	failures.append_array(_catcher.errors)
+	print("%s %s:%s  %.1f s" % ["ok   " if failures.is_empty() else "FALHA", what, branch, (Time.get_ticks_msec() - clock) / 1000.0])
+	for failure in failures:
+		printerr("      ", failure)
+	_failed += int(not failures.is_empty())
+	DirAccess.remove_absolute(Memory.path)
+
+
+## Abre a cena como Game.start pede e joga [param names] em sequência.
+func _play_chapters(names: Array, branch: String, plan: Dictionary, failures: Array[String]) -> void:
+	change_scene_to_file("res://scenes/game.tscn")
+	await create_timer(0.4).timeout
+	var game: Game = current_scene
+	game.terminal.haste = 0.35
+	var folder := ""
+	if not _shots.is_empty():
+		folder = "%s/%s_%s" % [_shots, names[0] if names.size() == 1 else "full", branch]
+		DirAccess.make_dir_recursive_absolute(folder)
+	var shot_count := 0
+	for name: String in names:
+		var bot := _load_bot(name)
+		bot.tree = self
+		bot.game = game
+		bot.plan = plan
+		bot.shots = folder
+		bot.shot_count = shot_count
+		var number := CHAPTERS.find(name) + 1
+		if number > 0:
+			await bot.until(func() -> bool: return game.chapter >= number, 5.0, "começar " + name)
+		if number > 1 and names.size() == 1 and not folder.is_empty():
+			await create_timer(2.0).timeout
+			await bot.shot("comeco")
+		await bot.play()
+		if number > 0:
+			await bot.until(func() -> bool: return game.chapter > number or game.ended, 30.0, "acabar " + name)
+		if game.ended and name == names[-1]:
+			await bot.shot("fim")
+		shot_count = bot.shot_count
+		failures.append_array(bot.failures)
+		if not bot.failures.is_empty():
+			return
+
+
+func _check_end(failures: Array[String]) -> void:
+	var game: Game = current_scene
+	var memory := Memory.load_all()
+	if not game.ended or memory.get("unfinished", true) or memory.get("runs", 0) != 1 or Game.has_save(memory):
+		failures.append("a partida não acabou direito: %s" % memory)
+
+
+## Joga até o capítulo 3, fecha, continua do que ficou salvo e vai até o fim.
+func _play_and_continue(failures: Array[String]) -> void:
+	var plan: Dictionary = FULL["1"]
+	Game.start = {}
+	await _play_chapters(CHAPTERS.slice(0, 2), "antes", plan, failures)
+	var before: Dictionary = (current_scene as Game).flags.duplicate(true)
+	Game.start = {"resume": 0}
+	await _play_chapters(CHAPTERS.slice(2, 3), "depois", {"outcome": 1}, failures)
+	var after: Dictionary = (current_scene as Game).flags
+	for flag: String in ["your_name", "doll_name", "stabs", "used_own_nail", "looked_back", "lies", "said_come"]:
+		if not is_same(typeof(before[flag]), typeof(after[flag])) or before[flag] != after[flag]:
+			failures.append("%s era %s e voltou %s" % [flag, before[flag], after[flag]])
+	Game.start = {"resume": 0}
+	await _play_chapters(CHAPTERS.slice(3), "fim", plan, failures)
+	_check_end(failures)
+
+
+func _load_bot(name: String) -> RefCounted:
+	return load(FOLDER + name + ".gd").new()
