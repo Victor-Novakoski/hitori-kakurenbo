@@ -172,6 +172,24 @@ estrelas). A costura é texto na tela; ele preferia fazer cada passo com as mão
 Depois de várias partidas, o jogo perdeu a graça e o medo: quem testa já sabe tudo.
 Proposta, ainda sem decisão: medir o medo com quem nunca jogou.
 
+**Primeira partida do jogo completo (28/12/2026):** o victor jogou e mandou o que viu.
+- **Lista de objetivos atrapalha.** "Deixa só os barulhos para a pessoa seguir". Ela só
+  existe até a contagem do capítulo 2. Depois, `game.call_from()` chama por som, e quem
+  demora 32 s tem um pensamento curto.
+- **Procurar por ela precisa ser ensinado.** Ele não entendeu o que fazer. Agora ela diz
+  "pode vir", um pensamento liga a TV à distância dela, e o armário errado diz frio ou
+  quente. O primeiro lugar é sempre simples; as trapaças vêm depois.
+- **Som de pano e de terra não tem nota.** Linha "parece bolinhas caindo", agulha "parece
+  um tambor". Golpes soltos e tons graves saíram; ficou só ruído.
+- **"Começar" é jogo novo.** Ela só lembra de quem escolhe "Continuar", ou "De novo" no
+  fim. Começar apaga o nome e a visita interrompida; os finais já vistos ficam.
+- **Armário fechado com linha não pode prender quem procura.** Quem era achado depois
+  disso ficava procurando num armário fora de alcance. As linhas somem quando os papéis
+  trocam.
+- **De perto, a mão tem de estar certa.** Arroz fora do rasgo, unha já cortada antes da
+  tesoura, linha do braço de pé no ar: tudo isso ele viu na primeira vez.
+- **Fechar no meio não pode custar o capítulo.** As rodadas 2 e 3 também salvam.
+
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
 Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código

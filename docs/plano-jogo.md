@@ -163,15 +163,18 @@ Encaixes já chamados pelo jogo, cada um terminado só no próprio arquivo:
 
 ## Onde parou (28/12/2026)
 **O jogo está completo e junto em `feat/casa-e-escolhas`**, só em git local; a `develop`
-continua em `f60d86b`. Falta o victor jogar. Só com o ok dele a branch vai para a
-`develop`.
+continua em `f60d86b`. O victor jogou uma vez, e o que ele apontou foi corrigido em
+`fix/primeira-partida-final` (ver "Primeira partida" em `docs/historia.md`). Falta ele
+jogar de novo. Só com o ok dele a branch vai para a `develop`.
 
 **Conferido por máquina:** a partida inteira pelos cinco finais, com o robô achando as
-seis folhas sozinho; a suíte (`tools/play/all.sh`) com 54 ok; até 7,9 ms por quadro a
-1920x1080 na Radeon 780M, em 592 fotos; 66 sons sem defeito em `tools/sound_report.gd`.
+seis folhas sozinho; a suíte (`tools/play/all.sh`) com 57 ok; 67 sons sem defeito em
+`tools/sound_report.gd`; por foto, a costura, o corte da unha, o braço no corredor e os
+textos da procura. O tempo de quadro (até 7,9 ms a 1920x1080 na Radeon 780M) é de antes
+destas correções.
 
-**Só uma pessoa responde:** se dá medo, se os sons agradam (ninguém os ouviu) e quanto
-dura cada capítulo (só há tempo de robô).
+**Só uma pessoa responde:** se dá medo, se os sons refeitos agradam (linha, agulha, passo na
+terra, copo) e quanto dura cada capítulo (só há tempo de robô).
 
 **Fica para depois:** o executável de Linux, que precisa dos modelos de exportação 4.8
 do Godot; `feat/tres-bonecas`, sem uso decidido; a qualidade gráfica média e baixa, que
