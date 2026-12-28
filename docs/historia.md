@@ -132,6 +132,15 @@ Depois disso, um bug deixava tudo preto na volta ao computador e a lanterna não
 ligava; irritou quem jogava. Corrigido em 28/12/2026. A correção clareou demais e a
 lanterna perdeu a função: agora, depois da contagem, sem ela só se veem vultos.
 
+**Retorno com o boneco e os móveis (28/12/2026):** cinco pontos.
+- Lavanderia: não dá para entender que cômodo é. Os lençóis parecem placas azuis
+  soltas no ar, sem varal.
+- Manequim e o resto da casa ainda quadrados demais.
+- "Por que com tanta força?": o jogador escreve e nada acontece. Resposta digitada
+  tem de ter consequência, senão é melhor não perguntar.
+- Quem não se esconde não sofre nada: só ouve passos e lê uma frase.
+- O braço que o boneco deixa no corredor é uma caixa; pareceu uma faca.
+
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
 Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código
