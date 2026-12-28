@@ -127,8 +127,10 @@ func play() -> void:
 	await until(func() -> bool: return not game.busy, 25.0, "abrir os olhos hoje")
 	await shot("tv_ligada")
 
-	check(chapter._last_wardrobe() == plan.last, "o armário do fim: " + chapter._last_wardrobe())
-	var ward: Node3D = game.house.get_node(plan.last)
+	# Na partida inteira, o armário depende de onde o robô se escondeu.
+	var last: String = chapter._last_wardrobe()
+	check(plan.get("last", last) == last, "o armário do fim: " + last)
+	var ward: Node3D = game.house.get_node(last)
 	await until(func() -> bool: return then.has("you"), 5.0, "alguém no armário")
 	await route(ward.to_global(Vector3(0.1, 0, 2.1)))
 	await aim(ward.to_global(Vector3(0, 1.0, 0.3)))
@@ -151,7 +153,7 @@ func play() -> void:
 	chapter.settle()
 	_compare(after, _snapshot(), "settle() e o fim jogado")
 	check(game.player.global_position.distance_to(Vector3(-6.6, 0.02, 6.7)) < 0.1, "de pé diante do computador")
-	print("      %s: %.0f s de história, em %.0f s" % [plan.last, _time, (Time.get_ticks_msec() - started) / 1000.0])
+	print("      %s: %.0f s de história, em %.0f s" % [last, _time, (Time.get_ticks_msec() - started) / 1000.0])
 
 
 func _count_time() -> void:
