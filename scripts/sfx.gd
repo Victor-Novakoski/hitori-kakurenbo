@@ -74,6 +74,17 @@ static func sting() -> AudioStreamWAV:
 	return _to_wav(samples)
 
 
+static func drone() -> AudioStreamWAV:
+	var samples := _buffer(4.0)
+	for i in samples.size():
+		var t := float(i) / RATE
+		samples[i] = (sin(TAU * 41.0 * t) + sin(TAU * 43.5 * t) + 0.4 * sin(TAU * 87.0 * t)) * 0.28
+	var stream := _to_wav(samples)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = samples.size()
+	return stream
+
+
 static func _buffer(seconds: float) -> PackedFloat32Array:
 	var samples := PackedFloat32Array()
 	samples.resize(int(seconds * RATE))

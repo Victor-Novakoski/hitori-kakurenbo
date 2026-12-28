@@ -93,6 +93,18 @@ crédito, e cada personagem tem termos próprios (não lidos). O
 [Amitaro](https://amitaro.net/voice/voice_rule/) permite jogos, mas proíbe gore
 e obra com classificação indicativa, então não serve bem aqui.
 
+## O que os testes ensinaram
+**Protótipo 1 (28/12/2026):** cena do armário com susto marcado. Não deu medo nem
+tensão; pareceu bobo. Funcionaram os passos, o chiado e a contagem em japonês.
+Um esconderijo só deixou o susto óbvio, e o jogador assistia sem correr perigo.
+
+**Protótipo 2 (a testar):**
+- O boneco só anda quando ninguém olha. Nunca se vê o movimento.
+- Arroz no chão e passos mostram por onde ele andou.
+- Três esconderijos; repetir o mesmo é perigoso, porque ela lembra.
+- Quando a contagem acaba, a luz cai e olhar não adianta: só se esconder.
+- Ela cresce a cada página. Ser achado custa tempo, não progresso.
+
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
 Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código

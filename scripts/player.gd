@@ -13,6 +13,8 @@ var can_look := true
 var is_hidden := false
 
 var _bob := 0.0
+var _hidden_yaw := 0.0
+var _exit_position := Vector3.ZERO
 
 @onready var camera: Camera3D = $Camera
 @onready var _shape: CollisionShape3D = $Shape
@@ -31,7 +33,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func look(amount: Vector2) -> void:
 	rotation.y = wrapf(rotation.y - amount.x, -PI, PI)
 	if is_hidden:
-		rotation.y = clampf(rotation.y, -HIDDEN_YAW_LIMIT, HIDDEN_YAW_LIMIT)
+		var turn := clampf(angle_difference(_hidden_yaw, rotation.y), -HIDDEN_YAW_LIMIT, HIDDEN_YAW_LIMIT)
+		rotation.y = _hidden_yaw + turn
 	camera.rotation.x = clampf(camera.rotation.x - amount.y, -1.3, 1.3)
 
 
@@ -53,13 +56,28 @@ func enter_hideout(spot: Marker3D) -> void:
 	is_hidden = true
 	velocity = Vector3.ZERO
 	_shape.disabled = true
-	rotation.y = wrapf(rotation.y, -PI, PI)
-	var eye := spot.global_position
-	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(self, "global_position", Vector3(eye.x, 0.0, eye.z), 1.1)
-	tween.tween_property(camera, "position", Vector3(0.0, eye.y, 0.0), 1.1)
-	tween.tween_property(self, "rotation:y", 0.0, 1.1)
-	tween.tween_property(camera, "rotation:x", 0.0, 1.1)
+	_exit_position = global_position
+	_hidden_yaw = spot.global_rotation.y
+	global_position = Vector3(spot.global_position.x, 0.0, spot.global_position.z)
+	camera.position.y = spot.global_position.y
+	camera.rotation.x = 0.0
+	rotation.y = _hidden_yaw
+
+
+func leave_hideout() -> void:
+	is_hidden = false
+	global_position = _exit_position
+	camera.position.y = EYE_HEIGHT
+	_shape.disabled = false
+
+
+func place_at(spot: Vector3, yaw: float) -> void:
+	if is_hidden:
+		leave_hideout()
+	global_position = spot
+	velocity = Vector3.ZERO
+	rotation.y = yaw
+	camera.rotation.x = 0.0
 
 
 func snap_look_at(target: Vector3, seconds: float) -> void:
