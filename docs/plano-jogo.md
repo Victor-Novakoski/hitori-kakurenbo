@@ -1,0 +1,104 @@
+# Plano do jogo completo
+
+De 28/12/2026. Contém spoilers. Leia junto [historia.md](historia.md): as regras de
+lá (ela nunca mente, sem vozes, o boneco nunca persegue, o susto esperado não vem,
+nada de susto repetido igual) valem para tudo.
+
+O victor pediu para só ser chamado com o jogo pronto. O que está marcado com
+**[proposta]** foi decidido sem ele: precisa ser fácil de trocar, e a lista vai
+para ele no fim.
+
+## Meta
+Jogar do começo a um dos cinco finais, entre 60 e 90 minutos, sem travar, a
+1920x1080 em até 10 ms por quadro na Radeon 780M. Melhor 60 minutos densos do que
+90 com enrolação: nenhum trecho existe só para durar.
+
+## Capítulos
+Relógio da história: a noite vai das 3h às 5h. Anda por acontecimentos e pelo
+tempo nas rodadas; pausar não prejudica.
+
+**1. A volta (~10).** O que já existe até a primeira conversa, com mais casa para
+olhar. O diário dela está no quarto das crianças, com páginas arrancadas.
+
+**2. A sua vez (~15).** Costura feita com as mãos: segurar para encher de arroz,
+abrir o lenço e escolher a unha, puxar a linha ponto por ponto (o último ponto se
+dá sozinho), dar o nome. Depois banheira, TV, contagem, facadas e segunda conversa,
+como já é.
+
+**3. A vez dele (~25).** Três rodadas, cada uma com uma regra nova:
+- *Primeira:* a que existe (três desfechos, ou a troca de papéis) e a casa que muda.
+- *Segunda:* a TV vira radar (o chiado muda conforme ele chega) e aparece o copo de
+  água salgada: poucos goles; com ela na boca, ele passa direto por você; soltar
+  cedo gasta. Usar o sal contra ele o afasta, e isso fica guardado.
+- *Terceira:* o radar indica segurança e ele já está ao seu lado (susto grande 1,
+  uma vez só na partida). Quem trocou de papel procura por ela em vez de se
+  esconder, com a mesma tensão e sem perseguição.
+- Entre as rodadas, respiro na sala da TV e uma página do diário ou desenho achado
+  na casa. São seis no total e contam o que houve com ela, fora de ordem.
+
+**4. Quem está escrevendo (~15).** Última conversa e reflexo, que deixam de ser o
+fim. Do reflexo se passa para **a noite de 2007**, jogada: você criança, a irmã do
+seu lado, sem rosto à mostra. O jogador repete com as próprias mãos o que fez:
+pega a unha dela no lenço, sem contar, costura, conta, se esconde, ouve as três
+batidas, tem medo e sai pela porta da frente. Não há como ficar. A porta fecha.
+
+**5. Os olhos do boneco (~10).** Você é ela: câmera baixa, braços do boneco na tela,
+passos leves. Procura em cada esconderijo e não há ninguém. A cada quina passam
+meses: a mãe recolhe os sapatos, a costura para, a foto não vai para o altar, a
+casa esvazia. No fim há alguém no armário: é você, adulto, visto pelas ripas. Quem
+assusta é o jogador.
+
+**6. O encerramento (~10).** Volta a você. O tópico diz só "ainda estou
+brincando". O jogador decide o que fazer, sem menu de finais: pela banheira, pelo
+sal, pela costura, pela porta e pelo relógio.
+
+## Finais
+| Final | Como se chega |
+|---|---|
+| Eu venci (principal) | Sal na boca, jogar o copo e escrever "eu venci" três vezes; na terceira, a frase se escreve em japonês, 私の勝ち, na letra dela (susto grande 3: a mão segura seu pulso) |
+| Queimar | Depois de vencer, voltar e queimar o boneco na lanterna do jardim |
+| Trocar de lugar | Saber da unha (cap. 4) e pôr a sua no lugar da dela |
+| Passou das 2 horas | O relógio chega às 5h sem encerrar |
+| Não brincar (secreto) | Achar as seis páginas, nunca ter usado o sal nela, desfazer a costura ponto por ponto, tirar a unha e escrever o nome dela |
+
+Depois do primeiro final, o menu deixa recomeçar do capítulo 6.
+**[proposta]** Ela se chama Akari. O nome nunca é dito: só dá para montar com as
+páginas do diário. O nome de quem joga é o digitado.
+**[proposta]** Título provisório: *Mou ii kai?*
+
+## Arquitetura
+- `scripts/game.gd` e `scenes/game.tscn`: o núcleo. Jogador, casa, boneco, terminal,
+  luz (`Mood`), textos, pontos de interação, esconderijos, relógio, `flags` e
+  salvamento. Capítulo nenhum mexe nele durante uma leva; pedido de mudança vai
+  para a sessão que coordena.
+- `scripts/chapters/chapter.gd`: classe base `Chapter`, com `game`, `play()` (termina
+  com `await` quando o capítulo acaba) e `fake_flags()` (o que supor quando se começa
+  direto nele). Um arquivo por capítulo, em ordem numa lista em `game.gd`.
+- Começar em qualquer capítulo: `godot --path . -- --chapter=3`.
+- Objeto que só um capítulo usa nasce no código dele ou em cena própria, não em
+  `tools/build_scenes.gd`. Modelo novo vai em arquivo próprio em `tools/blender/`
+  (importando `Kit` de `furniture.py`).
+- Salvamento em `user://`: começo de cada capítulo, com as `flags`.
+- Som gerado por código, um arquivo por tema em `scripts/sound/`, ou de licença livre
+  anotada. Nada pago.
+- Testes: `tools/play/bot.gd` tem o que é comum (andar, mirar, conversar, fotografar);
+  cada capítulo tem `tools/play/<capítulo>.gd`, que o joga até o fim sem janela, em
+  segundos, cobrindo cada ramo. Memória sempre em arquivo temporário.
+
+## Ordem do trabalho
+Cada parte numa sessão com worktree próprio, a partir de `feat/casa-e-escolhas`.
+A sessão que coordena confere, junta ali e só então abre a leva seguinte. Nada vai
+para a `develop` sem o ok do victor; nada de push.
+
+1. **Fundação** (sozinha): núcleo, capítulos, salvamento, testes, sem mudar o que se
+   joga hoje.
+2. **Leva 1** (em paralelo): costura com as mãos; rodadas 2 e 3, com radar e sal; a
+   noite de 2007; diário, páginas e desenhos.
+3. **Leva 2** (em paralelo): os olhos do boneco; encerramento e finais; som; menu,
+   opções e pausa.
+4. **Junção**: partida inteira pelos cinco finais, ritmo, desempenho.
+5. **Revisão final**: jogar tudo olhando as fotos, corrigir e exportar para Linux em
+   `build/` (fora do git).
+
+O que nenhum teste daqui prova é se dá medo. Isso só se sabe com alguém que nunca
+jogou.

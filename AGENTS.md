@@ -20,6 +20,7 @@ Siga também `~/projects/AGENTS.md`.
   janela e uma pasta, tira fotos: olhe as imagens, o teste não enxerga.
 - Todo apagão usa `_blackout()` e devolve a luz com `_set_mood()`.
 - História, regras e o que cada teste ensinou: `docs/historia.md` (spoilers).
+- O que falta, arquitetura e ordem do trabalho: `docs/plano-jogo.md` (spoilers).
 - Assets só com licença livre; anote a origem e a licença de cada um.
 
 ## Git e PR
