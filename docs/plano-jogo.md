@@ -155,6 +155,34 @@ Encaixes já chamados pelo jogo, cada um terminado só no próprio arquivo:
 - *Menu:* o título fica em `MainMenu.TITLE`. O nome do projeto não muda, porque ele
   define a pasta da memória salva.
 
+## Onde parou (28/12/2026)
+Pausado a pedido do victor. Nada rodando. Tudo em git local, sem push; a `develop`
+continua em `f60d86b`.
+
+**Pronto e junto em `feat/casa-e-escolhas`:** núcleo e capítulos, costura com as mãos,
+diário e respiro, rodadas 2 e 3, noite de 2007, olhos do boneco, menu, pausa e opções.
+A última suíte passou inteira (42 testes). O capítulo 6 ali ainda é o esqueleto.
+
+**Em branches separadas, ainda não juntas nem conferidas por quem coordena:**
+- `feat/encerramento-e-finais` (`fc7efe9`): os cinco finais estão em commit e a branch
+  já recebeu os capítulos anteriores. O agente foi interrompido ao acertar a passagem
+  do 5 para o 6 e não entregou relatório.
+- `feat/sons` (commit `wip:`): sons refeitos, ambiente da casa e `tools/sound_report.gd`,
+  interrompidos no meio. Mexe em algumas linhas de `scripts/game.gd`.
+
+**Próximos passos, em ordem:**
+1. Finais: ler o diff, rodar `tools/play/all.sh` na branch, olhar as fotos de cada final
+   e a passagem do 5 para o 6, medir o quadro e juntar.
+2. Sons: terminar, passar `tools/sound_report.gd` e a suíte, medir a abertura e juntar.
+3. Partida inteira pelos cinco finais com as duas partes juntas: ritmo, contradições na
+   história, quadro em até 10 ms.
+4. Revisão final olhando as fotos, `AGENTS.md` e estes documentos em dia.
+5. Chamar o victor para jogar. Só depois do ok dele, juntar na `develop`.
+
+**Depende de pessoa:** ouvir os sons, a duração de cada capítulo (só há tempo de robô) e
+se dá medo. O executável de Linux precisa dos modelos de exportação 4.8 do Godot, que
+não estão instalados. `feat/tres-bonecas` segue sem uso decidido.
+
 ## Ordem do trabalho
 Cada parte numa sessão com worktree próprio, a partir de `feat/casa-e-escolhas`.
 A sessão que coordena confere, junta ali e só então abre a leva seguinte. Nada vai
