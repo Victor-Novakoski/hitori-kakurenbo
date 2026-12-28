@@ -5,6 +5,11 @@ Siga também `~/projects/AGENTS.md`.
 - Cenas em `scenes/`, scripts em `scripts/`, imagens e sons em `assets/`.
 - Conferir sem abrir janela:
   `godot --headless --path . --import` e `godot --headless --path . --quit-after 5`.
+- Cenas geradas por `tools/build_scenes.gd` (sobrescreve `scenes/*.tscn`).
+- Teste da história inteira: `tools/play_story.gd` (uso no topo do arquivo). Com
+  janela e uma pasta, tira fotos: olhe as imagens, o teste não enxerga.
+- Todo apagão usa `_blackout()` e devolve a luz com `_set_mood()`.
+- História, regras e o que cada teste ensinou: `docs/historia.md` (spoilers).
 - Assets só com licença livre; anote a origem e a licença de cada um.
 
 ## Git e PR

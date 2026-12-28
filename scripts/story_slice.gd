@@ -26,7 +26,7 @@ const LIGHT := {
 	Mood.SAFE: [3.8, 1.0],
 	Mood.RITUAL: [0.95, 0.24],
 	Mood.DARK: [0.34, 0.12],
-	Mood.MAZE: [1.6, 0.16],
+	Mood.MAZE: [1.8, 0.3],
 }
 
 var step := "chegada"
@@ -616,9 +616,9 @@ func _stays() -> void:
 	await _walk_sound(front + Vector3(4.0, 0, 3.0), front, 8)
 	doll.appear(front, 1.25)
 	await _wait(11.0)
-	_light[0] = 0.0
-	await _wait(0.3)
+	await _blackout(0.3)
 	doll.vanish()
+	_set_mood(Mood.DARK)
 	await _wait(4.0)
 
 
@@ -681,8 +681,7 @@ func _wait_for_ring() -> void:
 	# Dentro da varanda, a luz falha um instante. Quando volta, é outra casa.
 	step = "labirinto"
 	_update_notes()
-	_light = [0.0, 0.0]
-	await _wait(0.2)
+	await _blackout(0.2)
 	house.set_changed(true)
 	_tv_sound.stop()
 	_drone.play()
@@ -701,8 +700,10 @@ func _on_corridor(count: int) -> void:
 				for foot: float in [-0.06, 0.06]:
 					house.put_box(spot + (house.point_on(side, 1.0) - house.point_on(side, 0.0)).normalized() * foot * 1.6, Vector3(0.07, 0.06, 0.15), Color(0.4, 0.04, 0.05), randf_range(-0.2, 0.2))
 		4:
-			for i in 16:
-				house.write_on_wall(side, randf_range(-0.75, 0.75), randf_range(0.35, 1.5), your_name.to_lower(), randi_range(40, 110))
+			# Nome comprido: menos vezes e menor, para dar para ler.
+			var fit := clampf(6.0 / your_name.length(), 0.3, 1.0)
+			for i in maxi(int(16 * fit), 7):
+				house.write_on_wall(side, randf_range(-0.7, 0.7), 0.35 + 0.19 * (i % 7), your_name.to_lower(), int(randi_range(50, 110) * fit))
 		5:
 			_echo_steps = false
 			house.write_on_wall(side, 0.0, 0.9, "eu não me chamo %s" % doll_name.to_lower(), 90)
@@ -725,9 +726,9 @@ func _doll_in_corridor() -> void:
 		var distance := player.global_position.distance_to(doll.global_position)
 		if distance < 2.7 and doll.is_seen():
 			var left := doll.global_position
-			_light = [0.0, 0.0]
-			await _wait(0.35)
+			await _blackout(0.35)
 			doll.vanish()
+			_set_mood(Mood.MAZE)
 			house.put_box(left + Vector3(0, 0.03, 0), Vector3(0.06, 0.06, 0.5), Color(0.44, 0.4, 0.34), 0.7)
 			return
 		await get_tree().process_frame
@@ -822,6 +823,12 @@ func _play_echo_behind() -> void:
 	_echo.global_position = player.global_position + player.global_basis.z * 1.9
 	_echo.pitch_scale = randf_range(0.92, 1.05)
 	_echo.play()
+
+
+## Escuro total, até a lanterna. Quem chama sempre devolve a luz com _set_mood.
+func _blackout(seconds: float) -> void:
+	_light = [0.0, 0.0]
+	await _wait(seconds)
 
 
 func _set_mood(mood: Mood) -> void:

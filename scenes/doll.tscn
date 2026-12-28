@@ -91,104 +91,104 @@ roughness = 0.12
 radius = 0.0125
 height = 0.025
 
-[node name="Doll" type="Node3D" unique_id=437994381]
+[node name="Doll" type="Node3D" unique_id=271569168]
 script = ExtResource("1_d6m6c")
 
-[node name="LegLeft" type="MeshInstance3D" parent="." unique_id=1817975999]
+[node name="LegLeft" type="MeshInstance3D" parent="." unique_id=2081214577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.18, 0)
 material_override = SubResource("StandardMaterial3D_2lxit")
 mesh = SubResource("CapsuleMesh_7yriu")
 
-[node name="LegRight" type="MeshInstance3D" parent="." unique_id=1387214966]
+[node name="LegRight" type="MeshInstance3D" parent="." unique_id=990186765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.18, 0)
 material_override = SubResource("StandardMaterial3D_2lxit")
 mesh = SubResource("CapsuleMesh_fxx1d")
 
-[node name="Dress" type="MeshInstance3D" parent="." unique_id=812856025]
+[node name="Dress" type="MeshInstance3D" parent="." unique_id=2122063499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 material_override = SubResource("StandardMaterial3D_48b15")
 mesh = SubResource("CylinderMesh_kpghy")
 
-[node name="Seam0" type="MeshInstance3D" parent="." unique_id=475724985]
+[node name="Seam0" type="MeshInstance3D" parent="." unique_id=417766339]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.145)
 material_override = SubResource("StandardMaterial3D_na3qk")
 mesh = SubResource("BoxMesh_3mwwm")
 
-[node name="Seam1" type="MeshInstance3D" parent="." unique_id=1187353958]
+[node name="Seam1" type="MeshInstance3D" parent="." unique_id=792550539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.465, 0.1365)
 material_override = SubResource("StandardMaterial3D_na3qk")
 mesh = SubResource("BoxMesh_78aqm")
 
-[node name="Seam2" type="MeshInstance3D" parent="." unique_id=1872590644]
+[node name="Seam2" type="MeshInstance3D" parent="." unique_id=1000307340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, 0.128)
 material_override = SubResource("StandardMaterial3D_na3qk")
 mesh = SubResource("BoxMesh_bo73q")
 
-[node name="Seam3" type="MeshInstance3D" parent="." unique_id=543672915]
+[node name="Seam3" type="MeshInstance3D" parent="." unique_id=748195317]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.555, 0.1195)
 material_override = SubResource("StandardMaterial3D_na3qk")
 mesh = SubResource("BoxMesh_wjkj2")
 
-[node name="Seam4" type="MeshInstance3D" parent="." unique_id=921247878]
+[node name="Seam4" type="MeshInstance3D" parent="." unique_id=1162960685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.111)
 material_override = SubResource("StandardMaterial3D_na3qk")
 mesh = SubResource("BoxMesh_2lb2t")
 
-[node name="Seam5" type="MeshInstance3D" parent="." unique_id=158257529]
+[node name="Seam5" type="MeshInstance3D" parent="." unique_id=2058522570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.645, 0.1025)
 material_override = SubResource("StandardMaterial3D_na3qk")
 mesh = SubResource("BoxMesh_ona7m")
 
-[node name="Seam6" type="MeshInstance3D" parent="." unique_id=120487972]
+[node name="Seam6" type="MeshInstance3D" parent="." unique_id=710311437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0.094)
 material_override = SubResource("StandardMaterial3D_na3qk")
 mesh = SubResource("BoxMesh_t14xg")
 
-[node name="ArmLeft" type="Node3D" parent="." unique_id=1583807753]
+[node name="ArmLeft" type="Node3D" parent="." unique_id=380449437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.71, 0)
 
-[node name="Limb" type="MeshInstance3D" parent="ArmLeft" unique_id=379746100]
+[node name="Limb" type="MeshInstance3D" parent="ArmLeft" unique_id=1634610141]
 transform = Transform3D(0.99680173, 0.07991469, 0, -0.07991469, 0.99680173, 0, 0, 0, 1, -0.02, -0.24, 0)
 material_override = SubResource("StandardMaterial3D_2lxit")
 mesh = SubResource("CapsuleMesh_wrfsg")
 
-[node name="ArmRight" type="Node3D" parent="." unique_id=1888954688]
+[node name="ArmRight" type="Node3D" parent="." unique_id=825230715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.71, 0)
 
-[node name="Limb" type="MeshInstance3D" parent="ArmRight" unique_id=942078670]
+[node name="Limb" type="MeshInstance3D" parent="ArmRight" unique_id=914093523]
 transform = Transform3D(0.99680173, -0.07991469, 0, 0.07991469, 0.99680173, 0, 0, 0, 1, 0.02, -0.24, 0)
 material_override = SubResource("StandardMaterial3D_2lxit")
 mesh = SubResource("CapsuleMesh_bt640")
 
-[node name="Head" type="Node3D" parent="." unique_id=1405285231]
+[node name="Head" type="Node3D" parent="." unique_id=1446221484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
 
-[node name="Face" type="MeshInstance3D" parent="Head" unique_id=169279022]
+[node name="Face" type="MeshInstance3D" parent="Head" unique_id=611035601]
 transform = Transform3D(0.9, 0, 0, 0, 1.1, 0, 0, 0, 0.9, 0, 0.08, 0)
 material_override = SubResource("StandardMaterial3D_2lxit")
 mesh = SubResource("SphereMesh_hol3r")
 
-[node name="Hair" type="MeshInstance3D" parent="Head" unique_id=1586418977]
+[node name="Hair" type="MeshInstance3D" parent="Head" unique_id=1491885307]
 transform = Transform3D(0.95, 0, 0, 0, 1.08, 0, 0, 0, 0.95, 0, 0.145, -0.02)
 material_override = SubResource("StandardMaterial3D_4i7pi")
 mesh = SubResource("SphereMesh_0wv8v")
 
-[node name="HairCurtain" type="MeshInstance3D" parent="Head" unique_id=390550776]
+[node name="HairCurtain" type="MeshInstance3D" parent="Head" unique_id=1099943180]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
 material_override = SubResource("StandardMaterial3D_4i7pi")
 mesh = SubResource("CylinderMesh_arlas")
 
-[node name="FaceGap" type="MeshInstance3D" parent="Head" unique_id=1117565704]
+[node name="FaceGap" type="MeshInstance3D" parent="Head" unique_id=1830240477]
 transform = Transform3D(0.99955004, -0.0299955, 0, 0.02992204, 0.99710214, 0.06994285, -0.0020979706, -0.069911376, 0.997551, 0.022, -0.03, 0.121)
 material_override = SubResource("StandardMaterial3D_a3g5c")
 mesh = SubResource("CapsuleMesh_oqjn0")
 
-[node name="HairBack" type="MeshInstance3D" parent="Head" unique_id=1836843551]
+[node name="HairBack" type="MeshInstance3D" parent="Head" unique_id=325971959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.075)
 material_override = SubResource("StandardMaterial3D_4i7pi")
 mesh = SubResource("CapsuleMesh_y0rv7")
 
-[node name="Eye" type="MeshInstance3D" parent="Head" unique_id=2008986104]
+[node name="Eye" type="MeshInstance3D" parent="Head" unique_id=672997308]
 transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.7, 0.022, 0.045, 0.121)
 material_override = SubResource("StandardMaterial3D_qny0p")
 mesh = SubResource("SphereMesh_mec8j")
