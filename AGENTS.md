@@ -10,8 +10,12 @@ Siga também `~/projects/AGENTS.md`.
   gera `assets/doll/doll.glb` (feito por código, sem material de terceiros);
   depois rode o `--import`. Com `-- <pasta>` no fim, tira fotos.
 - Móveis: igual, com `tools/blender/furniture.py`, que gera `assets/furniture/`.
+  O resto da casa (lavanderia, cozinha, jardim, sapatos) sai de
+  `tools/blender/props.py`, na mesma pasta e com as mesmas regras.
   `scripts/furniture_import.gd` põe os materiais da casa; móvel novo precisa dele
-  em `import_script/path` no `.glb.import`.
+  em `import_script/path` no `.glb.import`. O Godot não nota mudança só no
+  `.import` nem nesse script: apague `.godot/imported/<móvel>.glb-*` e importe.
+- Fotos dos cômodos e tempo de quadro: `tools/photo.gd` (uso no topo).
 - Teste da história inteira: `tools/play_story.gd` (uso no topo do arquivo). Com
   janela e uma pasta, tira fotos: olhe as imagens, o teste não enxerga.
 - Todo apagão usa `_blackout()` e devolve a luz com `_set_mood()`.

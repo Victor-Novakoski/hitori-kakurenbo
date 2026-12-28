@@ -87,14 +87,49 @@ func write_on_wall(side: int, along: float, height: float, text: String, size: i
 	_props.append(label)
 
 
-func put_box(spot: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
-	var item := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
+func put_model(file: String, spot: Vector3, yaw := 0.0) -> void:
+	_put(load("res://assets/furniture/%s.glb" % file).instantiate(), spot, yaw)
+
+
+## Grãos de arroz espalhados pelo corredor, num desenho só.
+func scatter_rice(side: int, count: int) -> void:
+	var shape := SphereMesh.new()
+	shape.radius = 0.5
+	shape.height = 1.0
+	shape.radial_segments = 6
+	shape.rings = 3
 	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	item.mesh = mesh
-	item.material_override = material
+	material.albedo_color = Color(0.85, 0.83, 0.76)
+	shape.material = material
+	var grains := MultiMesh.new()
+	grains.transform_format = MultiMesh.TRANSFORM_3D
+	grains.mesh = shape
+	grains.instance_count = count
+	for i in count:
+		var turned := Basis(Vector3.UP, randf() * TAU) * Basis.from_scale(Vector3(0.004, 0.0036, 0.01))
+		var spot := point_on(side, randf_range(-0.9, 1.0), 0.0015) + NORMALS[side] * clampf(randfn(0.0, 0.16), -0.5, 0.5)
+		grains.set_instance_transform(i, Transform3D(turned, spot))
+	var item := MultiMeshInstance3D.new()
+	item.multimesh = grains
+	_put(item, Vector3.ZERO, 0.0)
+
+
+## O braço arrancado, com a mão virada para quem chega e a linha solta atrás.
+func put_torn_arm(arm: Node3D, spot: Vector3, seen_from: Vector3) -> void:
+	var holder := Node3D.new()
+	var end: Node3D = load("res://assets/furniture/arm_end.glb").instantiate()
+	holder.add_child(arm)
+	holder.add_child(end)
+	arm.position = Vector3.ZERO
+	# O braço pende para -Y: tomba para a frente e fica no chão.
+	arm.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+	end.rotation.y = 0.5
+	var offset := seen_from - spot
+	_put(holder, spot + Vector3.UP * 0.04, atan2(offset.x, offset.z) + 0.45)
+	holder.scale = Vector3.ONE * 1.35
+
+
+func _put(item: Node3D, spot: Vector3, yaw: float) -> void:
 	add_child(item)
 	item.global_position = spot
 	item.rotation.y = yaw

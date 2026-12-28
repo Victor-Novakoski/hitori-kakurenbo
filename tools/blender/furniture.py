@@ -27,6 +27,12 @@ PALETTE = {
     "Glass": ((.006, .009, .009), .06, 0), "Iron": ((.022, .021, .021), .4, .4), "Steel": ((.4, .4, .4), .35, .9),
     "Gold": ((.55, .36, .1), .38, .8), "Cloth": ((.4, .36, .29), 1, 0), "Red": ((.3, .015, .015), .6, 0),
     "Ash": ((.3, .29, .27), 1, 0), "Wax": ((.6, .55, .42), .6, 0), "Dark": ((.004, .004, .004), 1, 0),
+    "Linen": ((.52, .49, .42), 1, 0), "FadedRed": ((.30, .11, .09), 1, 0), "Indigo": ((.10, .13, .22), 1, 0), "Wine": ((.20, .04, .06), 1, 0),
+    "Enamel": ((.50, .49, .43), .4, 0), "Zinc": ((.30, .32, .33), .5, 0), "RedLeather": ((.34, .03, .025), .45, 0), "Leather": ((.06, .04, .03), .5, 0),
+    "Cardboard": ((.34, .24, .14), .95, 0), "Wicker": ((.36, .25, .13), .8, 0), "Tile": ((.4, .48, .48), .3, 0), "Ceramic": ((.45, .47, .47), .3, 0),
+    "BookBlue": ((.07, .10, .16), .8, 0), "BookGreen": ((.07, .12, .08), .8, 0), "BookBrown": ((.20, .12, .07), .8, 0),
+    "Stone": ((.34, .35, .35), .95, 0), "Bark": ((.13, .10, .08), 1, 0), "DryGrass": ((.24, .21, .12), 1, 0), "Water": ((.01, .02, .03), .03, 0),
+    "Frosted": ((.10, .13, .17), .5, 0), "Shadow": ((.03, .03, .035), .9, 0), "Silhouette": ((.02, .02, .023), 1, 0),
 }
 ROUND = 28
 
@@ -515,6 +521,17 @@ def portraits():
     return image
 
 
+def image_material(name, image, roughness):
+    material = bpy.data.materials.new(name)
+    material.use_backface_culling = True
+    node = material.node_tree.nodes.new("ShaderNodeTexImage")
+    node.image = image
+    shader = material.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Roughness"].default_value = roughness
+    material.node_tree.links.new(node.outputs["Color"], shader.inputs["Base Color"])
+    return material
+
+
 def make_materials():
     made = {}
     for name, (color, rough, metal) in PALETTE.items():
@@ -525,18 +542,11 @@ def make_materials():
         shader.inputs["Roughness"].default_value = rough
         shader.inputs["Metallic"].default_value = metal
         made[name] = material
-    material = bpy.data.materials.new("Portraits")
-    material.use_backface_culling = True
-    node = material.node_tree.nodes.new("ShaderNodeTexImage")
-    node.image = portraits()
-    shader = material.node_tree.nodes["Principled BSDF"]
-    shader.inputs["Roughness"].default_value = .3
-    material.node_tree.links.new(node.outputs["Color"], shader.inputs["Base Color"])
-    made["Portraits"] = material
+    made["Portraits"] = image_material("Portraits", portraits(), .3)
     return made
 
 
-def photograph(pieces, folder):
+def photograph(pieces, folder, views):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 16
@@ -554,8 +564,8 @@ def photograph(pieces, folder):
     camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
     bpy.context.collection.objects.link(camera)
     scene.camera = camera
-    views = {"tv": (1.9, .65), "computer": (1.7, .8), "wardrobe": (3.6, .95), "ofuro": (3.0, .3), "sewing": (1.9, .6), "altar": (2.0, .7), "empty_doll": (.5, .02), "rice": (.5, .1), "spool": (.25, .03)}
-    for name, piece in pieces.items():
+    for name in views:
+        piece = pieces[name]
         for other in pieces.values():
             other.hide_render = other is not piece
         away, height = views[name]
@@ -566,12 +576,15 @@ def photograph(pieces, folder):
         bpy.ops.render.render(write_still=True)
 
 
-def main():
+def main(builders, views, extra=None):
+    """views: nome -> (distância, altura) da foto de conferência."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials = make_materials()
+    materials.update(extra() if extra else {})
     OUT.mkdir(parents=True, exist_ok=True)
     pieces = {}
-    for seed, (name, build) in enumerate({"tv": tv, "computer": crt, "wardrobe": wardrobe, "ofuro": ofuro, "sewing": sewing, "altar": altar, "empty_doll": empty_doll, "rice": rice, "spool": spool}.items()):
+    for seed, build in enumerate(builders):
+        name = {"crt": "computer"}.get(build.__name__, build.__name__)
         kit = Kit(seed)
         build(kit)
         piece = kit.finish(name, materials)
@@ -583,7 +596,8 @@ def main():
         piece.data.calc_loop_triangles()
         print("TRI", name, len(piece.data.loop_triangles), len(kit.names))
     if ARGS:
-        photograph(pieces, ARGS[0])
+        photograph(pieces, ARGS[0], views)
 
 
-main()
+if __name__ == "__main__":
+    main([tv, crt, wardrobe, ofuro, sewing, altar, empty_doll, rice, spool], {"tv": (1.9, .65), "computer": (1.7, .8), "wardrobe": (3.6, .95), "ofuro": (3.0, .3), "sewing": (1.9, .6), "altar": (2.0, .7), "empty_doll": (.5, .02), "rice": (.5, .1), "spool": (.25, .03)})

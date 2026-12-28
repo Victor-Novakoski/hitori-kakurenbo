@@ -22,6 +22,13 @@ func appear(spot: Vector3, size: float, reaching := 0.0) -> void:
 	_arm_right.rotation.x = -1.2 * reaching
 
 
+## Perde o braço esquerdo até o fim da partida e devolve uma cópia dele.
+func lose_arm() -> Node3D:
+	var torn := _arm_left.duplicate() as Node3D
+	_arm_left.visible = false
+	return torn
+
+
 func vanish() -> void:
 	visible = false
 

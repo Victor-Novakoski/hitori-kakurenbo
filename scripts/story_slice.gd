@@ -100,6 +100,9 @@ func _ready() -> void:
 	_tv_screen.visible = false
 	$House/Knife.visible = false
 	$House/Lights/Tv.visible = false
+	# O vulto do jogador só existe para a câmera do reflexo.
+	for part: VisualInstance3D in $Reflection/You.find_children("*", "VisualInstance3D", true, false):
+		part.layers = 2
 	_build_spots()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_black.color.a = 1.0
@@ -348,7 +351,8 @@ func _take(item: String, text: String) -> void:
 	if _items.size() == 3:
 		_add_spot("costura", Vector3(-7.85, 0.8, -3.1), "Costurar", _sew)
 		_add_note("futon", Vector3(5.2, 0.1, -0.9), "Olhar", "Está dobrado.\nVocê não dobrou.")
-		$House/KidsFuton.scale = Vector3(1.0, 3.0, 0.4)
+		$House/KidsFuton.visible = false
+		$House/KidsFutonFolded.visible = true
 
 
 func _update_notes() -> void:
@@ -696,10 +700,10 @@ func _on_corridor(count: int) -> void:
 		2:
 			_echo_steps = true
 		3:
+			# Os sapatos vermelhos da entrada, um par atrás do outro, indo embora.
+			var ahead := house.point_on(side, 1.0) - house.point_on(side, 0.0)
 			for i in 7:
-				var spot := house.point_on(side, -0.2 + i * 0.1, 0.04)
-				for foot: float in [-0.06, 0.06]:
-					house.put_box(spot + (house.point_on(side, 1.0) - house.point_on(side, 0.0)).normalized() * foot * 1.6, Vector3(0.07, 0.06, 0.15), Color(0.4, 0.04, 0.05), randf_range(-0.2, 0.2))
+				house.put_model("shoes_child", house.point_on(side, -0.2 + i * 0.1), atan2(ahead.x, ahead.z) + randf_range(-0.12, 0.12))
 		4:
 			# Nome comprido: menos vezes e menor, para dar para ler.
 			var fit := clampf(6.0 / your_name.length(), 0.3, 1.0)
@@ -708,8 +712,7 @@ func _on_corridor(count: int) -> void:
 		5:
 			_echo_steps = false
 			house.write_on_wall(side, 0.0, 0.9, "eu não me chamo %s" % doll_name.to_lower(), 90)
-			for i in 60:
-				house.put_box(house.point_on(side, randf_range(-0.9, 1.0), 0.008) + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2)), Vector3(0.012, 0.01, 0.03), Color(0.85, 0.83, 0.76), randf() * TAU)
+			house.scatter_rice(side, 420)
 		6:
 			doll.appear(house.point_on(side, 0.72), 1.35)
 			_doll_in_corridor()
@@ -730,7 +733,7 @@ func _doll_in_corridor() -> void:
 			await _blackout(0.35)
 			doll.vanish()
 			_set_mood(Mood.MAZE)
-			house.put_box(left + Vector3(0, 0.03, 0), Vector3(0.06, 0.06, 0.5), Color(0.44, 0.4, 0.34), 0.7)
+			house.put_torn_arm(doll.lose_arm(), left, player.global_position)
 			return
 		await get_tree().process_frame
 

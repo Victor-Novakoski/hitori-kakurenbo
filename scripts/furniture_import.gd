@@ -1,8 +1,10 @@
 @tool
 extends EditorScenePostImport
 ## Troca os materiais dos móveis pelos da casa, pelo nome dado em
-## tools/blender/furniture.py. O que não está na lista fica como veio.
+## tools/blender/furniture.py e props.py. O que não está na lista fica como veio.
 
+## Rasteiros demais para a sombra aparecer; sem ela, o quadro fica mais leve.
+const NO_SHADOW: Array[String] = ["garden", "wall_drawings", "calendar"]
 const SURFACE := preload("res://shaders/surface.gdshader")
 # nome: [cor, aspereza, tipo de superfície]
 const LOOKS := {
@@ -14,11 +16,31 @@ const LOOKS := {
 	"BeigeDark": [Color(0.36, 0.33, 0.26), 0.65, 7],
 	"Iron": [Color(0.1, 0.095, 0.095), 0.45, 7],
 	"Cloth": [Color(0.36, 0.32, 0.25), 1.0, 6],
+	"Linen": [Color(0.52, 0.49, 0.42), 1.0, 6],
+	"FadedRed": [Color(0.27, 0.115, 0.1), 1.0, 6],
+	"Indigo": [Color(0.13, 0.17, 0.28), 1.0, 6],
+	"Wine": [Color(0.24, 0.05, 0.07), 1.0, 6],
+	"Enamel": [Color(0.55, 0.53, 0.46), 0.4, 7],
+	"Zinc": [Color(0.33, 0.35, 0.36), 0.5, 7],
+	"RedLeather": [Color(0.42, 0.04, 0.035), 0.45, 7],
+	"Leather": [Color(0.11, 0.075, 0.055), 0.5, 7],
+	"Cardboard": [Color(0.4, 0.29, 0.18), 0.95, 7],
+	"Wicker": [Color(0.4, 0.28, 0.15), 0.8, 1],
+	"Tile": [Color(0.4, 0.48, 0.48), 0.3, 4],
+	"Ceramic": [Color(0.5, 0.52, 0.52), 0.3, 7],
+	"BookBlue": [Color(0.09, 0.13, 0.2), 0.8, 7],
+	"BookGreen": [Color(0.09, 0.15, 0.1), 0.8, 7],
+	"BookBrown": [Color(0.24, 0.15, 0.09), 0.8, 7],
+	"Stone": [Color(0.34, 0.35, 0.35), 0.95, 5],
+	"Silhouette": [Color(0.02, 0.02, 0.023), 1.0, 6],
+	"Bark": [Color(0.15, 0.115, 0.09), 1.0, 5],
 }
 
 
 func _post_import(scene: Node) -> Object:
 	for item: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		if get_source_file().get_file().get_basename() in NO_SHADOW:
+			item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in item.mesh.get_surface_count():
 			var look: Array = LOOKS.get(item.mesh.surface_get_material(i).resource_name, [])
 			if look.is_empty():

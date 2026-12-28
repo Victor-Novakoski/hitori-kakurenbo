@@ -141,6 +141,16 @@ lanterna perdeu a função: agora, depois da contagem, sem ela só se veem vulto
 - Quem não se esconde não sofre nada: só ouve passos e lê uma frase.
 - O braço que o boneco deixa no corredor é uma caixa; pareceu uma faca.
 
+**Resposta visual (28/12/2026):** a lavanderia ganhou varal com lençóis, máquina de
+rolos, tina e um vestido de criança; o resto da casa foi modelado. Detalhes que
+contam história e precisam continuar coerentes:
+- O vestido no varal e a roupa pela metade no manequim são do mesmo pano: são dela.
+- A folhinha da cozinha parou em abril de 2007, o mês do tópico no fórum.
+- Na parede da cozinha há um gancho vazio: a faca da banheira saiu dali.
+- No corredor, os sapatos em fila são os vermelhos da entrada, o par menor.
+- O braço arrancado solta linha vermelha e arroz. Depois disso, o boneco aparece
+  sem ele no reflexo final.
+
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
 Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código
