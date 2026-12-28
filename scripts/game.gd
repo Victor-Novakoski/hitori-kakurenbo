@@ -129,6 +129,8 @@ var _base_energy := {}
 @onready var terminal: Terminal = $Ui/Terminal
 @onready var diary := Diary.new()
 @onready var pause_menu := PauseMenu.new()
+## A casa viva, os passos do jogador e o eco. Cala-se sozinha antes da tensão.
+@onready var ambience := HouseAmbience.new()
 ## Para telas próprias de um capítulo.
 @onready var ui: CanvasLayer = $Ui
 ## Tela preta por cima da casa e por baixo dos textos.
@@ -188,6 +190,8 @@ func _ready() -> void:
 	add_child(diary)
 	pause_menu.game = self
 	add_child(pause_menu)
+	ambience.game = self
+	add_child(ambience)
 	_play_from(_prepare(options))
 
 
@@ -811,6 +815,7 @@ func knock(at: Vector3, count := 3, gap := 0.55) -> void:
 
 ## Um passo dela em [param at].
 func footstep(at: Vector3, lowest_pitch := 0.9) -> void:
+	_echo.stream = StepSounds.step(StepSounds.floor_at(at), true)
 	_echo.global_position = at
 	_echo.pitch_scale = randf_range(lowest_pitch, 1.05)
 	_echo.play()
@@ -873,6 +878,7 @@ func _setup_audio() -> void:
 	_low_pass.cutoff_hz = 18000.0
 	for source: AudioStreamPlayer3D in [tv_sound, _knock, _echo, _ping]:
 		source.bus = WORLD_BUS
+	Sfx.make_together([Sfx.tv_static, Sfx.breath, Sfx.drone, Sfx.ping, Sfx.knock])
 	tv_sound.stream = Sfx.tv_static()
 	_knock.stream = Sfx.knock()
 	_echo.stream = Sfx.footstep()
