@@ -1,8 +1,8 @@
 ## Joga com teclas simuladas e sai com erro se algo falhar. A memória é um
 ## arquivo temporário, nunca a do jogador.
-## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>]
+## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>] [--half=0|1]
 ## O que jogar: core, diary, menu, sound, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
-## full (partida inteira, planos 0 a 2), full:1, continue. Sem nada, joga tudo.
+## full (partida inteira, um plano por final, 0 a 4), full:1, continue. Sem nada, joga tudo.
 ## Com janela e --shots, tira fotos (--disable-vsync --audio-driver Dummy): olhe as
 ## imagens, o teste não enxerga. Capítulo novo entra em CHAPTERS.
 extends SceneTree
@@ -10,9 +10,11 @@ extends SceneTree
 const FOLDER := "res://tools/play/"
 const CHAPTERS: Array[String] = ["c1_return", "c2_your_turn", "c3_its_turn", "c4_who_writes", "c5_doll_eyes", "c6_ending"]
 const FULL := {
-	"0": {"choice": 0, "stabs": 1, "outcome": 0, "watch_doll": true},
-	"1": {"choice": 1, "stabs": 5, "outcome": 2, "lock": false, "look_back": true, "name": "vc não sabe nem eu"},
-	"2": {"choice": 0, "stabs": 3, "hide": false},
+	"0": {"choice": 0, "stabs": 1, "outcome": 0, "watch_doll": true, "ending": "won"},
+	"1": {"choice": 1, "stabs": 5, "outcome": 2, "lock": false, "look_back": true, "name": "vc não sabe nem eu", "ending": "burned"},
+	"2": {"choice": 0, "stabs": 3, "hide": false, "ending": "swapped_place"},
+	"3": {"choice": 1, "stabs": 4, "outcome": 1, "ending": "too_late", "way": "relogio"},
+	"4": {"choice": 0, "stabs": 2, "outcome": 0, "ending": "unplayed", "gathers": true},
 }
 
 
@@ -28,6 +30,8 @@ class ErrorCatcher extends Logger:
 
 var _catcher := ErrorCatcher.new()
 var _shots := ""
+## Só os ramos pares (0) ou ímpares (1), para dividir em dois processos; -1 joga todos.
+var _half := -1
 var _failed := 0
 
 
@@ -36,6 +40,8 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			_shots = arg.trim_prefix("--shots=")
+		elif arg.begins_with("--half="):
+			_half = int(arg.trim_prefix("--half="))
 		else:
 			wanted.append(arg)
 	if wanted.is_empty():
@@ -49,6 +55,7 @@ func _initialize() -> void:
 
 
 func _run(wanted: Array[String]) -> void:
+	var number := -1
 	for entry in wanted:
 		var what := entry.get_slice(":", 0)
 		var only := entry.get_slice(":", 1) if ":" in entry else ""
@@ -61,7 +68,10 @@ func _run(wanted: Array[String]) -> void:
 			printerr("ramo que não existe: ", entry)
 			_failed += 1
 		for branch: String in branches:
-			if only.is_empty() or branch == only:
+			if not only.is_empty() and branch != only:
+				continue
+			number += 1
+			if _half == -1 or number % 2 == _half:
 				await _play(what, branch, branches[branch])
 	print("TUDO OK" if _failed == 0 else "FALHARAM %d" % _failed)
 	quit(mini(_failed, 1))

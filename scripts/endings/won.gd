@@ -217,7 +217,7 @@ func _grab() -> void:
 
 ## Anéis na água, onde o braço entra.
 func _ripple() -> void:
-	var at := _grip.to_global(Vector3(0.125, -0.13, -0.445))
+	var at := _grip.to_global(Vector3(0.075, -0.13, -0.49)) + Vector3(0.01, 0.0, -0.065)
 	for i in 4:
 		var ring := MeshInstance3D.new()
 		var shape := TorusMesh.new()

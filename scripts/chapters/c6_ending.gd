@@ -50,6 +50,7 @@ var _sewing := false
 var _out_of_time := false
 var _still := 0.0
 var _nudges := 0
+var _read_the_time := false
 var _tub_label := ""
 
 
@@ -180,7 +181,6 @@ func _give_choices() -> void:
 	water.put_down(CUP_TABLE)
 	game.add_spot("copo", CUP_TABLE + Vector3.UP * 0.05, "Pegar o copo", _take_cup)
 	game.add_spot("porta", DOOR, "Sair", _touch_door)
-	game.add_spot("relogio", WallClock.PLACE, "Ver as horas", _read_clock)
 	game.add_spot("lanterna", LANTERN, "Olhar", _look_at_lantern)
 	game.remove_spot("tv")
 	_update_spots()
@@ -227,6 +227,7 @@ func _let_morning_near() -> void:
 
 
 func _update_spots() -> void:
+	_update_clock_spot()
 	var label := ""
 	if _held != null:
 		label = "Devolver %s à água" % _name
@@ -249,6 +250,18 @@ func _update_spots() -> void:
 	var dry := water.gulps == 0 and not water.in_mouth
 	if dry and game.find_spot("sal").is_empty():
 		game.add_spot("sal", CUP_SINK, "Encher o copo de água com sal", _fill_cup)
+
+
+## O relógio fica numa parede fina: da cozinha, do outro lado, não se vê.
+func _update_clock_spot() -> void:
+	var can_see := not _won and game.player.global_position.x < WallClock.PLACE.x
+	if not can_see:
+		game.remove_spot("relogio")
+	elif game.find_spot("relogio").is_empty():
+		if _read_the_time:
+			game.add_spot("relogio", WallClock.PLACE, "Esperar as cinco horas", _wait_for_five)
+		else:
+			game.add_spot("relogio", WallClock.PLACE, "Ver as horas", _read_clock)
 
 
 func _take_cup() -> void:
@@ -298,8 +311,15 @@ func _hold_doll() -> void:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	game.player.camera.add_child(_held)
 	_held.scale = Vector3.ONE * 0.42
-	_held.position = Vector3(-0.19, -0.56, -0.50)
+	_held.position = Vector3(-0.17, -0.50, -0.50)
 	_held.rotation = Vector3(-0.35, PI - 0.5, 0.12)
+	# A luz do celular passa por cima dele: sem esta, só se veria um vulto.
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.85, 0.92, 1.0)
+	glow.light_energy = 0.35
+	glow.omni_range = 0.9
+	glow.position = Vector3(0.0, 1.1, -0.9)
+	_held.add_child(glow)
 
 
 func _drop_held() -> void:
@@ -324,7 +344,9 @@ func _read_clock() -> void:
 	_still = 0.0
 	var minute := int(game.clock) % 60
 	game.think("%s e %s." % ["Quatro", _in_words(minute)] + "\nÀs cinco acabam as duas horas.", 5.0)
-	game.add_spot("relogio", WallClock.PLACE, "Esperar as cinco horas", _wait_for_five)
+	_read_the_time = true
+	game.remove_spot("relogio")
+	_update_clock_spot()
 
 
 func _in_words(minute: int) -> String:

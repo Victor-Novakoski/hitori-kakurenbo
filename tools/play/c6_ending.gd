@@ -1,6 +1,6 @@
 ## Plano: ending (id do final; sem ele, won) e os casos de borda: way ("porta",
 ## "relogio" ou "costura", como as 5h chegam), wrong_first (erra o nome antes),
-## refused (o nome não é oferecido), dry (gasta os goles e enche de novo).
+## refused (o nome não é oferecido), gathers (acha as folhas aqui), dry (gasta os goles e enche de novo).
 extends "res://tools/play/bot.gd"
 
 const PAGES := ["ultima", "luz", "cabana", "lenco", "achou", "convite"]
@@ -22,6 +22,8 @@ const Unsewing := preload("res://scripts/endings/unsewing.gd")
 func play() -> void:
 	var ending: String = plan.get("ending", "won")
 	await _open()
+	if plan.get("gathers", false):
+		await _gather()
 	match ending:
 		"won", "burned":
 			await _win()
@@ -64,6 +66,19 @@ func _open() -> void:
 	await secs(0.3)
 	check(not game.seated and game.step == "escolher", "levantou, e a casa está livre")
 	await check_light("casa")
+
+
+## Quem não achou as folhas antes ainda acha as seis agora, e dá tempo.
+func _gather() -> void:
+	for id: String in Diary.PAGES:
+		if id not in game.flags.pages:
+			await use("pagina_" + id)
+			await secs(0.8)
+			check(tree.paused, "a leitura abre: " + id)
+			await tap(KEY_E)
+			await secs(0.3)
+	check(game.diary.found() == Diary.TOTAL and not tree.paused, "as seis folhas: %s" % [game.flags.pages])
+	check(game.clock < 110.0, "sobra tempo para a costura: %.0f" % game.clock)
 
 
 func _cup() -> void:
