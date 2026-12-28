@@ -1,0 +1,83 @@
+class_name Player
+extends CharacterBody3D
+## Jogador em primeira pessoa: anda, olha e se esconde.
+
+const SPEED := 1.9
+const GRAVITY := 9.8
+const MOUSE_SENSITIVITY := 0.0022
+const EYE_HEIGHT := 1.45
+const HIDDEN_YAW_LIMIT := deg_to_rad(110.0)
+
+var can_walk := true
+var can_look := true
+var is_hidden := false
+
+var _bob := 0.0
+
+@onready var camera: Camera3D = $Camera
+@onready var _shape: CollisionShape3D = $Shape
+@onready var _steps: AudioStreamPlayer = $Steps
+
+
+func _ready() -> void:
+	_steps.stream = Sfx.footstep()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if can_look and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		look(event.relative * MOUSE_SENSITIVITY)
+
+
+func look(amount: Vector2) -> void:
+	rotation.y = wrapf(rotation.y - amount.x, -PI, PI)
+	if is_hidden:
+		rotation.y = clampf(rotation.y, -HIDDEN_YAW_LIMIT, HIDDEN_YAW_LIMIT)
+	camera.rotation.x = clampf(camera.rotation.x - amount.y, -1.3, 1.3)
+
+
+func _physics_process(delta: float) -> void:
+	if is_hidden:
+		return
+	var input := Vector2.ZERO
+	if can_walk:
+		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var direction := basis * Vector3(input.x, 0.0, input.y)
+	velocity.x = direction.x * SPEED
+	velocity.z = direction.z * SPEED
+	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+	move_and_slide()
+	_update_bob(delta)
+
+
+func enter_hideout(spot: Marker3D) -> void:
+	is_hidden = true
+	velocity = Vector3.ZERO
+	_shape.disabled = true
+	rotation.y = wrapf(rotation.y, -PI, PI)
+	var eye := spot.global_position
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, "global_position", Vector3(eye.x, 0.0, eye.z), 1.1)
+	tween.tween_property(camera, "position", Vector3(0.0, eye.y, 0.0), 1.1)
+	tween.tween_property(self, "rotation:y", 0.0, 1.1)
+	tween.tween_property(camera, "rotation:x", 0.0, 1.1)
+
+
+func snap_look_at(target: Vector3, seconds: float) -> void:
+	can_look = false
+	var offset := target - camera.global_position
+	var yaw := atan2(-offset.x, -offset.z)
+	var pitch := atan2(offset.y, Vector2(offset.x, offset.z).length())
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "rotation:y", yaw, seconds)
+	tween.tween_property(camera, "rotation:x", pitch, seconds)
+
+
+func _update_bob(delta: float) -> void:
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed > 0.2:
+		var before := _bob
+		_bob += speed * delta * 4.2
+		if floorf(before / PI) != floorf(_bob / PI):
+			_steps.pitch_scale = randf_range(1.15, 1.35)
+			_steps.play()
+	camera.position.y = EYE_HEIGHT + sin(_bob * 2.0) * 0.012

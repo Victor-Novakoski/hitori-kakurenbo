@@ -1,18 +1,20 @@
 # Jogo de terror (nome provisório)
 
-Jogo de terror feito em Godot 4.8. Tema, nome e estilo (2D ou 3D) ainda não
-definidos: a cena atual é só um corredor de teste.
+Terror psicológico curto em primeira pessoa, feito em Godot 4.8, baseado na
+lenda japonesa Hitori Kakurenbo. Por enquanto existe o protótipo de uma cena.
 
 ## Rodar
 
     godot --path .
 
+WASD anda, mouse olha, E interage, Esc sai. Melhor com fone.
+
 ## Abrir no editor
 
     godot -e --path .
 
-## Pesquisa
+## Docs
 
-Referências e conceitos em [docs/pesquisa-terror.md](docs/pesquisa-terror.md) e a
-lenda-base em [docs/lenda-hitori-kakurenbo.md](docs/lenda-hitori-kakurenbo.md).
-História e finais (com spoilers) em [docs/historia.md](docs/historia.md).
+- [Pesquisa sobre terror](docs/pesquisa-terror.md)
+- [A lenda](docs/lenda-hitori-kakurenbo.md)
+- [História e finais, com spoilers](docs/historia.md)

@@ -93,6 +93,11 @@ crédito, e cada personagem tem termos próprios (não lidos). O
 [Amitaro](https://amitaro.net/voice/voice_rule/) permite jogos, mas proíbe gore
 e obra com classificação indicativa, então não serve bem aqui.
 
+## Arte final
+3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
+Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código
+(`scripts/sfx.gd`).
+
 ## Em aberto
-Nome do jogo, 2D ou 3D (sugestão: 3D, primeira pessoa) e nomes. Sugestão: Haru
-(você, nome neutro) e Akari (a irmã; o nome lembra luz).
+Nome do jogo e nomes. Sugestão: Haru (você, nome neutro) e Akari (a irmã; o nome
+lembra luz).
