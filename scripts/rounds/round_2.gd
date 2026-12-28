@@ -85,7 +85,7 @@ func _teach_radar() -> void:
 func _count() -> void:
 	game.step = "contando"
 	allow_hiding(true)
-	game.call_from(Vector3.ZERO, Callable(), "Ela está contando.\nVocê ainda não se escondeu.")
+	game.call_to_hide("Ela está contando.\nVocê ainda não se escondeu.", haunt)
 	await stay_far(14.0)
 	await count_aloud(Game.COUNT_WORDS)
 	game.set_notes("")

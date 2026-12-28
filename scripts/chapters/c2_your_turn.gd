@@ -136,7 +136,8 @@ func _stab_and_leave() -> void:
 	game.add_spot("furar", DOLL_IN_TUB, "Furar", _stab)
 	while game.flags.stabs == 0:
 		await game.next_frame()
-	game.call_from(DOLL_IN_TUB, Callable(), "Já chega.\nMelhor não ficar aqui.")
+	# O chão range fora do banheiro: quem vai ver dá as costas a ele.
+	game.call_from(Vector3(3.0, 0.1, -4.8), RoundSounds.creak, "Já chega.\nMelhor não ficar aqui.")
 	# Basta virar as costas. Quem volta para conferir não o encontra mais.
 	while game.player.global_position.distance_to(game.doll.global_position) < 3.4 or game.doll.is_seen():
 		await game.next_frame()

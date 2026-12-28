@@ -61,7 +61,8 @@ sal, pela costura, pela porta e pelo relógio.
 | Passou das 2 horas | O relógio chega às 5h sem encerrar |
 | Não brincar (secreto) | Achar as seis páginas, nunca ter usado o sal nela, desfazer a costura ponto por ponto, tirar a unha e escrever o nome dela |
 
-Depois do primeiro final, o menu deixa recomeçar do capítulo 6.
+Depois do primeiro final, o menu deixa recomeçar do capítulo 6 e mostra "Finais": os já
+vistos e uma pista para cada um que falta.
 **[proposta]** Ela se chama Akari. O nome nunca é dito: só dá para montar com as
 páginas do diário. O nome de quem joga é o digitado.
 **[proposta]** Título provisório: *Mou ii kai?*
@@ -163,8 +164,8 @@ Encaixes já chamados pelo jogo, cada um terminado só no próprio arquivo:
 
 ## Onde parou (28/12/2026)
 **O jogo está completo e junto em `feat/casa-e-escolhas`**, só em git local; a `develop`
-continua em `f60d86b`. O victor jogou uma vez, e o que ele apontou foi corrigido em
-`fix/primeira-partida-final` (ver "Primeira partida" em `docs/historia.md`). Falta ele
+continua em `f60d86b`. O victor jogou duas vezes, e o que ele apontou foi corrigido em
+`fix/primeira-partida-final` (ver "Segunda partida" em `docs/historia.md`). Falta ele
 jogar de novo. Só com o ok dele a branch vai para a `develop`.
 
 **Conferido por máquina:** a partida inteira pelos cinco finais, com o robô achando as

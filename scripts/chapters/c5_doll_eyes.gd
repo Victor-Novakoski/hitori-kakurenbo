@@ -389,7 +389,7 @@ func _someone() -> void:
 	var ward := _last_wardrobe()
 	var place: Node3D = game.house.get_node(ward)
 	var player := game.player
-	var you := then.put("you", "you", place.to_global(Vector3(0.0, -0.085, -0.11)), place.rotation.y)
+	var you := then.put("you", "you_hiding", place.to_global(Vector3(0.0, -0.085, -0.11)), place.rotation.y)
 	_play_on(Sfx.breath(), place.to_global(Vector3(0.0, 1.0, 0.0)), 2.0)
 	_lure.pitch_scale = 0.9
 	_think("você veio.")
@@ -406,7 +406,7 @@ func _someone() -> void:
 	_stop_calling()
 	var glow := _inner_light(place, Color(0.62, 0.74, 1.0), 0.0)
 	var closer := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	closer.tween_property(glow, "light_energy", 0.95, 5.0)
+	closer.tween_property(glow, "light_energy", 0.5, 5.0)
 	closer.tween_property(player.camera, "fov", 44.0, 7.0)
 	await game.wait(3.4)
 	var eyes := _eyes(you)
@@ -445,20 +445,20 @@ func _last_wardrobe() -> String:
 func _eyes(you: Node3D) -> Node3D:
 	var pair := Node3D.new()
 	you.add_child(pair)
-	pair.position = Vector3(0.0, 1.128, 0.105)
+	pair.position = Vector3(0.0015, 1.1295, 0.0795)
 	var ball := SphereMesh.new()
-	ball.radius = 0.0034
-	ball.height = 0.0055
+	ball.radius = 0.0016
+	ball.height = 0.0032
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color.BLACK
 	material.emission_enabled = true
 	material.emission = Color(0.65, 0.78, 0.9)
-	material.emission_energy_multiplier = 0.32
+	material.emission_energy_multiplier = 0.9
 	ball.material = material
 	for side: float in [-1.0, 1.0]:
 		var eye := MeshInstance3D.new()
 		eye.mesh = ball
-		eye.position.x = side * 0.031
+		eye.position.x = side * 0.032
 		pair.add_child(eye)
 	return pair
 

@@ -113,10 +113,14 @@ func _sewing_room() -> void:
 	await game.wait_for_spot("lenco", Vector3(-7.8, 0.72, -2.85), "Pôr o lenço na mesa")
 	game.remove_spot("tesoura")
 	game.set_notes("")
-	await run_part("res://scripts/night_2007/nail.gd")
+	var gesture := game.make_part("res://scripts/night_2007/nail.gd")
+	gesture.set("doll", _past.doll)
+	await gesture.play()
+	game.drop_part(gesture)
 	# Ela veio até a porta, sem olhar para a mesa.
 	game.step = "mao"
-	game.call_from(Vector3.ZERO, Callable(), "Ela está de mão estendida, na porta.")
+	# Ela bate o sapato no chão, sem paciência.
+	game.call_from(Vector3(-4.95, 0.1, -2.15), Sounds.small_shoe, "Ela está de mão estendida, na porta.", 5.0, -8.0)
 	_sister.run_to("hand", Vector3(-4.95, 0.0, -2.15), Vector3(-4.0, 0.0, -2.15), 0.35)
 	await game.wait_for_spot("mao", Vector3(-5.2, 0.72, -2.2), "Dar a mão")
 	game.begin_scene()
@@ -143,7 +147,7 @@ func _bathroom() -> void:
 	game.step = "banheira"
 	game.open_eyes(1.2)
 	game.end_scene()
-	game.call_from(TUB, Callable(), "Ela espera você pôr o boneco na água.")
+	game.call_from(TUB, Sounds.water, "Ela espera você pôr o boneco na água.", 7.0, -12.0)
 	await game.wait_for_spot("banheira", TUB, "Pôr o boneco na água")
 	game.play(Sounds.water(), -6.0)
 	game.doll.appear(Vector3(7.75, 0.36, -7.35), 0.6)
@@ -157,7 +161,7 @@ func _bathroom() -> void:
 ## Você conta. Ela conta junto, de onde estiver.
 func _count_to_ten() -> void:
 	game.step = "tv"
-	game.call_from(TV, Callable(), "Falta ligar a TV e apagar as luzes.")
+	game.call_from(Vector3(-3.92, 0.1, -7.55), Sounds.small_shoe, "Falta ligar a TV e apagar as luzes.", 6.0, -6.0)
 	_sister.run_to("wall", Vector3(-3.92, 0.0, -7.55), Vector3(-5.0, 0.0, -7.55), 0.3)
 	await game.wait_for_spot("tv", TV, "Ligar a TV e apagar as luzes")
 	game.step = "contando"
@@ -233,7 +237,7 @@ func _back_to_the_doll() -> void:
 func _hide() -> void:
 	game.step = "esconder"
 	game.think("Agora é ele que procura.\nVocê precisa se esconder.", 5.0)
-	game.call_from(Vector3.ZERO, Callable(), "Você ainda não se escondeu.")
+	game.call_to_hide("Você ainda não se escondeu.")
 	game.can_hide = true
 	var waited := 0.0
 	while not game.player.is_hidden and waited < 60.0:

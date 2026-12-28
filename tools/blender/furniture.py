@@ -446,25 +446,6 @@ def altar(kit):
     kit.lathe("Wax", (-.16, -.12, .513), [(.033, 0), (.028, .016), (.012, .026), (.002, .027)], "Z", 18)
 
 
-def empty_doll(kit):
-    """O boneco antes do arroz: pano murcho, deitado de costas na mesa."""
-    kit.tube("Cloth", [(0, -.075, .012), (.002, -.06, .013), (0, -.01, .013), (-.002, .05, .013), (0, .085, .012), (0, .095, .012)], [.030, .046, .042, .036, .030, .012], 16, flat=.22)
-    kit.tube("Cloth", [(0, .085, .014), (.001, .10, .014), (.003, .125, .015), (.004, .155, .015), (.004, .178, .014)], [.012, .030, .040, .036, .012], 16, flat=.25)
-    for s in (-1, 1):
-        kit.tube("Cloth", [(s * .02, .07, .011), (s * .055, .055, .011), (s * .085, -.005, .010), (s * .080, -.07, .010), (s * .088 + .008, -.115, .009), (s * .088 + .01, -.128, .009)], [.012, .014, .012, .011, .013, .005], 10, flat=.35)
-        kit.tube("Cloth", [(s * .022, -.065, .011), (s * .030, -.12, .011), (s * .024 + .01, -.17, .010), (s * .032 + .012, -.205, .010), (s * .034 + .012, -.216, .010)], [.018, .017, .015, .015, .005], 10, flat=.32)
-    # Rasgo aberto na barriga, por onde entra o arroz.
-    kit.loft("Dark", [[Vector((math.cos(k * math.tau / 16) * .006 * w + .003 * math.sin(k * math.tau / 16 * 2), -.022 + math.sin(k * math.tau / 16) * .040 * w, .0235 + z)) for k in range(16)] for w, z in ((1, 0), (.8, .0006))], smooth=False)
-    kit.lathe("BlackPlastic", (.016, .135, .0245), [(.009, 0), (.009, .002), (.006, .003), (.001, .002)], "Z", 16)
-    for i in range(26):
-        x = -.040 + i * .0032 + kit.rng.uniform(-.002, .002)
-        if .004 < x < .028:
-            continue
-        bend = kit.rng.uniform(-.010, .010)
-        end = kit.rng.uniform(.02, .075)
-        kit.tube("Dark", [(x * .5, .180, .018), (x, .160, .026), (x * 1.15 + bend * .4, .11, .025), (x * 1.3 + bend, end, .022)], [.0016, .0026, .0022, .0005], 5)
-
-
 def rice(kit):
     """Saco de arroz amarrado, um pouco aberto."""
     def ring(rx, ry, z, waves=0.0):
@@ -600,4 +581,4 @@ def main(builders, views, extra=None):
 
 
 if __name__ == "__main__":
-    main([tv, crt, wardrobe, ofuro, sewing, altar, empty_doll, rice, spool], {"tv": (1.9, .65), "computer": (1.7, .8), "wardrobe": (3.6, .95), "ofuro": (3.0, .3), "sewing": (1.9, .6), "altar": (2.0, .7), "empty_doll": (.5, .02), "rice": (.5, .1), "spool": (.25, .03)})
+    main([tv, crt, wardrobe, ofuro, sewing, altar, rice, spool], {"tv": (1.9, .65), "computer": (1.7, .8), "wardrobe": (3.6, .95), "ofuro": (3.0, .3), "sewing": (1.9, .6), "altar": (2.0, .7), "rice": (.5, .1), "spool": (.25, .03)})

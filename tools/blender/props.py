@@ -815,31 +815,6 @@ def grain(kit, spot):
     kit.tube("Wax", [spot - along, spot - along * .5, spot + along * .5, spot + along], [.0004, .0014, .0014, .0004], 5)
 
 
-def you(kit):
-    """Quem está na cadeira: só o vulto. Olhos em z=1.13."""
-    body = ((.42, .165, .115, .02), (.55, .155, .105, .015), (.70, .165, .108, .01), (.82, .185, .105, .0), (.885, .195, .092, .0), (.925, .165, .075, .0), (.948, .105, .060, .0), (.965, .060, .052, -.004), (1.0, .050, .050, -.010), (1.03, .050, .052, -.016))
-    kit.loft("Silhouette", [ring(rx, ry, z, cy=cy) for z, rx, ry, cy in body])
-    head = ((1.005, .028, .030, -.050), (1.018, .043, .050, -.038), (1.045, .058, .073, -.026), (1.085, .068, .084, -.018), (1.13, .073, .090, -.012), (1.17, .075, .093, -.006), (1.205, .070, .086, .0), (1.235, .052, .064, .004), (1.250, .022, .028, .006))
-    kit.loft("Silhouette", [ring(rx, ry, z, cy=cy) for z, rx, ry, cy in head])
-    kit.loft("Silhouette", [[Vector((x * w, -.095 - d, z)) for x, d in ((-1, -.012), (-.4, .4 * o), (0, o), (.4, .4 * o), (1, -.012))] for z, w, o in ((1.085, .017, .014), (1.095, .016, .022), (1.12, .010, .010), (1.14, .009, .002))])
-    for s in (-1, 1):
-        kit.lathe("Silhouette", (s * .072, .0, 1.115), [(.010, 0), (.020, s * .004), (.019, s * .010), (.004, s * .012)], "X", 12)
-        kit.tube("Silhouette", [(s * .07, .0, .905), (s * .135, .0, .895), (s * .180, -.002, .868), (s * .208, -.012, .80), (s * .222, -.03, .72), (s * .205, -.10, .65), (s * .15, -.26, .72), (s * .11, -.36, .745), (s * .10, -.42, .745)], [.030, .050, .058, .058, .053, .047, .036, .030, .020], 18)
-    for z, r in ((.955, .066), (.972, .064)):  # gola
-        kit.tube("Silhouette", [(math.cos(k * TAU / 24) * r, math.sin(k * TAU / 24) * r - .004 - .010 * (math.sin(k * TAU / 24) < 0), z) for k in range(24)], .011, 6, True)
-    lump(kit, "Silhouette", (0, .020, 1.168), (.081, .098, .098), .10, 4, 3)
-    for i in range(150):  # cabelo curto, desarrumado
-        a = kit.rng.uniform(0, TAU)
-        t = kit.rng.uniform(.0, 1)
-        z = 1.15 + .10 * t
-        r = math.sqrt(max(.02, 1 - (t * .92) ** 2))
-        root = Vector((math.cos(a) * .080 * r, math.sin(a) * .096 * r + .016, z))
-        if root.y < -.04 and z < 1.20:
-            continue
-        down = Vector((math.cos(a) * .012, math.sin(a) * .012 - .006, -.055 * (1 - t * .7)))
-        kit.tube("Silhouette", [root * 1.0, root + down * .5 + Vector((0, 0, .008)), root + down], [.010, .008, .001], 5)
-
-
 # --- Desenhos ------------------------------------------------------------------
 
 class Page:
@@ -984,6 +959,6 @@ def pictures():
 if __name__ == "__main__":
     main([clothesline, washer, washtub, laundry_basket, mannequin, counter, fridge, kids_desk, wall_drawings, futon, futon_folded, futon_double,
           low_table, cushion, bookshelf, crate, carton, shoes_man, shoes_woman, shoes_child, front_door, lamp_frame, calendar, knife,
-          garden, tree, stone_lantern, arm_end, you, wet_foot_right, wet_foot_left],
-         {"mannequin": (1.6, .65), "washer": (1.6, .6), "fridge": (2.2, .85), "shoes_child": (.5, .02), "shoes_man": (.6, .03), "arm_end": (.5, .0), "you": (1.5, .8), "tree": (5, 1.4), "knife": (.4, 0)},
+          garden, tree, stone_lantern, arm_end, wet_foot_right, wet_foot_left],
+         {"mannequin": (1.6, .65), "washer": (1.6, .6), "fridge": (2.2, .85), "shoes_child": (.5, .02), "shoes_man": (.6, .03), "arm_end": (.5, .0), "tree": (5, 1.4), "knife": (.4, 0)},
          pictures)

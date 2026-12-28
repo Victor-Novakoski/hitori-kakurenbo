@@ -236,7 +236,7 @@ func game() -> void:
 	var sv := SubViewport.new(); sv.size = Vector2i(1280,720); sv.render_target_update_mode = SubViewport.UPDATE_DISABLED; add(r,sv,"Reflection")
 	var rc := Camera3D.new(); rc.fov = 62; add(sv,rc,"Camera",Vector3(-7.0,1.1,7.7))
 	var you: Node3D = load("res://assets/furniture/you.glb").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE); add(sv,you,"You",Vector3(-7.12,-.13,6.9))
-	var fl := OmniLight3D.new(); fl.light_energy = .5; fl.omni_range = 1.6; fl.light_color = Color(.6,.8,.9); fl.visible = false; add(sv,fl,"FaceLight",Vector3(-6.2,1.5,7.1))
+	var fl := OmniLight3D.new(); fl.light_energy = .3; fl.omni_range = 1.6; fl.light_color = Color(.6,.8,.9); fl.visible = false; add(sv,fl,"FaceLight",Vector3(-6.2,1.5,7.1))
 	var pg := AudioStreamPlayer3D.new(); pg.unit_size = 7; add(r,pg,"Ping",Vector3(-7.0,1,7.8))
 	var es := AudioStreamPlayer3D.new(); es.unit_size = 4; add(r,es,"EchoSteps")
 	save("res://scenes/game.tscn")

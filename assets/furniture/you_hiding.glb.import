@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://iqvssax0j17k"
-path="res://.godot/imported/stitch.glb-e4f7ccec59770fafb166779475f9700b.scn"
+uid="uid://byd1i0anllpyu"
+path="res://.godot/imported/you_hiding.glb-bcd7ab42ba3b22b3bfb2a4ed0cb9bc2d.scn"
 
 [deps]
 
-source_file="res://assets/furniture/stitch.glb"
-dest_files=["res://.godot/imported/stitch.glb-e4f7ccec59770fafb166779475f9700b.scn"]
+source_file="res://assets/furniture/you_hiding.glb"
+dest_files=["res://.godot/imported/you_hiding.glb-bcd7ab42ba3b22b3bfb2a4ed0cb9bc2d.scn"]
 
 [params]
 
