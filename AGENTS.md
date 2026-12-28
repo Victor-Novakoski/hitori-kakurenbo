@@ -27,6 +27,9 @@ Siga também `~/projects/AGENTS.md`.
   joga tudo (`tools/play/all.sh` faz o mesmo em paralelo); `-- c3_its_turn:achado` joga só um ramo. Com janela e
   `--shots=<pasta>`, tira fotos: olhe as imagens, o teste não enxerga.
   Com janela, `--fixed-fps 60` também acelera as fotos.
+- Sons são gerados por código (`scripts/sfx.gd` e `scripts/sound/`). Som novo entra no
+  catálogo de `tools/sound_report.gd` e em `_warm()` de `scripts/sound/ambience.gd`; confira com
+  `godot --headless --path . --script tools/sound_report.gd -- <pasta>`.
 - Exportar: `mkdir -p build/linux && godot --headless --path . --export-release Linux`
   (precisa dos modelos de exportação do Godot instalados).
 - Todo apagão usa `blackout()` e devolve a luz com `set_mood()`. Espera é

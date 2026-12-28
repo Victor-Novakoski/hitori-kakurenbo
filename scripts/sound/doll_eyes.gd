@@ -6,6 +6,14 @@ class_name DollEyesSound
 const Night := preload("res://scripts/sound/night_2007.gd")
 
 
+## Os passos de pano, sorteados a cada um: nunca o mesmo duas vezes seguidas.
+static func cloth_steps() -> AudioStreamRandomizer:
+	var steps := AudioStreamRandomizer.new()
+	for i in 4:
+		steps.add_stream(-1, cloth_step())
+	return steps
+
+
 ## Pé de pano cheio de arroz: abafado, sem salto e sem madeira.
 static func cloth_step() -> AudioStreamWAV:
 	return Sfx.one_of("c5_step", 4, func() -> AudioStreamWAV:
