@@ -248,20 +248,20 @@ def hair_material():
     width, height, columns = 512, 1024, 4
     rng = np.random.default_rng(3)
     alpha = np.zeros((height, width))
-    tone = np.full((height, width), .006)
+    tone = np.full((height, width), .003)
     along = np.linspace(0, 1, height)  # 0 = ponta (embaixo da imagem)
     cell = width // columns
     xs = np.arange(cell)
     for column in range(columns):
-        for _ in range(75):
+        for _ in range(120):
             root = rng.uniform(5, cell - 5)
             middle = cell / 2
             tip = middle + (root - middle) * rng.uniform(.35, 1.05)
             path = tip + (root - tip) * np.clip(along * 1.6, 0, 1) + rng.uniform(0, 2.5) * np.sin(along * rng.uniform(3, 9) + rng.uniform(0, 6))
-            end = rng.uniform(0, .34) ** 1.2
-            thick = rng.uniform(.8, 2.1) * np.clip((along - end) * 9, 0, 1)
+            end = rng.uniform(0, .3) ** 1.4
+            thick = rng.uniform(.6, 1.5) * np.clip((along - end) * 9, 0, 1)
             cover = np.clip(thick[:, None] - np.abs(xs[None, :] - path[:, None]) + .5, 0, 1)
-            shade = rng.uniform(.002, .017)
+            shade = rng.uniform(.001, .009)
             block = slice(column * cell, (column + 1) * cell)
             tone[:, block] = np.where(cover > .4, shade, tone[:, block])
             alpha[:, block] = np.maximum(alpha[:, block], cover)
@@ -273,8 +273,9 @@ def hair_material():
     image = bpy.data.images.new("hair", width, height, alpha=True)
     image.pixels.foreach_set(pixels.ravel())
     image.pack()
-    material = plain("Hair", (0, 0, 0), .6)
+    material = plain("Hair", (0, 0, 0), .44)
     material.use_backface_culling = False
+    material.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .22
     texture = image_node(material, image)
     shader = material.node_tree.nodes["Principled BSDF"]
     links, nodes = material.node_tree.links, material.node_tree.nodes
@@ -431,10 +432,10 @@ def hair(material):
     crown = Vector((0, .004, .868))
     radii = Vector((.086, .084, .1))
 
-    def lock(azimuth, start, length, layer, width):
+    def path(azimuth, start, length, layer, width):
         """azimuth 0 = frente. Desce colado na cabeça e depois cai reto."""
         points, outs = [], []
-        polar, segments = start, 16
+        polar, segments = start, 18
         position, away = None, 0
         sway = random.uniform(-.008, .008)
         step = length / segments
@@ -470,6 +471,38 @@ def hair(material):
             outs.append(out)
         for _ in range(2):
             points = [points[0], *[(a + b * 2 + c) / 4 for a, b, c in zip(points, points[1:], points[2:])], points[-1]]
+        return points, outs
+
+    def side_of_gap(azimuth):
+        return math.cos(azimuth) > 0 and math.sin(azimuth) * radii.x > EYE.x
+
+    # Cabelo sujo gruda: as mechas vizinhas vão para o mesmo ponto na descida.
+    guides = []
+    for i in range(30):
+        azimuth = (i + random.uniform(-.4, .4)) / 30 * math.tau - math.pi
+        guides.append((azimuth, path(azimuth, .3, .62, .007, .012)[0]))
+
+    def guide_at(azimuth, z):
+        near = [g for g in guides if side_of_gap(g[0]) == side_of_gap(azimuth)]
+        line = min(near, key=lambda g: abs((g[0] - azimuth + math.pi) % math.tau - math.pi))[1]
+        for a, b in zip(line, line[1:]):
+            if b.z <= z <= a.z:
+                return a.lerp(b, (a.z - z) / max(a.z - b.z, 1e-6))
+        return None
+
+    def lock(azimuth, start, length, layer, width, cling=.7):
+        points, outs = path(azimuth, start, length, layer, width)
+        segments = len(points) - 1
+        phase, curl = random.uniform(0, math.tau), random.uniform(.001, .0045)
+        for i, point in enumerate(points):
+            t = i / segments
+            pull = cling * max(0, min(1, (t - .3) / .6)) ** 1.3
+            target = guide_at(azimuth, point.z) if pull else None
+            if target:
+                point.x += (target.x - point.x) * pull
+                point.y += (target.y - point.y) * pull * .6
+            side = outs[i].cross(Vector((0, 0, 1)))
+            points[i] = point + side * math.sin(phase + t * 7) * curl * t
         column = random.randrange(4) / 4
         rows = []
         for i, point in enumerate(points):
@@ -479,7 +512,7 @@ def hair(material):
             out = across.cross(along).normalized()
             if out.dot(outs[i]) < 0:
                 out = -out
-            half = width * .5 * (.75 + .25 * min(1, t * 5)) * (1 - .45 * t ** 2)
+            half = width * .5 * (.55 + .45 * min(1, t * 5)) * (1 - .93 * max(0, (t - .3) / .7) ** 1.4)
             rows.append([(bm.verts.new(point + across * half * s + out * (.0035 * (1 - s * s))), (column + .125 + s * .12, 1 - t)) for s in (-1, 0, 1)])
         for a, b in zip(rows, rows[1:]):
             for k in range(2):
@@ -490,18 +523,18 @@ def hair(material):
                     loop[uv].uv = corner[1]
 
     # Camadas de dentro para fora; atrás é mais comprido.
-    for layer, count, start in ((.002, 60, 1.0), (.005, 74, .62), (.008, 74, .3), (.011, 50, .06)):
+    for layer, count, start in ((.002, 60, 1.0), (.005, 84, .62), (.008, 92, .3), (.010, 74, .06)):
         for i in range(count):
             azimuth = (i + random.uniform(-.35, .35)) / count * math.tau
             azimuth = (azimuth + math.pi) % math.tau - math.pi
             front = math.cos(azimuth)
             if start > .5 and abs(math.sin(azimuth) * .08 - EYE.x) < .03 and front > 0:
                 continue  # nada nasce em cima do olho
-            total = (.37 if front > 0 else .47) + random.uniform(-.09, .05) - start * .08
-            lock(azimuth, start + random.uniform(-.08, .08), total, layer + random.uniform(-.001, .002), random.uniform(.021, .032))
+            total = (.38 if front > 0 else .48) + random.triangular(-.17, .08, .02) - start * .08
+            lock(azimuth, start + random.uniform(-.08, .08), total, layer + random.uniform(-.001, .002), random.uniform(.015, .029))
     # Fios soltos quebram o contorno.
-    for _ in range(34):
-        lock(random.uniform(-math.pi, math.pi), random.uniform(.05, .3), random.uniform(.3, .53), random.uniform(.012, .018), random.uniform(.006, .011))
+    for _ in range(70):
+        lock(random.uniform(-math.pi, math.pi), random.uniform(.05, .5), random.uniform(.25, .58), random.uniform(.010, .021), random.uniform(.003, .007), random.uniform(0, .35))
     mesh = bpy.data.meshes.new("Hair")
     bm.to_mesh(mesh)
     bm.free()
