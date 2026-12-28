@@ -194,9 +194,10 @@ def cabana():
 
 
 def lenco():
+    """De antes daquela noite: o segredo que quem joga prometeu guardar."""
     leaf = Leaf(3)
     leaf.letter("K", 2, GREEN)
-    leaf.lines("no lenço da mamãe\ntinha três unhas minhas.\nhoje tem duas.\n\ncontei de novo e tem duas.\n\nvocê disse que não sabe.\nentão não sabe.\nvocê nunca mentiu pra mim.")
+    leaf.lines("vou contar só pra você.\nunha cortada a gente guarda\nno lenço da mamãe.\nninguém pode pegar.\nquem pega pode chamar\na gente.\n\nvocê prometeu não contar\ne não mexer.")
     leaf.shaky([(.24, .09), (.40, .24), (.76, .22), (.66, .06), (.24, .09)], RED, .010)
     leaf.shaky([(.30, .10), (.42, .21), (.70, .20), (.62, .08), (.30, .10)], RED, .005)
     for x, y in ((.44, .13), (.52, .16)):
