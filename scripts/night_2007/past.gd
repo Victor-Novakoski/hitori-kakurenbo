@@ -97,6 +97,45 @@ func lights_off() -> void:
 	change(lamp, "material_override", lit)
 
 
+## A lanterna que ela deixou no canto da banheira, virada para o boneco. É o que
+## ilumina o banheiro depois de apagada a luz de teto.
+func leave_flashlight() -> void:
+	var torch := put("flashlight", Vector3(7.03, 0.434, -6.63), 2.45)
+	var beam := SpotLight3D.new()
+	beam.light_color = Color(1.0, 0.86, 0.6)
+	beam.light_energy = 3.2
+	# Sem isto, a lâmina na borda estoura e apaga o texto.
+	beam.light_specular = 0.1
+	beam.spot_range = 5.0
+	beam.spot_angle = 48.0
+	beam.shadow_enabled = true
+	torch.add_child(beam)
+	beam.position = Vector3(0.0, 0.05, 0.09)
+	beam.rotation = Vector3(0.0, PI, 0.0)
+	# A claridade que volta da parede.
+	var bounce := OmniLight3D.new()
+	bounce.light_color = Color(1.0, 0.84, 0.62)
+	bounce.light_energy = 0.45
+	bounce.light_specular = 0.0
+	bounce.omni_range = 3.2
+	torch.add_child(bounce)
+	bounce.position = Vector3(0.0, 0.7, 0.6)
+	var lens := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.021
+	disc.bottom_radius = 0.021
+	disc.height = 0.002
+	var glow := StandardMaterial3D.new()
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.9, 0.7)
+	glow.emission_energy_multiplier = 3.0
+	disc.material = glow
+	lens.mesh = disc
+	torch.add_child(lens)
+	lens.position = Vector3(0.0, 0.027, 0.081)
+	lens.rotation.x = PI / 2.0
+
+
 ## Mais uma coisa da casa se cala. Nada disso volta.
 func hush() -> void:
 	quiet = mini(quiet + 1, QUIETEST)

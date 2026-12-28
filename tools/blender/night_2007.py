@@ -214,6 +214,20 @@ def telephone(kit):
         kit.box("Dark", (.160 + .004 * i, .030 - i * .024, .0034), (.060 - .008 * (i % 2), .003, .0008), 0, (0, 0, .12))
 
 
+def flashlight(kit):
+    """Lanterna de pilha, deitada. A luz e a lente ficam em past.gd."""
+    kit.lathe("RedLeather", (0, 0, .027), [(.012, -.088), (.017, -.086), (.017, .030), (.026, .052), (.027, .078), (.024, .080), (.022, .076), (.002, .070)], "Y", 24)
+    kit.box("BlackPlastic", (0, .02, .045), (.010, .026, .006), .002)
+
+
+def loose_rice(kit):
+    """Grãos boiando em volta do boneco."""
+    for _ in range(70):
+        a, away, turn = kit.rng.uniform(0, TAU), kit.rng.uniform(.10, .30), kit.rng.uniform(0, math.pi)
+        spot, along = Vector((math.cos(a) * away, math.sin(a) * away, .001)), Vector((math.cos(turn), math.sin(turn), 0)) * .0045
+        kit.tube("Wax", [spot - along, spot - along * .5, spot + along * .5, spot + along], [.0005, .0018, .0018, .0005], 5)
+
+
 def futon_hers(kit):
     futon(kit)
     kit.names[kit.names.index("Indigo")] = "Wine"
@@ -256,6 +270,6 @@ def door_panel(kit):
 
 
 if __name__ == "__main__":
-    main([sister_kneel, sister_stand, sister_hand, sister_wall, hanky_open, hanky_folded, nail, stitch, scissors, drawing, telephone, futon_hers, shoes_yours, altar_2007, door_frame, door_panel],
-         {"sister_kneel": (1.5, .4), "sister_stand": (2.0, .62), "sister_hand": (2.0, .62), "sister_wall": (2.0, .62), "hanky_open": (.5, 0), "hanky_folded": (.3, 0), "drawing": (.7, 0), "telephone": (.7, .03), "scissors": (.25, 0), "altar_2007": (2, .7), "door_panel": (3, 1)},
+    main([sister_kneel, sister_stand, sister_hand, sister_wall, hanky_open, hanky_folded, nail, stitch, scissors, drawing, telephone, futon_hers, shoes_yours, altar_2007, door_frame, door_panel, flashlight, loose_rice],
+         {"sister_kneel": (1.5, .4), "sister_stand": (2.0, .62), "sister_hand": (2.0, .62), "sister_wall": (2.0, .62), "hanky_open": (.5, 0), "hanky_folded": (.3, 0), "drawing": (.7, 0), "telephone": (.7, .03), "scissors": (.25, 0), "flashlight": (.4, .02), "altar_2007": (2, .7), "door_panel": (3, 1)},
          lambda: {"HideAndSeek": image_material("HideAndSeek", hide_and_seek(), .9)})

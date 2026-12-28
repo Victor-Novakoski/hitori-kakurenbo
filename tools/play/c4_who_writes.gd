@@ -7,6 +7,7 @@ const BRANCHES := {
 	"trocado": {"stay": true, "flags": {"swapped": true, "hideouts": [], "outcome": -1, "used_own_nail": true, "looked_back": 2}},
 }
 const Past := preload("res://scripts/night_2007/past.gd")
+const Stabs := preload("res://scripts/night_2007/stabs.gd")
 const Sister := preload("res://scripts/night_2007/sister.gd")
 
 
@@ -75,10 +76,11 @@ func _night_2007() -> void:
 	await secs(1.5)
 	await aim(sister.global_position + Vector3.UP * 0.8)
 	await shot("2007_tv")
-	await _press_until("esconder", [])
+	await _press_until("furar", [])
 	check(not sister.visible, "ela se escondeu")
 	await secs(2.0)
 	await shot("2007_depois_de_contar")
+	await _stab_the_doll()
 	if plan.get("stay", false):
 		await _try_everything(past)
 	else:
@@ -103,6 +105,26 @@ func _night_2007() -> void:
 	for key: String in before:
 		check(after.get(key) == before[key], "não voltou: %s era %s e está %s" % [key, before[key], after.get(key)])
 	check(after.size() == before.size(), "sobrou coisa na casa")
+
+
+## O jogador dá três; a criança passa disso sozinha. Só o boneco e a faca.
+func _stab_the_doll() -> void:
+	check(not game.can_hide, "primeiro o boneco, depois se esconder")
+	await route(Vector3(6.3, 0, -6.1))
+	await use("furar")
+	await secs(1.8)
+	await shot("2007_furar")
+	var stabs: Node = game.find_children("*", "Node", true, false).filter(func(n: Node) -> bool: return n.get_script() == Stabs)[0]
+	for i in Stabs.ASKED:
+		await tap(KEY_E)
+		await secs(0.7)
+	check(stabs.total >= Stabs.ASKED, "as que o jogador deu")
+	await secs(3.0)
+	await shot("2007_alem")
+	check(stabs.total > Stabs.ASKED, "a criança continua sozinha")
+	await until(func() -> bool: return game.step == "esconder" and not game.busy, 20.0, "acabar as facadas")
+	await shot("2007_uma_vez_so")
+	check(game.house.get_node("Knife").visible, "a faca volta para a borda")
 
 
 func _hide_and_go() -> void:

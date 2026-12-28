@@ -3,7 +3,8 @@ extends Chapter
 ##
 ## Começa com a tela preta e o jogador ainda sentado, e termina na tela preta, com a
 ## casa como estava. O que muda na casa está em scripts/night_2007/past.gd; ela, em
-## sister.gd; o gesto da unha, em nail.gd. O peso é culpa: nada aqui dá susto, e
+## sister.gd; o gesto da unha, em nail.gd; as facadas no boneco, em
+## stabs.gd. O peso é culpa: nada aqui dá susto, e
 ## nada explica a unha. Ela nunca é mostrada sumindo.
 
 const Past := preload("res://scripts/night_2007/past.gd")
@@ -44,6 +45,7 @@ func play() -> void:
 	await _sewing_room()
 	await _bathroom()
 	await _count_to_ten()
+	await _back_to_the_doll()
 	await _hide()
 	await _nothing_works()
 	await _leave()
@@ -201,8 +203,12 @@ func _shoes_off() -> void:
 
 # --- Depois -------------------------------------------------------------------
 
-func _hide() -> void:
-	game.step = "esconder"
+## Sozinho, como manda a página. Ela já foi se esconder.
+func _back_to_the_doll() -> void:
+	game.step = "furar"
+	_past.leave_flashlight()
+	_past.change(game.house.get_node("Knife"), "visible", true)
+	game.remove_spot("banheira")
 	game.add_note("porta", FRONT_DOOR, "Olhar", RULE)
 	game.add_note("sapatos", Vector3(-2.72, 0.1, 7.58), "Olhar", "Os sapatos dela.\nEla tirou para não fazer barulho.")
 	game.remove_spot("telefone")
@@ -211,6 +217,20 @@ func _hide() -> void:
 	game.open_eyes(1.0)
 	game.end_scene()
 	game.think("Oito. Você sempre esquece o oito.", 4.0)
+	game.set_notes("- voltar ao boneco, no banheiro")
+	while game.player.global_position.distance_to(TUB) > 2.6:
+		await game.next_frame()
+	game.think("A lanterna acesa, a faca na borda.\nEla deixou tudo arrumado para você.", 5.0)
+	await game.wait_for_spot("furar", Vector3(7.4, 0.5, -7.35), "Achei você")
+	game.set_notes("")
+	var stabs := game.make_part("res://scripts/night_2007/stabs.gd")
+	stabs.set("past", _past)
+	await stabs.play()
+	game.drop_part(stabs)
+
+
+func _hide() -> void:
+	game.step = "esconder"
 	game.set_notes("- esconder-se")
 	game.can_hide = true
 	var waited := 0.0
