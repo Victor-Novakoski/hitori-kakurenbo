@@ -2,6 +2,8 @@ class_name Player
 extends CharacterBody3D
 ## Jogador em primeira pessoa: anda, olha e se esconde.
 
+signal stepped
+
 const SPEED := 2.0
 const GRAVITY := 9.8
 const MOUSE_SENSITIVITY := 0.0022
@@ -98,4 +100,5 @@ func _update_bob(delta: float) -> void:
 		if floorf(before / PI) != floorf(_bob / PI):
 			_steps.pitch_scale = randf_range(1.15, 1.35)
 			_steps.play()
+			stepped.emit()
 	camera.position.y = EYE_HEIGHT + sin(_bob * 2.0) * 0.012

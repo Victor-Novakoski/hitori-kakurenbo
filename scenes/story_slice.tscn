@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story_slice.gd" id="1_0okjv"]
+[ext_resource type="PackedScene" path="res://scenes/house.tscn" id="2_lc41v"]
+[ext_resource type="PackedScene" path="res://scenes/doll.tscn" id="3_syg2g"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="4_ned2n"]
+[ext_resource type="Script" path="res://scripts/terminal.gd" id="5_ihp1t"]
+
+[sub_resource type="Environment" id="Environment_amhlj"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.4, 0.6, 1)
+ambient_light_energy = 0.13
+tonemap_mode = 2
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_en13f"]
+radius = 0.24
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ab23c"]
+albedo_color = Color(0.03, 0.03, 0.035, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_sey7x"]
+radius = 0.085
+height = 0.22
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_6ye2t"]
+radius = 0.2
+height = 0.7
+
+[node name="StorySlice" type="Node3D" unique_id=1403242653]
+script = ExtResource("1_0okjv")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=629894880]
+environment = SubResource("Environment_amhlj")
+
+[node name="House" parent="." unique_id=1114374279 instance=ExtResource("2_lc41v")]
+
+[node name="Doll" parent="." unique_id=797624616 instance=ExtResource("3_syg2g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 6)
+
+[node name="Start" type="Marker3D" parent="." unique_id=1494670037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.02, 6.7)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1047463460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.02, 6.7)
+collision_mask = 3
+script = ExtResource("4_ned2n")
+
+[node name="Camera" type="Camera3D" parent="Player" unique_id=574881807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+cull_mask = 1
+current = true
+fov = 70.0
+near = 0.03
+
+[node name="Shape" type="CollisionShape3D" parent="Player" unique_id=1205230819]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_en13f")
+
+[node name="Steps" type="AudioStreamPlayer" parent="Player" unique_id=700382697]
+volume_db = -16.0
+
+[node name="Knock" type="AudioStreamPlayer3D" parent="." unique_id=1340758366]
+volume_db = -4.0
+unit_size = 5.0
+
+[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=188392865]
+volume_db = -50.0
+
+[node name="Breath" type="AudioStreamPlayer" parent="." unique_id=1122651044]
+volume_db = -20.0
+
+[node name="Sting" type="AudioStreamPlayer" parent="." unique_id=260170794]
+
+[node name="Ui" type="CanvasLayer" parent="." unique_id=654170992]
+
+[node name="Black" type="ColorRect" parent="Ui" unique_id=2050484231]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Terminal" type="Control" parent="Ui" unique_id=1735710747]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("5_ihp1t")
+
+[node name="HerText" type="RichTextLabel" parent="Ui" unique_id=1679518229]
+anchors_preset = -1
+anchor_top = 0.74
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 38
+theme_override_colors/default_color = Color(0.85, 0.8, 0.75, 0.92)
+bbcode_enabled = true
+scroll_active = false
+
+[node name="Thought" type="Label" parent="Ui" unique_id=1128489109]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = -1
+anchor_top = 0.78
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 200.0
+offset_right = -200.0
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Notes" type="Label" parent="Ui" unique_id=1640523029]
+modulate = Color(1, 1, 1, 0.6)
+offset_left = 40.0
+offset_top = 34.0
+offset_right = 40.0
+offset_bottom = 34.0
+theme_override_font_sizes/font_size = 19
+
+[node name="Hint" type="Label" parent="Ui" unique_id=43969084]
+anchors_preset = -1
+anchor_top = 0.9
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Ending" type="Label" parent="Ui" unique_id=2047655773]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 24
+text = "Fim do trecho
+
+[R] De novo     [Esc] Sair"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Reflection" type="SubViewport" parent="." unique_id=786384051]
+size = Vector2i(1280, 720)
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="Reflection" unique_id=301826749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.1, 7.7)
+fov = 62.0
+
+[node name="YourHead" type="MeshInstance3D" parent="Reflection" unique_id=1693596759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.12, 1, 6.95)
+layers = 2
+material_override = SubResource("StandardMaterial3D_ab23c")
+mesh = SubResource("SphereMesh_sey7x")
+
+[node name="YourBody" type="MeshInstance3D" parent="Reflection" unique_id=573762258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.12, 0.56, 6.9)
+layers = 2
+material_override = SubResource("StandardMaterial3D_ab23c")
+mesh = SubResource("CapsuleMesh_6ye2t")
+
+[node name="FaceLight" type="OmniLight3D" parent="Reflection" unique_id=1191044676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.5, 7.1)
+visible = false
+light_color = Color(0.6, 0.8, 0.9, 1)
+light_energy = 0.5
+omni_range = 1.6
+
+[node name="Ping" type="AudioStreamPlayer3D" parent="." unique_id=1988523744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1, 7.8)
+unit_size = 7.0
+
+[node name="EchoSteps" type="AudioStreamPlayer3D" parent="." unique_id=403824544]
+unit_size = 4.0

@@ -1,0 +1,122 @@
+class_name ChangingHouse
+extends Node3D
+## A casa que muda quando ninguém olha. O jardim some, as portas da varanda
+## somem, e cada quina virada traz um corredor que não estava lá.
+
+signal corridor_entered(count: int)
+
+enum Side { NORTH, EAST, SOUTH, WEST }
+
+const RING := 3.63
+const NORMALS: Array[Vector3] = [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, Vector3.LEFT]
+
+var player: Player
+var changed := false
+var corridors := 0
+
+var _side := -1
+var _direction := 1
+var _props: Array[Node3D] = []
+
+@onready var _maze: Node3D = $Maze
+
+
+func _ready() -> void:
+	set_changed(false)
+
+
+func _process(_delta: float) -> void:
+	if not changed or player == null:
+		return
+	var now := _side_of(player.global_position)
+	if now == -1 or now == _side:
+		return
+	if _side != -1:
+		_direction = 1 if (now - _side + 4) % 4 == 1 else -1
+	_side = now
+	corridors += 1
+	corridor_entered.emit(corridors)
+
+
+func set_changed(value: bool) -> void:
+	changed = value
+	_set_solid(_maze, value)
+	if value:
+		corridors = 0
+		_side = -1
+
+
+func open_doors() -> void:
+	for wall in _maze.get_children():
+		if wall.name.begins_with("Plug"):
+			wall.visible = false
+			(wall.get_node("Body") as StaticBody3D).collision_layer = 0
+
+
+func is_in_ring(point: Vector3) -> bool:
+	var far := maxf(absf(point.x), absf(point.z))
+	return far > 3.05 and far < 4.15
+
+
+## Longe o bastante das portas para elas sumirem sem prender ninguém.
+func is_well_inside(point: Vector3) -> bool:
+	return is_in_ring(point) and maxf(absf(point.x), absf(point.z)) < 3.95
+
+
+## O corredor depois da próxima quina, que o jogador ainda não vê.
+func next_side() -> int:
+	return (_side + _direction + 4) % 4
+
+
+## [param along] vai de -1 (quina por onde se entra) a 1 (quina do fundo).
+func point_on(side: int, along: float, height := 0.0) -> Vector3:
+	var tangent := NORMALS[(side + _direction + 4) % 4]
+	return NORMALS[side] * RING + tangent * along * RING + Vector3.UP * height
+
+
+func write_on_wall(side: int, along: float, height: float, text: String, size: int) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.font_size = size
+	label.pixel_size = 0.004
+	label.outline_size = 0
+	label.modulate = Color(0.16, 0.02, 0.015, 0.95)
+	add_child(label)
+	label.global_position = point_on(side, along, height) + NORMALS[side] * 0.585
+	label.rotation = Vector3(0.0, atan2(-NORMALS[side].x, -NORMALS[side].z), randf_range(-0.2, 0.2))
+	_props.append(label)
+
+
+func put_box(spot: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
+	var item := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	item.mesh = mesh
+	item.material_override = material
+	add_child(item)
+	item.global_position = spot
+	item.rotation.y = yaw
+	_props.append(item)
+
+
+func clear_props() -> void:
+	for prop in _props:
+		prop.queue_free()
+	_props.clear()
+
+
+func _side_of(point: Vector3) -> int:
+	if not is_in_ring(point) or absf(absf(point.x) - absf(point.z)) < 0.9:
+		return -1
+	if absf(point.z) > absf(point.x):
+		return Side.NORTH if point.z < 0.0 else Side.SOUTH
+	return Side.WEST if point.x < 0.0 else Side.EAST
+
+
+func _set_solid(group: Node3D, value: bool) -> void:
+	group.visible = value
+	for wall in group.get_children():
+		wall.visible = value
+		(wall.get_node("Body") as StaticBody3D).collision_layer = 1 if value else 0

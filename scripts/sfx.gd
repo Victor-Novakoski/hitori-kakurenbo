@@ -85,6 +85,33 @@ static func drone() -> AudioStreamWAV:
 	return stream
 
 
+static func key_click() -> AudioStreamWAV:
+	var samples := _buffer(0.04)
+	for i in samples.size():
+		samples[i] = randf_range(-0.5, 0.5) * exp(-float(i) / RATE * 160.0)
+	return _to_wav(samples)
+
+
+static func ping() -> AudioStreamWAV:
+	var samples := _buffer(1.2)
+	for i in samples.size():
+		var t := float(i) / RATE
+		samples[i] = (sin(TAU * 880.0 * t) * exp(-t * 5.0) + sin(TAU * 660.0 * maxf(t - 0.14, 0.0)) * exp(-maxf(t - 0.14, 0.0) * 5.0)) * 0.3
+	return _to_wav(samples)
+
+
+## Lâmina entrando em pano cheio de arroz.
+static func stab() -> AudioStreamWAV:
+	var samples := _buffer(0.5)
+	var low := 0.0
+	for i in samples.size():
+		var t := float(i) / RATE
+		low = lerpf(low, randf_range(-1.0, 1.0), 0.35)
+		var grit := randf_range(-1.0, 1.0) if randf() < 0.12 else 0.0
+		samples[i] = low * exp(-t * 16.0) * 0.8 + grit * exp(-t * 9.0) * 0.35
+	return _to_wav(samples)
+
+
 static func _buffer(seconds: float) -> PackedFloat32Array:
 	var samples := PackedFloat32Array()
 	samples.resize(int(seconds * RATE))

@@ -112,8 +112,15 @@ perder. O principal: a história, o computador e as mensagens ficaram de fora.
 **Conclusão:** três protótipos ajustaram um pega-pega. O medo tem de vir da
 história e da dúvida, não da perseguição.
 
-**Próximo (proposta, não aprovada):** um trecho de ~10 min da história, com o
-computador, o ritual feito pelo jogador, poucas aparições e a casa que muda.
+**Trecho da história (28/12/2026, a testar), ~10 min:** filme não
+dá medo porque "não é comigo" e porque é óbvio. Regras que saíram daí:
+- O jogo usa o que o jogador faz: nome digitado, quantas vezes furou, se mentiu,
+  se olhou para trás, onde se escondeu, se fechou o jogo no meio.
+- O susto esperado não vem; a consequência chega minutos depois.
+- O esconderijo tem 3 desfechos, que mudam a cada partida.
+- A varanda vira um corredor sem saída que muda a cada quina.
+- O boneco aparece poucas vezes e nunca persegue.
+- A memória fica em `user://memory.json`, só no computador de quem joga.
 
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
