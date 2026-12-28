@@ -16,6 +16,7 @@ from pathlib import Path
 import bmesh
 import bpy
 from mathutils import Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -25,7 +26,7 @@ from props import cloth, ring, shell, shoe  # noqa: E402
 TAU = math.tau
 PALETTE.update({
     "Skin": ((1, 1, 1), .55, 0), "Nail": ((.50, .33, .27), .4, 0), "Scalp": ((.0045, .0035, .0035), .9, 0),
-    "Trousers": ((.035, .037, .045), 1, 0), "Eye": ((.30, .29, .27), .25, 0), "Iris": ((.006, .004, .003), .12, 0),
+    "Trousers": ((.035, .037, .045), 1, 0), "Eye": ((.30, .29, .27), .25, 0), "Iris": ((.030, .015, .008), .12, 0), "Pupil": ((.002, .002, .002), .08, 0),
     "Wool": ((.055, .065, .09), 1, 0),
 })
 
@@ -117,11 +118,12 @@ def paint(obj, materials, warm_spots=()):
 
 # --- Cabelo ------------------------------------------------------------------------
 
-def hair(name, head, radii, reach, torso, material, seed, layers, width=.021, neat=1.0):
+def hair(name, head, radii, reach, torso, material, seed, layers, width=.021, neat=1.0, blunt=1.0, part=0.0):
     """Mechas que nascem no alto da cabeça, descem coladas nela e caem retas.
 
     head: matriz da cabeça, com o centro na origem. reach(azimute) é o comprimento,
-    com 0 na frente. torso: tabela de (z, y do centro, rx, ry) que as mechas contornam."""
+    com 0 na frente. blunt: 1 corta reto, 0 afina a ponta. part: para que lado a franja
+    cai, em radianos. torso: tabela de (z, y do centro, rx, ry) que as mechas contornam."""
     rng = random.Random(seed)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
@@ -133,6 +135,8 @@ def hair(name, head, radii, reach, torso, material, seed, layers, width=.021, ne
         step = length / segments
         drift = rng.uniform(-.05, .05)
         for _ in range(segments + 1):
+            swept = azimuth + part * math.cos(azimuth / 2) ** 2 * min(1, polar) * (1 + .5 * drift * 20)
+            ahead = Vector((math.sin(swept), -math.cos(swept), 0))
             around = Vector((ahead.x * math.sin(polar), ahead.y * math.sin(polar), math.cos(polar)))
             # Larga a cabeça onde ela começa a se recolher, esteja como estiver inclinada.
             falls = falls or polar > 2.3 or (head.to_3x3() @ around).z < -.18
@@ -171,9 +175,9 @@ def hair(name, head, radii, reach, torso, material, seed, layers, width=.021, ne
             if out.dot(outs[i]) < 0:
                 out = -out
             point = point + across * math.sin(phase + t * 6) * wave * 3 * t
-            half = wide * .5 * (.6 + .4 * min(1, t * 4)) * (1 - .55 * max(0, (t - .75) / .25) ** 2)
+            half = wide * .5 * (.6 + .4 * min(1, t * 4)) * (1 - .55 * max(0, (t - .75) / .25) ** 2) * (1 - (1 - blunt) * .75 * ease((t - .35) / .65))
             # A imagem afina na ponta; quem corta o cabelo reto usa menos dela.
-            rows.append([(bm.verts.new(point + across * half * s + out * (.0030 * (1 - s * s))), (column + .125 + s * .115, 1 - t * .86)) for s in (-1, 0, 1)])
+            rows.append([(bm.verts.new(point + across * half * s + out * (.0030 * (1 - s * s))), (column + .125 + s * .115, 1 - t * (.98 - .12 * blunt))) for s in (-1, 0, 1)])
         for a, b in zip(rows, rows[1:]):
             for k in range(2):
                 corners = [a[k], a[k + 1], b[k + 1], b[k]]
@@ -383,65 +387,184 @@ def sister_kneel(materials, hair_look):
 
 # --- Quem joga ---------------------------------------------------------------------
 
-def face(bm):
-    """Cabeça adulta, com os olhos em z=1.128."""
-    blob(bm, (0, .014, 1.165), (.074, .091, .082))
-    blob(bm, (0, -.016, 1.122), (.063, .070, .060))
-    blob(bm, (0, -.028, 1.080), (.052, .053, .046))
-    blob(bm, (0, -.058, 1.040), (.021, .023, .017))
+EYE = Vector((.0312, -.0632, 1.128))
+EYEBALL = .0125
+# A cabeça de baixo para cima: (z, meia largura, frente, nuca), em metros.
+SKULL = ((1.0165, .006, -.050, -.034), (1.0185, .021, -.0655, .000), (1.026, .036, -.0735, .030), (1.040, .0475, -.0775, .056), (1.062, .0580, -.0800, .074), (1.085, .0645, -.0810, .088), (1.105, .0690, -.0805, .097), (1.128, .0715, -.0810, .102), (1.150, .0740, -.0850, .105), (1.175, .0745, -.0825, .104), (1.200, .0690, -.0740, .096), (1.222, .0560, -.0550, .079), (1.235, .0370, -.0300, .054), (1.240, .0080, .0000, .024))
+
+
+def bump(x, z, cx, cz, sx, sz):
+    return math.exp(-((x - cx) / sx) ** 2 - ((z - cz) / sz) ** 2)
+
+
+def opening(x, z, wide):
+    """Olho amendoado: negativo dentro da abertura, em metros até a borda."""
+    t = (abs(x) - EYE.x) / .0148
+    if abs(t) >= 1:
+        return .02
+    tilt = .0012 * t  # o canto de fora um pouco mais alto
+    arch = (1 - t * t) ** .75
+    high, low = EYE.z + tilt + (.0050 + wide) * arch, EYE.z + tilt - (.0040 + wide * .35) * arch
+    return max(z - high, low - z)
+
+
+def relief(x, z, wide):
+    """Quanto o rosto avança (negativo) ou afunda em cada ponto."""
+    s = abs(x)
+    y = 0
+    # Nariz: ponte estreita, ponta, abas e narinas.
+    tall = along(((1.152, 0), (1.142, .0022), (1.128, .0065), (1.112, .0125), (1.097, .0190), (1.090, .0186), (1.0835, .0080), (1.0785, 0)), z)[0]
+    slim = along(((1.150, .0100), (1.128, .0072), (1.108, .0080), (1.092, .0090), (1.080, .0085)), z)[0]
+    y -= tall * math.exp(-(s / slim) ** 2.2)
+    y -= .0070 * bump(s, z, .0115, 1.0875, .0052, .0052)
+    y += .0035 * bump(s, z, .0060, 1.0815, .0030, .0022)
+    # Testa, órbitas e maçãs.
+    y -= .0028 * bump(s, z, .027, 1.1495, .022, .0075)
+    y += .0070 * bump(s, z, .0310, 1.1290, .019, .0125) + .0030 * bump(s, z, .0165, 1.1300, .0055, .0090)
+    y -= .0028 * bump(s, z, .0430, 1.1030, .019, .014)
+    # Boca fechada, sem bico, e o queixo.
+    if s < .0225:
+        y -= .0036 * bump(0, z, 0, 1.0678 - .0012 * math.exp(-(s / .004) ** 2), 1, .0040) * (1 - (s / .0225) ** 2) ** .8
+        y -= .0052 * bump(0, z, 0, 1.0568, 1, .0050) * (1 - (s / .0225) ** 2) ** 1.2
+        y += .0034 * bump(0, z, 0, 1.0628 - .0014 * (s / .0225) ** 2, 1, .0014) * (1 - (s / .0225) ** 4)
+    y += .0022 * bump(x, z, 0, 1.0470, .016, .0045) + .0010 * bump(x, z, 0, 1.0750, .0030, .0050)
+    y -= .0042 * bump(x, z, 0, 1.0320, .0150, .0095)
+    return y
+
+
+def spaced(low, high, count, dense):
+    """Valores de low a high, mais juntos perto dos pontos de dense: (lugar, largura, força)."""
+    fine = [low + (high - low) * i / 2000 for i in range(2001)]
+    weight, total = [0], 0
+    for a, b in zip(fine, fine[1:]):
+        total += (b - a) * (1 + sum(k * math.exp(-(((a + b) / 2 - at) / w) ** 2) for at, w, k in dense))
+        weight.append(total)
+    values, i = [], 0
+    for n in range(count):
+        while weight[i + 1] < total * n / (count - 1) - 1e-12 and i < 1999:
+            i += 1
+        t = (total * n / (count - 1) - weight[i]) / (weight[i + 1] - weight[i])
+        values.append(fine[i] + (fine[i + 1] - fine[i]) * t)
+    return values
+
+
+def skull_at(t):
+    """Corte da cabeça no ponto t da tabela, de 0 a 1, em curva suave."""
+    t *= len(SKULL) - 1
+    i = min(int(t), len(SKULL) - 2)
+    f = t - i
+    a, b, c, d = (SKULL[max(0, min(len(SKULL) - 1, k))] for k in (i - 1, i, i + 1, i + 2))
+    return tuple(.5 * (2 * q + (r - p) * f + (2 * p - 5 * q + 4 * r - s) * f * f + (3 * q - p - 3 * r + s) * f ** 3) for p, q, r, s in zip(a, b, c, d))
+
+
+def face(materials, wide):
+    """Cabeça e pescoço numa pele só, com a abertura dos olhos, pintada nos vértices."""
+    steps = len(SKULL) - 1
+    rows = spaced(0, 1, 150, ((7.4 / steps, .085, 6), (4 / steps, .05, 2.5), (5.3 / steps, .05, 1.5)))
+    turns = spaced(-math.pi, math.pi, 151, ((0, .75, 5),))[:-1]
+    bm = bmesh.new()
+    tint = bm.verts.layers.float_color.new("Tint")
+    skin, warm, lip, dark = Vector((.45, .295, .215)), Vector((.44, .205, .145)), Vector((.34, .135, .105)), Vector((.012, .008, .007))
+    grid = []
+    for t in rows:
+        z, w, front, back = skull_at(t)
+        row = []
+        for turn in turns:
+            c, s = math.cos(turn), math.sin(turn)
+            x = w * math.copysign(abs(s) ** .92, s)
+            y = .010 + (front - .010) * abs(c) ** .90 if c > 0 else .010 + (back - .010) * abs(c) ** .95
+            color = skin.lerp(warm, max(0, .16 + .25 * noise.noise(Vector((x, y, z)) * 30)))
+            if c > 0:
+                ahead = ease(c / .35)
+                y += relief(x, z, wide) * ahead
+                hole = opening(x, z, wide)
+                dx, dz = abs(x) - EYE.x, z - EYE.z
+                far = (EYEBALL + .0011) ** 2 - dx * dx - dz * dz
+                if far > 0:  # a pálpebra veste o globo
+                    y = min(y, EYE.y - math.sqrt(far))
+                if hole < 0:
+                    y = EYE.y + .002
+                for cx, cz, sx, sz, much in ((.040, 1.100, .020, .013, .35), (0, 1.092, .013, .009, .40), (0, 1.033, .015, .009, .15)):
+                    color = color.lerp(warm, much * bump(abs(x), z, cx, cz, sx, sz))
+                # Olheira, dobra da pálpebra, cílios, narina, e lábios.
+                color = color.lerp(Vector((.27, .150, .125)), .55 * bump(abs(x), z, .028, 1.1185, .014, .0045) + .45 * bump(abs(x), z, .030, 1.1365 + wide, .015, .0022))
+                if z > EYE.z:
+                    color = color.lerp(dark, .92 * ease(1 - max(0, hole) / .0022))
+                else:
+                    color = color.lerp(Vector((.24, .10, .085)), .8 * ease(1 - max(0, hole) / .0016))
+                color = color.lerp(dark, .85 * min(1, 1.4 * bump(abs(x), z, .0062, 1.0815, .0030, .0017)))
+                mouth = max(0, 1 - (abs(x) / .0222) ** 2) ** .8
+                color = color.lerp(lip, .75 * mouth * max(bump(0, z, 0, 1.0670, 1, .0030 * mouth + .0006), bump(0, z, 0, 1.0576, 1, .0040 * mouth + .0006)))
+                color = color.lerp(Vector((.07, .025, .02)), .85 * mouth * bump(0, z, 0, 1.0628 - .0014 * (abs(x) / .0225) ** 2, 1, .0011))
+            # Onde nasce cabelo, o couro é escuro: nada claro entre as mechas.
+            line = along(((1.215, -.075), (1.190, -.055), (1.150, -.022), (1.115, .012), (1.085, .040), (1.055, .060)), z)[0] if z > 1.055 else 1
+            color = color.lerp(dark, ease((y - line) / .012 + .5))
+            vert = bm.verts.new((x, y, z))
+            vert[tint] = (*color, 1)
+            row.append(vert)
+        grid.append(row)
+    for a, b in zip(grid, grid[1:]):
+        for k in range(len(turns)):
+            bm.faces.new((a[k], a[(k + 1) % len(turns)], b[(k + 1) % len(turns)], b[k]))
+    bm.faces.new(grid[0])
+    bm.faces.new(grid[-1])
+    # Pescoço, atrás do queixo.
+    neck = [[bm.verts.new((math.cos(k * TAU / 40) * r, cy + math.sin(k * TAU / 40) * r * 1.06, z)) for k in range(40)] for z, r, cy in ((.90, .058, .020), (.94, .0485, .021), (.98, .0455, .024), (1.02, .0455, .028), (1.07, .048, .032))]
+    for ring_ in neck:
+        for vert in ring_:
+            vert[tint] = (*skin.lerp(warm, .25), 1)
+    for a, b in zip(neck, neck[1:]):
+        for k in range(40):
+            bm.faces.new((a[k], a[(k + 1) % 40], b[(k + 1) % 40], b[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("Face")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    mesh.color_attributes.active_color = mesh.color_attributes["Tint"]
+    mesh.materials.append(materials["Skin"])
+    return ritual.link("Face", mesh)
+
+
+def ears(bm):
     for s in (-1, 1):
-        blob(bm, (s * .030, -.034, 1.096), (.031, .034, .030))  # maçã do rosto
-        blob(bm, (s * .027, -.066, 1.148), (.030, .016, .012))  # sobrancelha
-        limb(bm, [(s * .041, .000, 1.082, .013), (s * .033, -.028, 1.058, .013), (s * .012, -.056, 1.041, .014)], .005)
-        blob(bm, (s * .076, .010, 1.118), (.007, .015, .027))
-        blob(bm, (s * .008, -.088, 1.088), (.0070, .009, .0065))
-    limb(bm, [(0, -.080, 1.140, .0075), (0, -.091, 1.115, .0075), (0, -.100, 1.093, .0088)], .003)
-    blob(bm, (0, -.0745, 1.0665), (.022, .010, .0050))
-    blob(bm, (0, -.0730, 1.0570), (.018, .010, .0055))
-    limb(bm, [(0, .012, 1.075, .046), (0, .010, 1.00, .047), (0, .008, .93, .052)], .008)
+        limb(bm, [(s * .069, .008, 1.098, .0050), (s * .073, .010, 1.106, .0040), (s * .079, .024, 1.128, .0030), (s * .080, .023, 1.142, .0032), (s * .075, .010, 1.146, .0032), (s * .070, .003, 1.136, .0030)], .002)
+        blob(bm, (s * .072, .013, 1.124), (.0040, .011, .020))
 
 
-def sockets(obj):
-    """Afunda as órbitas e a linha da boca."""
-    for v in obj.data.vertices:
-        p = v.co
-        if p.y > -.03 or p.z < 1.0:
-            continue
-        for s in (-1, 1):
-            offset = Vector(((p.x - s * .032) / .0175, (p.z - 1.127) / .0110))
-            v.co.y += .0125 * math.exp(-offset.length_squared)
-        v.co.y += .0030 * math.exp(-((p.z - 1.0612) / .0014) ** 2) * ease((.024 - abs(p.x)) / .008)
+def brows(kit, front, wide):
+    """Fios curtos, deitados para fora. Com medo, a ponta de dentro sobe."""
+    rng = random.Random(8)
+    tree = BVHTree.FromObject(front, bpy.context.evaluated_depsgraph_get())
+    for s in (-1, 1):
+        for i in range(190):
+            u = rng.random()
+            arc = 1.1452 + wide * .8 + .0048 * math.sin(math.pi * min(1, u * .85 + .1)) - .0045 * u * u + wide * 1.1 * (1 - u)
+            z = arc + rng.uniform(-1, 1) * (.0007 + .0020 * (1 - u) ** .7)
+            x = .0125 + .035 * u
+            points = []
+            for t in (0, .5, 1):
+                spot, normal, _, _ = tree.ray_cast(Vector((s * (x + .0055 * t), -.2, z + (.0030 * (1 - u * 1.6)) * t)), Vector((0, 1, 0)))
+                points.append(spot + normal * (.0003 + .0006 * math.sin(math.pi * t)))
+            kit.tube("Scalp", points, [.0005, .0005, .0001], 3)
 
 
 def eyes(kit):
     for s in (-1, 1):
-        center = Vector((s * .032, -.0665, 1.1272))
-        for material, r, squash in (("Eye", .0120, 1), ("Iris", .0066, .4)):
+        center = Vector((s * EYE.x, EYE.y, EYE.z))
+        for material, r, squash, ahead in (("Eye", EYEBALL, 1, 0), ("Iris", .0061, .30, .0111), ("Pupil", .0027, .30, .0124)):
             bm = bmesh.new()
-            bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=r)
-            move = Matrix.Translation(center + Vector((0, 0 if material == "Eye" else -.0103, 0))) @ Matrix.Diagonal((1, squash, 1, 1))
-            kit.absorb(bm, material, move, True)
-        # Sobrancelha: fios curtos e juntos.
-        for i in range(34):
-            t = i / 33
-            root = Vector((s * (.014 + .036 * t), -.0868 + .017 * t * t, 1.1455 + .006 * math.sin(t * 2.4)))
-            kit.tube("Scalp", [root, root + Vector((s * .0065, .0012, .0020 - .003 * t))], [.0013, .0003], 4)
-
-
-def lids(bm, wide):
-    """wide: quanto os olhos estão arregalados, em metros."""
-    for s in (-1, 1):
-        for z, r, drop in ((1.1318 + wide, .0036, .0046), (1.1200 - wide * .5, .0026, -.0022)):
-            limb(bm, [(s * .032 + (t - .5) * .032, -.0765 + .010 * (2 * abs(t - .5)) ** 2, z - drop * (2 * abs(t - .5)) ** 2, r) for t in (0, .25, .5, .75, 1)], .002)
+            bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=r)
+            kit.absorb(bm, material, Matrix.Translation(center - Vector((0, ahead, 0))) @ Matrix.Diagonal((1, squash, 1, 1)), True)
 
 
 def sweater(arms, low):
     """Blusão de lã: o corpo e as mangas numa malha só. arms: (ombro, cotovelo, pulso)."""
     bm = bmesh.new()
-    limb(bm, [(0, .0, low + .05, .118), (0, .004, .62, .108), (0, .002, .74, .114), (0, .0, .83, .108)], .016)
+    limb(bm, [(0, .0, low + .05, .118), (0, .004, .62, .108), (0, .002, .74, .114), (0, .0, .855, .108)], .016)
     for s in (-1, 1):
-        limb(bm, [(s * .050, .0, low + .05, .102), (s * .055, .0, .62, .094), (s * .066, .0, .74, .098), (s * .085, .0, .83, .080), (s * .100, .0, .87, .058)], .014)
-        limb(bm, [(s * .045, .004, .925, .036), (s * .11, .002, .900, .044), (s * .165, .0, .872, .052)], .008)
+        limb(bm, [(s * .050, .0, low + .05, .102), (s * .055, .0, .62, .094), (s * .066, .0, .74, .098), (s * .085, .0, .855, .080), (s * .100, .0, .90, .058)], .014)
+        limb(bm, [(s * .040, .012, .938, .034), (s * .11, .004, .925, .044), (s * .163, .0, .900, .052)], .008)
     for shoulder, elbow, wrist in arms:
         a, b, c = map(Vector, (shoulder, elbow, wrist))
         limb(bm, [(*a, .056), (*a.lerp(b, .5), .051), (*b, .046), (*b.lerp(c, .4), .044), (*b.lerp(c, .85), .036), (*c, .033)], .008)
@@ -468,29 +591,35 @@ def cuffs(kit, arms):
 
 
 def neck_roll(kit):
-    """Gola alta de lã, canelada."""
-    shell(kit, "Wool", [[Vector((math.cos(k * TAU / 72) * r * (1 + .022 * (k % 2)), .006 + math.sin(k * TAU / 72) * r * 1.04 - tip * (math.sin(k * TAU / 72) < 0) * abs(math.sin(k * TAU / 72)), z)) for k in range(72)] for z, r, tip in ((.925, .078, .010), (.945, .070, .008), (.962, .066, .006), (.985, .063, .004), (1.000, .0625, .003), (1.004, .060, .003), (.998, .057, .002))], .004)
+    """Gola alta dobrada, canelada e frouxa, em volta do pescoço."""
+    loops = []
+    for z, r in ((.925, .070), (.948, .073), (.966, .071), (.984, .067), (.996, .063), (1.000, .0595), (.995, .0555), (.975, .0535)):
+        loop = []
+        for k in range(96):
+            a = k * TAU / 96
+            sag = .010 * max(0, -math.sin(a)) + .0025 * math.sin(a * 3 + 1)
+            loop.append(Vector((math.cos(a) * r * (1 + .016 * (k % 2)), .018 + math.sin(a) * r * 1.05, z - sag * .9 + .002 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, z * 30))))))
+        loops.append(loop)
+    shell(kit, "Wool", loops, .004)
 
 
 def person(name, materials, hair_look, arms, hands, extra, low, wide):
     kit, bm, warm = Kit(5), bmesh.new(), []
-    flesh = bmesh.new()
-    face(flesh)
+    ears(bm)
     for (_, elbow, wrist), (way, back, side, curl) in zip(arms, hands):
         elbow, wrist = Vector(elbow), Vector(wrist)
         limb(bm, [(*elbow.lerp(wrist, .75), .024), (*wrist, .0195), (*(wrist + (wrist - elbow).normalized() * .012), .018)], .006)
         hand(bm, kit, wrist + (wrist - elbow).normalized() * .020, way, back, side, .98, curl)
         warm.append((wrist + Vector(way).normalized() * .15, .06, .5))
     skin = melt("Skin", bm, .0030, 3, 12000)
-    # O rosto é mais liso que as mãos.
-    front = melt("Face", flesh, .0030, 9, 13000)
-    sockets(front)
-    flesh = bmesh.new()
-    lids(flesh, wide)
-    eyelids = melt("Lids", flesh, .0012, 3, 2500)
-    warm += [((0, -.098, 1.09), .022, .35), ((.040, -.060, 1.09), .030, .25), ((-.040, -.060, 1.09), .030, .25), ((0, -.088, 1.062), .020, .55), ((.078, .01, 1.118), .03, .4), ((-.078, .01, 1.118), .03, .4)]
-    for part in (skin, front, eyelids):
-        paint(part, materials, warm)
+    warm += [((.078, .01, 1.118), .03, .4), ((-.078, .01, 1.118), .03, .4)]
+    paint(skin, materials, warm)
+    front = face(materials, wide)
+    # Pele de quem não sai de casa, mas que não estoura na luz da tela.
+    for part in (skin, front):
+        for dot in part.data.color_attributes["Tint"].data:
+            dot.color = (*(c * .68 for c in dot.color[:3]), 1)
+    brows(kit, front, wide)
     eyes(kit)
     cuffs(kit, arms)
     neck_roll(kit)
@@ -498,24 +627,21 @@ def person(name, materials, hair_look, arms, hands, extra, low, wide):
     wool = sweater(arms, low)
     wool.data.materials.append(materials["Wool"])
     head = Matrix.Translation((0, .012, 1.158))
-    start = len(kit.bm.verts)
-    # Só a parte coberta: a testa e o rosto ficam livres.
-    kit.loft("Scalp", [ring(rx, ry, z, 0, 7, 32, cy=cy) for z, rx, ry, cy in ((.093, .018, .020, .004), (.078, .046, .054, .004), (.050, .068, .078, .008), (.02, .074, .072, .020), (-.03, .073, .056, .036), (-.07, .058, .036, .040))])
-    kit.bm.verts.ensure_lookup_table()
-    bmesh.ops.transform(kit.bm, matrix=head, verts=kit.bm.verts[start:])
 
     def reach(azimuth):
         front = math.cos(azimuth)
         # Franja até a sobrancelha, orelha meio coberta, nuca curta.
-        return .118 + .075 * ease((.75 - front) / .9)
+        return .098 + .026 * abs(math.sin(azimuth * 2.5)) + .078 * ease((.60 - front) / .9)
     torso = ((1.02, .008, .050, .052), (.96, .006, .066, .068), (.92, 0, .12, .08))
-    locks = hair("Hair", head, (.077, .094, .092), reach, torso, hair_look, 23, ((.002, 56, .7), (.005, 66, .42), (.008, 70, .2), (.011, 52, .05)), .019, .45)
-    return [skin, front, eyelids, wool, kit.finish("Clothes", materials), locks]
+    dull = hair_look.copy()
+    dull.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .62
+    locks = hair("Hair", head, (.0775, .0965, .086), reach, torso, dull, 23, ((.001, 70, .8), (.004, 90, .5), (.007, 100, .25), (.011, 90, .05), (.014, 50, .05)), .015, .3, 0, .55)
+    return [skin, front, wool, kit.finish("Clothes", materials), locks]
 
 
 def you(*a):
     """Na cadeira, com as mãos no teclado. Olhos em z=1.128."""
-    arms = (((.168, 0, .868), (.212, -.045, .655), (.118, -.285, .735)), ((-.168, 0, .868), (-.212, -.045, .655), (-.118, -.285, .735)))
+    arms = (((.166, 0, .896), (.212, -.045, .655), (.118, -.285, .735)), ((-.166, 0, .896), (-.212, -.045, .655), (-.118, -.285, .735)))
     hands = (((-.12, -1, -.06), (0, -.1, 1), -1, .45), ((.12, -1, -.06), (0, -.1, 1), 1, .45))
 
     def lap(kit):
@@ -526,7 +652,7 @@ def you(*a):
 
 def you_hiding(*a):
     """Encolhido no armário, com a mão na boca para não respirar. Olhos em z=1.128."""
-    arms = (((.165, -.012, .862), (.205, -.155, .800), (.112, -.150, .985)), ((-.165, -.012, .862), (-.185, -.130, .660), (.020, -.185, .735)))
+    arms = (((.163, -.010, .890), (.205, -.155, .800), (.112, -.150, .985)), ((-.163, -.010, .890), (-.185, -.130, .660), (.020, -.185, .735)))
     hands = (((-.88, .10, .50), (.10, -1, .05), 1, .22), ((1, .02, .18), (.05, -1, .15), -1, .35))
 
     def crouch(kit):
@@ -538,7 +664,7 @@ def you_hiding(*a):
 
 # --- Exportar ----------------------------------------------------------------------
 
-VIEWS = {"sister": ((.42, 1.75, 1.25, .62), (-.7, -1.6, 1.1, .62), (.12, .62, 1.12, .95)), "you": ((-.45, -1.15, 1.18, .92), (.12, -.52, 1.14, 1.10), (1.1, .5, 1.2, .85))}
+VIEWS = {"sister": ((.42, 1.75, 1.25, .62), (-.7, -1.6, 1.1, .62), (.12, .62, 1.12, .95)), "you": ((-.45, -1.15, 1.18, .92), (.10, -.42, 1.13, 1.105), (1.1, .5, 1.2, .85))}
 
 
 def photograph(name, pieces, folder):
