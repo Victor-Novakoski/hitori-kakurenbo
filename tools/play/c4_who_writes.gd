@@ -175,10 +175,14 @@ func _part(script: Script) -> Node3D:
 	return null
 
 
-## Tudo o que 2007 poderia deixar mudado, menos o boneco e o lugar do jogador.
+## Tudo o que 2007 poderia deixar mudado, menos o boneco e o lugar do jogador. O
+## diário fica de fora: o capítulo seguinte já o pôs de volta quando isto compara.
 func _house_state() -> Dictionary:
 	var state := {}
+	var diary_things: Array = game.diary._sheets.values() + [game.diary._book, game.diary._lamp]
 	for node in game.house.find_children("*", "Node3D", true, false):
+		if diary_things.any(func(thing: Node) -> bool: return thing != null and (thing == node or thing.is_ancestor_of(node))):
+			continue
 		var path := str(game.house.get_path_to(node))
 		state[path] = [node.visible, node.transform]
 		if node is Light3D:
@@ -193,6 +197,6 @@ func _house_state() -> Dictionary:
 	state["_casa"] = [game.house.changed, game.house.corridors]
 	state["_tv"] = [game.tv_sound.playing, game.tv_sound.volume_db, game.drone.playing]
 	state["_braco"] = game.doll.get_node("ArmLeft").visible
-	state["_pontos"] = game._spots.map(func(s: Dictionary) -> String: return s.id)
+	state["_pontos"] = game._spots.map(func(s: Dictionary) -> String: return s.id).filter(func(id: String) -> bool: return id != "diario" and not id.begins_with("pagina_"))
 	state["_esconder"] = [game.can_hide, game.must_stay_hidden, game.hideout, game.echo_steps]
 	return state
