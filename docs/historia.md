@@ -12,6 +12,44 @@ depois, você volta à casa, e alguém no tópico antigo ajuda você a terminar.
 - Uma rodada é jogada pelos olhos do boneco: ela passou anos procurando, e quem
   nunca apareceu foi você.
 
+## Roteiro (~90 min)
+- **2007:** os pais estão fora. Vocês fazem o ritual, você foge, ela some.
+- **1. A volta (~15):** a casa vai ser vendida. O tópico antigo tem mensagem
+  nova: "ainda estou brincando". O boneco está na banheira cheia.
+- **2. A sua vez (~15):** você procura o boneco e aprende a casa.
+- **3. A vez dele (~25):** esconder-se, TV como radar, água salgada. Diário e
+  desenhos entre as rodadas. Susto do armário.
+- **4. Quem está escrevendo (~15):** susto do reflexo; a verdade da unha.
+- **5. Os olhos do boneco (~10):** você joga como ela.
+- **6. O encerramento (~10):** um dos 5 finais.
+
+Regra de roteiro: **ela nunca mente**. Nunca pede para terminar o ritual; quem
+joga é que entende assim. O tema é culpa.
+
+## Lugar: casa japonesa
+Decidido em 28/12/2026. Casa térrea antiga, numa cidade pequena fictícia.
+
+| Lugar | Uso no jogo |
+|---|---|
+| Entrada (*genkan*) | Sair quebra a regra; há um par de sapatos a mais |
+| Corredor de madeira | Range: denuncia seus passos e os dele |
+| Sala com TV de tubo | Lugar seguro e radar |
+| Quarto de tatame com armário (*oshiire*) | Esconderijo principal e susto 1 |
+| Portas de papel (*shoji*) | Mostram a silhueta dele antes de ele entrar |
+| Banheiro com ofurô | Começo e fim do ritual |
+| Quarto das crianças | Computador, diário e susto 2 |
+| Altar da família (*butsudan*) | A foto dela nunca foi colocada ali |
+
+- **A TV:** o Japão desligou o sinal analógico entre 2011 e 2012. Uma TV de tubo
+  de 2007 só mostraria chuvisco hoje, então ela se explica sozinha.
+- **O chamado:** no esconde-esconde japonês, quem procura pergunta *mou ii kai?*
+  ("já posso ir?") e quem se esconde responde *mada da yo* ("ainda não") ou
+  *mou ii yo* ("pode vir"). Ela pergunta o jogo inteiro. *Mou ii yo* também pode
+  ser "já está tudo bem": é a frase do final secreto.
+- **O final principal:** a voz dela diz *watashi no kachi* ("eu venci") junto.
+- Fórum fictício, sem usar o nome real. Textos em português, falas-chave em
+  japonês com legenda; revisar com alguém que fale japonês.
+
 ## Os 3 sustos grandes
 1. **Armário:** a TV indica segurança, e o boneco está ao seu lado.
 2. **Mensagem:** "ele está lendo com você" e um rosto no reflexo do monitor.
@@ -38,4 +76,5 @@ boneco, a cena do armário se repete invertida: quem assusta é o jogador.
 - Todos usam a mesma casa, para o custo continuar baixo.
 
 ## Em aberto
-Nome do jogo, nomes dos personagens, 2D ou 3D, onde e quando se passa.
+Nome do jogo, 2D ou 3D (sugestão: 3D, primeira pessoa) e nomes. Sugestão: Haru
+(você, nome neutro) e Akari (a irmã; o nome lembra luz).
