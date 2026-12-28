@@ -6,6 +6,9 @@ Siga também `~/projects/AGENTS.md`.
 - Conferir sem abrir janela:
   `godot --headless --path . --import` e `godot --headless --path . --quit-after 5`.
 - Cenas geradas por `tools/build_scenes.gd` (sobrescreve `scenes/*.tscn`).
+- Boneco: `blender --background --factory-startup --python tools/blender/doll.py`
+  gera `assets/doll/doll.glb` (feito por código, sem material de terceiros);
+  depois rode o `--import`. Com `-- <pasta>` no fim, tira fotos.
 - Teste da história inteira: `tools/play_story.gd` (uso no topo do arquivo). Com
   janela e uma pasta, tira fotos: olhe as imagens, o teste não enxerga.
 - Todo apagão usa `_blackout()` e devolve a luz com `_set_mood()`.

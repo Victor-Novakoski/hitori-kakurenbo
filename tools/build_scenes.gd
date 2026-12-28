@@ -169,22 +169,21 @@ func hide_spot(p: Node, nm: String, pos: Vector3, yaw: float, front: Vector3, se
 	# filhos em coordenadas da casa: gira o marcador e desfaz nos filhos
 	m.rotation.y = yaw
 	for c in m.get_children(): c.position = c.position.rotated(Vector3.UP,-yaw)
+# O modelo sai de tools/blender/doll.py; Head, ArmLeft e ArmRight ja vem com o pivo
+# no lugar. Texto e nao PackedScene.pack(): o pack copiaria a malha para a cena.
 func make_doll() -> void:
-	root_node = Node3D.new(); root_node.name = "Doll"; var d := root_node; d.set_script(load("res://scripts/doll.gd"))
-	var cloth := mat(Color(.44,.4,.34),1); var dress := mat(Color(.16,.13,.13),1); var btn := mat(Color(.005,.005,.005),.12); var thread := mat(Color(.5,.02,.02)); var hair := mat(Color(.012,.011,.012),.4)
-	limb(d,"LegLeft",Vector3(-.06,.18,0),.035,.38,Vector3.ZERO,cloth); limb(d,"LegRight",Vector3(.06,.18,0),.035,.38,Vector3.ZERO,cloth)
-	var sk := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = .085; cy.bottom_radius = .17; cy.height = .5; sk.mesh = cy; sk.material_override = dress; add(d,sk,"Dress",Vector3(0,.5,0))
-	for i in 7: box(d,"Seam%d"%i,Vector3(0,.42+i*.045,.145-i*.0085),Vector3(.05,.006,.008),thread,false)
-	for side in [["ArmLeft",-1.0],["ArmRight",1.0]]:
-		var a := add(d,Node3D.new(),side[0],Vector3(.1*side[1],.71,0)); limb(a,"Limb",Vector3(.02*side[1],-.24,0),.026,.52,Vector3(0,0,.08*side[1]),cloth)
-	var hd := add(d,Node3D.new(),"Head",Vector3(0,.76,0))
-	ball(hd,"Face",Vector3(0,.08,0),.08,cloth,Vector3(.9,1.1,.9)); ball(hd,"Hair",Vector3(0,.145,-.02),.125,hair,Vector3(.95,1.08,.95))
-	hair.roughness = .75; hair.metallic_specular = 0.35
-	var hc := MeshInstance3D.new(); var hy := CylinderMesh.new(); hy.top_radius = .116; hy.bottom_radius = .15; hy.height = .46; hc.mesh = hy; hc.material_override = hair; add(hd,hc,"HairCurtain",Vector3(0,-.08,.0))
-	limb(hd,"FaceGap",Vector3(.022,-.03,.121),.0105,.3,Vector3(-.07,0,.03),mat(Color(.3,.27,.23),1))
-	limb(hd,"HairBack",Vector3(0,-.02,-.075),.085,.5,Vector3.ZERO,hair)
-	ball(hd,"Eye",Vector3(.022,.045,.121),.0125,btn,Vector3(.9,1,.7))
-	save("res://scenes/doll.tscn")
+	var path := "res://scenes/doll.tscn"; var file := FileAccess.open(path,FileAccess.WRITE)
+	file.store_string("""[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/doll/doll.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="2_script"]
+
+[node name="Doll" instance=ExtResource("1_model")]
+script = ExtResource("2_script")
+"""); file.close()
+	var d: Node = load(path).instantiate()
+	for part in ["Head","ArmLeft","ArmRight"]: assert(d.get_node(part) is Node3D)
+	d.free(); print(path)
 func inst(p: String, nm: String, pos: Vector3) -> Node3D:
 	var n: Node3D = load(p).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE); return add(root_node,n,nm,pos)
 func full(c: Control) -> void: c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE
