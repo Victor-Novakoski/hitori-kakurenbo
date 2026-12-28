@@ -20,7 +20,7 @@ func play() -> void:
 			lines.heard = game.terminal._lines.duplicate()
 		return game.step == "reflexo")
 	var heard := "\n".join(lines.heard)
-	check(("você não me procurou." in heard) == flags.swapped, "fala de quem trocou de papel")
+	check(("você me procurou." in heard) == flags.swapped, "fala de quem trocou de papel")
 	check(("você se escondeu" in heard) == not flags.swapped, "fala de quem se escondeu")
 	check(("você olhou para trás" in heard) == (flags.looked_back > 0), "fala sobre olhar para trás")
 	check(("hoje você usou a sua." in heard) == flags.used_own_nail, "fala sobre a unha")

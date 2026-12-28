@@ -33,8 +33,8 @@ func _last_talk() -> void:
 	game.drone.stop()
 	await terminal.pause(2.0)
 	if flags.swapped:
-		await terminal.her("você não me procurou.", 2.2)
-		await terminal.her("de novo.", 2.4)
+		await terminal.her("dessa vez você me procurou.", 2.2)
+		await terminal.her("eu esperei.", 2.4)
 	else:
 		await terminal.her("você se escondeu %s." % Game.HIDEOUT_NAMES[flags.hideouts[-1]], 1.5)
 		await terminal.her("eu sempre soube onde você estava.", 2.0)
@@ -50,7 +50,7 @@ func _last_talk() -> void:
 		await terminal.her("hoje você usou a sua.", 2.2)
 		await terminal.her("naquela noite,", 1.6)
 	else:
-		await terminal.her("de novo?", 2.4)
+		await terminal.her("eu esperei.", 2.4)
 	await terminal.her("por que você usou a minha unha?", 2.5)
 	# As mãos já não são de quem joga.
 	await terminal.force_text("mou ii kai? já posso ir?" if flags.swapped else "mou ii yo. pode vir.")
