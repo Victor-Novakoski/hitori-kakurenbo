@@ -103,13 +103,17 @@ um gelo, melhor ainda quando foi imprevisível (olhar de canto). Passos pesados 
 arroz funcionaram. Problemas: perseguir o tempo todo ficou fácil, porque bastava
 olhar; se esconder não dava nada; casa pequena; contagem sem motivo claro.
 
-**Protótipo 3 (a testar):**
-- Casa em volta de um jardim: 12 cômodos, varanda com vidro, 6 esconderijos.
-- Ela alterna: vagueia, observa de longe, espera num cômodo ou persegue.
-- Encarar por mais de 4,5 s falha a luz: ela some ou aparece mais perto.
-- Pegar uma página faz barulho; só isso começa a contagem.
-- Esconder-se bem dá um tempo de calma e uma pista verdadeira dela.
-- A calma encolhe a cada página. Repetir o esconderijo entrega o jogador.
+**Protótipo 3 (28/12/2026):** casa com jardim, 12 cômodos, boneco imprevisível.
+Nenhum medo e muito fácil. Funcionou: vê-la do outro lado do jardim e ela sumir.
+Problemas: virou caça às páginas; esconder-se sempre dava certo e dava a dica;
+sempre se sabia onde ela estava; explorar não fazia diferença; impossível se
+perder. O principal: a história, o computador e as mensagens ficaram de fora.
+
+**Conclusão:** três protótipos ajustaram um pega-pega. O medo tem de vir da
+história e da dúvida, não da perseguição.
+
+**Próximo (proposta, não aprovada):** um trecho de ~10 min da história, com o
+computador, o ritual feito pelo jogador, poucas aparições e a casa que muda.
 
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
