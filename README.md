@@ -10,3 +10,7 @@ definidos: a cena atual é só um corredor de teste.
 ## Abrir no editor
 
     godot -e --path .
+
+## Pesquisa
+
+Referências e conceitos em [docs/pesquisa-terror.md](docs/pesquisa-terror.md).
