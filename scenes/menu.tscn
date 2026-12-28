@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu/main_menu.gd" id="1_mhnvy"]
+[ext_resource type="Shader" path="res://shaders/night_sky.gdshader" id="2_4ytvr"]
+[ext_resource type="PackedScene" path="res://scenes/house.tscn" id="3_g3eks"]
+[ext_resource type="Shader" path="res://shaders/film.gdshader" id="4_v86rl"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_13sgg"]
+shader = ExtResource("2_4ytvr")
+shader_parameter/moon_direction = Vector3(0.3050776, 0.84147096, 0.44593072)
+shader_parameter/low_color = null
+shader_parameter/high_color = null
+
+[sub_resource type="Sky" id="Sky_i6lef"]
+sky_material = SubResource("ShaderMaterial_13sgg")
+radiance_size = 0
+
+[sub_resource type="Environment" id="Environment_70i5f"]
+background_mode = 2
+sky = SubResource("Sky_i6lef")
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.4, 0.6, 1)
+ambient_light_energy = 0.13
+reflected_light_source = 1
+tonemap_mode = 3
+tonemap_exposure = 1.7
+ssao_enabled = true
+ssao_intensity = 2.5
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.018
+volumetric_fog_albedo = Color(0.6, 0.65, 0.7, 1)
+volumetric_fog_length = 20.0
+volumetric_fog_sky_affect = 0.25
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mj5lg"]
+shader = ExtResource("4_v86rl")
+shader_parameter/grain = null
+shader_parameter/vignette = null
+
+[node name="Menu" type="Node3D" unique_id=532393900]
+script = ExtResource("1_mhnvy")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=739373677]
+environment = SubResource("Environment_70i5f")
+
+[node name="House" parent="." unique_id=484453187 instance=ExtResource("3_g3eks")]
+
+[node name="Camera" type="Camera3D" parent="." unique_id=998366364]
+transform = Transform3D(0.47206777, 0.04121431, 0.88059825, 0, 0.9989065, -0.046751447, -0.88156223, 0.022069855, 0.4715516, 2.9, 0.95, 2.75)
+cull_mask = 1
+current = true
+fov = 52.0
+near = 0.03
+
+[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=1837012016]
+volume_db = -50.0
+
+[node name="Ui" type="CanvasLayer" parent="." unique_id=1837340903]
+
+[node name="Film" type="ColorRect" parent="Ui" unique_id=191938815]
+material = SubResource("ShaderMaterial_mj5lg")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Black" type="ColorRect" parent="Ui" unique_id=940426276]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

@@ -32,7 +32,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if can_look and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		look(event.relative * MOUSE_SENSITIVITY)
+		var amount: Vector2 = event.relative * MOUSE_SENSITIVITY * Settings.values.sensitivity
+		look(Vector2(amount.x, -amount.y) if Settings.values.invert_y else amount)
 
 
 func look(amount: Vector2) -> void:
@@ -104,4 +105,4 @@ func _update_bob(delta: float) -> void:
 			_steps.pitch_scale = randf_range(1.15, 1.35)
 			_steps.play()
 			stepped.emit()
-	camera.position.y = eye_height + sin(_bob * 2.0) * 0.012
+	camera.position.y = eye_height + (0.0 if Settings.values.less_bob else sin(_bob * 2.0) * 0.012)
