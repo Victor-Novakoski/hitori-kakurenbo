@@ -22,6 +22,7 @@ const BRANCHES := {
 	"r3_nao_olha": {"flags": {"round": 3, "gulps": 1}, "looks": false, "found": false},
 	"r3_sem_agua": {"flags": {"round": 3, "gulps": 0}, "style": "dry", "found": true},
 	"r3_no_aberto": {"flags": {"round": 3}, "style": "open", "found": true},
+	"r3_fechado": {"flags": {"round": 3, "gulps": 0, "hideouts": ["GuestWardrobeSpot", "KidsWardrobeSpot"]}, "style": "dry", "found": true},
 	"r3_trocado": {"flags": {"round": 3, "swapped": true}, "blind": true, "found": true},
 	"r3_trocado_sal": {"flags": {"round": 3, "swapped": true}, "style": "salt", "found": true},
 }
@@ -154,6 +155,8 @@ func _hunt_round(number: int) -> void:
 	_started = Engine.get_physics_frames()
 	var was_swapped: bool = game.flags.swapped
 	var salt_before: bool = game.flags.salt_used_on_her
+	var saved: Dictionary = Memory.load_all().saves["3"].flags
+	check(int(saved.round) == number and saved.swapped == was_swapped, "a rodada %d ficou salva: %s" % [number, saved])
 	while is_instance_valid(hunt) and not hunt.is_queued_for_deletion():
 		if _seen.is_empty() or _seen[-1] != game.step:
 			_seen.append(game.step)
@@ -243,7 +246,8 @@ func _choose_place(hunt: Hunt) -> void:
 	if game.player.is_hidden and (style != "moves" or game.hideout != hunt.haunt or game.must_stay_hidden):
 		return
 	var places := hunt.open_places().filter(func(s: Marker3D) -> bool: return s != hunt.haunt and s.name != "TubSpot")
-	if style != "moves":
+	# Fechado com linha não abre: aí ele escolhe outro, como qualquer pessoa.
+	if style != "moves" and hunt.haunt in hunt.open_places():
 		places = [hunt.haunt]
 	if places.is_empty():
 		return
@@ -327,6 +331,7 @@ func _seek() -> void:
 	if search == null:
 		return
 	var place := search.place
+	check(place.global_position.length() < 20.0, "ela se esconde onde dá para chegar: %s" % place.name)
 	if plan.get("blind", false):
 		if _unseen.is_empty():
 			_unseen = search._wardrobes()

@@ -184,7 +184,7 @@ func _warm() -> void:
 		[Sfx.knock, 5], [HouseSounds.settle, 6], [HouseSounds.cricket, 4], [Sfx.key_click, 6], [Sfx.stab, 5], [Sfx.rice, 4],
 		[RitualSfx.pour, 1], [RitualSfx.rustle.bind(0.6), 4], [RitualSfx.rustle.bind(1.2), 4], [RitualSfx.snip, 3], [RitualSfx.pierce, 5], [RitualSfx.thread.bind(2.2), 3],
 		[DiarySound.paper, 5], [DiarySound.lamp_switch, 2],
-		[RoundSounds.creak, 4], [RoundSounds.gulp, 4], [RoundSounds.splash, 4], [RoundSounds.heart, 1], [RoundSounds.beside_you, 1],
+		[RoundSounds.creak, 4], [RoundSounds.gulp, 4], [RoundSounds.splash, 4], [RoundSounds.glass, 3], [RoundSounds.heart, 1], [RoundSounds.beside_you, 1],
 		[NIGHT.clock, 1], [NIGHT.frogs, 2], [NIGHT.small_shoe, 5], [NIGHT.cloth, 4], [NIGHT.thread, 4], [NIGHT.water, 3],
 		[NIGHT.sliding_door.bind(1.4, false), 1], [NIGHT.sliding_door.bind(3.2, true), 1], [NIGHT.ringback, 1],
 		# Sons do capítulo 2 ao fim, na ordem em que o jogo chega a eles.

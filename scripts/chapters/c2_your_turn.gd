@@ -128,19 +128,20 @@ func _stab_and_leave() -> void:
 	game.think("Só a luz do celular.  [F] liga e desliga", 6.0)
 	game.house.get_node("Knife").visible = true
 	game.remove_spot("banheira")
-	game.set_notes("- achar %s" % doll_name)
+	game.call_from(DOLL_IN_TUB, RoundSounds.splash, "Alguma coisa se mexeu na água do banheiro.", 8.0, -8.0)
 	await game.wait_for_spot("furar", DOLL_IN_TUB, "Achei você, %s" % doll_name)
 	game.step = "furando"
-	game.set_notes("- furar %s e sair do banheiro" % doll_name)
+	game.call_from(DOLL_IN_TUB, Callable(), "A faca está na borda da banheira.")
 	game.think("A faca já estava na borda. Você não a trouxe.", 5.0)
 	game.add_spot("furar", DOLL_IN_TUB, "Furar", _stab)
 	while game.flags.stabs == 0:
 		await game.next_frame()
+	game.call_from(DOLL_IN_TUB, Callable(), "Já chega.\nMelhor não ficar aqui.")
 	# Basta virar as costas. Quem volta para conferir não o encontra mais.
 	while game.player.global_position.distance_to(game.doll.global_position) < 3.4 or game.doll.is_seen():
 		await game.next_frame()
 	game.step = "furou"
-	game.set_notes("- ler a mensagem no computador")
+	game.set_notes("")
 	_empty_tub()
 
 

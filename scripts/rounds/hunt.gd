@@ -36,16 +36,14 @@ var finds := 0
 var seals := false
 
 var _sealed: Array[Marker3D] = []
+var _threads: Array[Node3D] = []
 var _omens: Array[Callable] = [_knocks_far, _steps_on_roof, _tv_stops]
 var _told_old_place := false
 var _resting := false
 
 
 func _exit_tree() -> void:
-	for spot in _sealed:
-		if is_instance_valid(spot):
-			spot.position -= AWAY
-	_sealed.clear()
+	_open_all()
 
 
 ## Liga a TV e deixa ela longe. Primeira coisa de cada rodada.
@@ -81,6 +79,11 @@ func hunt(visits: Array) -> bool:
 ## Quem trocou de papel conta e procura (await). Ver Search.
 func search(moves: int, meets_her: bool) -> void:
 	allow_hiding(false)
+	var had_threads := not _threads.is_empty()
+	_open_all()
+	if had_threads:
+		game.think("As linhas vermelhas sumiram dos armários.", 4.5)
+		await game.wait(4.5)
 	var part := game.make_part("res://scripts/rounds/search.gd") as Search
 	part.radar = radar
 	part.water = water
@@ -126,10 +129,26 @@ func seal(spot: Marker3D) -> void:
 	var wardrobe: Node3D = game.house.get_node(String(spot.name).trim_suffix("Spot"))
 	var thread: Node3D = (load("res://assets/furniture/thread_seal.glb") as PackedScene).instantiate()
 	add_child(thread)
+	_threads.append(thread)
 	thread.global_transform = wardrobe.global_transform
 	game.add_spot("linha_" + spot.name, spot.global_position, "Olhar", _look_at_thread)
 	spot.position += AWAY
 	_sealed.append(spot)
+
+
+## Desfaz todos os bloqueios. Sem isto, quem passa a procurar nunca chegaria aos
+## armários fechados, e ela poderia estar num deles.
+func _open_all() -> void:
+	seals = false
+	for spot in _sealed:
+		if is_instance_valid(spot):
+			spot.position -= AWAY
+			game.remove_spot("linha_" + spot.name)
+	_sealed.clear()
+	for thread in _threads:
+		if is_instance_valid(thread):
+			thread.queue_free()
+	_threads.clear()
 
 
 func _look_at_thread() -> void:

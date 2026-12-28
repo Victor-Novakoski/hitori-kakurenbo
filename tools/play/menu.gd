@@ -7,6 +7,8 @@ const BRANCHES := {
 	"pausa": {"part": "_pauses"},
 	"opcoes": {"part": "_options"},
 	"encerramento": {"part": "_ending"},
+	"jogo_novo": {"part": "_new_game"},
+	"rodadas": {"part": "_rounds"},
 	"servicos": {"part": "_services"},
 }
 
@@ -54,6 +56,84 @@ func _first_time() -> void:
 	await _press("Sim")
 	await _wait_game()
 	check(game.chapter == 1 and game.flags.stabs == 0, "Sim começa do início")
+
+
+## Começar com uma partida no meio: ela não conhece ninguém. Continuar ainda conhece.
+func _new_game() -> void:
+	var saved := {"flags": {"your_name": "Bia"}, "clock": 0.0}
+	var memory := {
+		"name": "Bia", "unfinished": true, "left_at": 1.0, "chapter": 1, "runs": 2, "finished": true,
+		"endings": ["won"], "outcome": 1, "round_2": 2, "saves": {"1": saved, "6": saved},
+	}
+	await _go_to_menu(memory.duplicate(true))
+	await _press("Continuar")
+	await _wait_game()
+	await _hear_her(func() -> bool: return was_told("eu lembro de você, bia"))
+	check(was_told("por que você saiu?"), "Continuar: ela lembra que você saiu")
+	await _leave()
+
+	await _go_to_menu(memory.duplicate(true))
+	await _press("Começar")
+	await _press("Sim")
+	await _wait_game()
+	await _hear_her(func() -> bool: return game.terminal._input_line.visible)
+	check(was_told("quem está aí?"), "Começar pergunta o nome")
+	for words: String in ["lembro de você", "por que você saiu", "de novo?", "bia"]:
+		check(not was_told(words), "Começar não mostra: " + words)
+	await shot("pergunta_o_nome")
+	# Fechar antes de responder não traz o nome antigo de volta.
+	check(not Memory.load_all().has("name"), "o nome antigo saiu da memória")
+	game.terminal._input_line.text_submitted.emit("Caio")
+	await until(func() -> bool: return was_told("caio."), 15.0, "ela diz o nome novo")
+	await until(func() -> bool: return Memory.load_all().get("name", "") == "Caio", 5.0, "o nome novo fica salvo")
+	var after := Memory.load_all()
+	for key: String in ["runs", "endings", "finished", "outcome", "round_2"]:
+		check(str(after.get(key)) == str(JSON.parse_string(JSON.stringify(memory[key]))), "%s fica: %s" % [key, after.get(key)])
+	check(after.saves.has("6"), "o começo do encerramento fica")
+	await _leave()
+	check("Voltar ao encerramento" in _items(), "ainda dá para voltar ao encerramento: %s" % [_items()])
+
+
+## Quem saiu no meio do capítulo 3 volta à rodada em que estava, com o papel que tinha.
+func _rounds() -> void:
+	for number: int in [2, 3]:
+		for swapped: bool in [false, true]:
+			var where := "rodada %d, %s" % [number, "trocado" if swapped else "escondido"]
+			var hideouts := [] if swapped else ["GuestWardrobeSpot"]
+			var flags := {"round": float(number), "swapped": swapped, "gulps": 2.0, "hideouts": hideouts, "your_name": "Bia", "doll_name": "Momo"}
+			await _go_to_menu({"name": "Bia", "unfinished": true, "chapter": 3, "saves": {"3": {"flags": flags, "clock": 50.0}}})
+			await _press("Continuar")
+			await _wait_game()
+			check(game.chapter == 3 and game.flags.round == number, "%s: voltou à rodada %d" % [where, game.flags.round])
+			check(game.flags.swapped == swapped and game.flags.gulps == 2 and game.flags.hideouts == hideouts, "%s: papel, água e esconderijo voltam: %s" % [where, game.flags])
+			check(game.doll._arm_left.visible == swapped, where + ": o braço só falta a quem se escondeu")
+			# O respiro vem antes de cada rodada.
+			await secs(1.5)
+			await use("respiro")
+			var script := "round_%d.gd" % number
+			await until(func() -> bool: return _part(script) != null, 20.0, where + " começar")
+			if number == 2:
+				await use("copo")
+			elif not swapped:
+				await until(func() -> bool: return game.can_hide, 20.0, where + ": poder se esconder")
+			if swapped:
+				await until(func() -> bool: return game.step == "contar", 20.0, where + ": contar e procurar")
+			check(game.player.can_walk and not game.busy, where + ": o jogador fica livre")
+			await shot("rodada_%d_%s" % [number, "trocado" if swapped else "escondido"])
+
+
+## A parte de capítulo em jogo que vem do arquivo [param file], ou null.
+func _part(file: String) -> Chapter:
+	for child in game.get_children():
+		if child is Chapter and (child.get_script() as Script).resource_path.ends_with(file):
+			return child
+	return null
+
+
+## Vai ao computador e espera a conversa chegar em [param done].
+func _hear_her(done: Callable) -> void:
+	await use("pc")
+	await until(done, 40.0, "a conversa começar")
 
 
 func _pauses() -> void:
@@ -218,6 +298,20 @@ func _services() -> void:
 	check(game.black.color.a == 1.0, "close_eyes toma o lugar de fade")
 	await game.fade(0.0, 0.0)
 	check(game.black.color.a == 0.0, "fade na hora")
+	# O pensamento e o texto dela não se cobrem, venha qual vier primeiro.
+	game.think("Não é este.\nMas a TV está pulsando.", 3.0)
+	await secs(0.5)
+	var alone := game._thought.position.y
+	game.say(Search.READY)
+	await secs(0.1)
+	_check_apart("ela falou por cima do pensamento")
+	await shot("dois_textos")
+	game.think("Vazio.\nEstá quente.", 3.0)
+	await secs(0.5)
+	_check_apart("o pensamento veio com ela falando")
+	game.say("")
+	game.think("Sozinho.", 1.0)
+	check(is_equal_approx(game._thought.position.y, alone), "sem ela, o pensamento volta ao lugar")
 	var before := game._spots.duplicate()
 	game.suspend_spots()
 	game.suspend_spots()
@@ -228,6 +322,11 @@ func _services() -> void:
 	check(game._spots == before, "os pontos voltam como eram")
 	game.resume_spots()
 	check(game._spots == before, "devolver duas vezes não apaga nada")
+
+
+func _check_apart(when: String) -> void:
+	var end := game._thought.position.y + game._thought.get_line_count() * game._thought.get_line_height()
+	check(end <= game._her_text.position.y, "%s: o pensamento acaba em %d e ela começa em %d" % [when, end, game._her_text.position.y])
 
 
 # --- Ajudas -------------------------------------------------------------------

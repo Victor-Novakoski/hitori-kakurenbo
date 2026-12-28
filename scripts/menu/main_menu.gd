@@ -75,8 +75,7 @@ func _home() -> void:
 	page.add_title(TITLE, 60)
 	if Game.has_save(memory):
 		page.add_item("Continuar", start.bind({"resume": 0}))
-	# {} leria a linha de comando de novo.
-	page.add_item("Começar", _start_or_ask.bind("Começar do início?", {"flags": {}}))
+	page.add_item("Começar", _start_or_ask.bind("Começar do início?", {"new_game": true}))
 	if can_replay_ending(memory):
 		page.add_item("Voltar ao encerramento", _start_or_ask.bind("Voltar ao encerramento?", {"resume": ENDING_CHAPTER}))
 	page.add_item("Opções", screen.open_options.bind(_home))

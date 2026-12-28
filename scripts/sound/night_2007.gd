@@ -57,9 +57,10 @@ static func cloth() -> AudioStreamWAV:
 static func thread() -> AudioStreamWAV:
 	return Sfx.one_of("2007_thread", 4, func() -> AudioStreamWAV:
 		var samples := Sfx._buffer(0.8)
-		Sfx.strike(samples, 0.0, [[130.0, 55.0, 0.45], [290.0, 80.0, 0.25]])
+		# A agulha entra no pano: só sopro, como em RitualSfx.pierce().
+		Sfx.hiss(samples, 0.0, 0.08, 700.0, Sfx.vary(3000.0, 0.15), 0.5, 0.007, 48.0)
 		RitualSfx.zip(samples, 0.07, 0.7, 0.45)
-		return Sfx.finish(samples, 0.36, 0.001))
+		return Sfx.finish(samples, 0.36, 0.003))
 
 
 ## Água mexida na banheira: o corpo da água e as bolhas que sobem.

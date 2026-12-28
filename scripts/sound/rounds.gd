@@ -30,6 +30,16 @@ static func splash() -> AudioStreamWAV:
 		return Sfx.finish(samples, 0.56, 0.003))
 
 
+## Um copo que encosta em outro, sozinho.
+static func glass() -> AudioStreamWAV:
+	return Sfx.one_of("glass", 3, func() -> AudioStreamWAV:
+		var samples := Sfx._buffer(1.1)
+		var size := Sfx.vary(1.0, 0.04)
+		Sfx.strike(samples, 0.0, [[1870.0, 7.0, 0.5], [3110.0, 11.0, 0.3], [4720.0, 18.0, 0.14]], size)
+		Sfx.strike(samples, 0.13, [[1870.0, 9.0, 0.22], [3110.0, 14.0, 0.12]], size)
+		return Sfx.finish(samples, 0.3, 0.001, 0.2))
+
+
 ## Uma batida do coração. O segundo harmônico é o que sai em caixa pequena.
 static func heart() -> AudioStreamWAV:
 	return Sfx.one_of("heart", 1, func() -> AudioStreamWAV:

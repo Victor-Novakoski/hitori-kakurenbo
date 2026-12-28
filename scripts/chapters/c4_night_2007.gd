@@ -74,7 +74,8 @@ func _bedroom() -> void:
 	game.think("A mamãe e o papai só voltam amanhã.", 4.5)
 	game.add_note("irma", _sister.position + Vector3(0.0, 0.75, 0.0), "Olhar", "Ela está desenhando você.\nVocê conta, ela se esconde.")
 	await game.wait(3.0)
-	game.set_notes("- a linha vermelha, na mesinha\n- o lenço, no chão")
+	game.think("Ela pediu a linha vermelha, da mesinha.\nVocê quer o lenço que está no chão.", 5.5)
+	game.call_from(Vector3.ZERO, Callable(), "Falta a linha, na mesinha, e o lenço, no chão.")
 	game.add_spot("linha", Vector3(5.0, 0.75, -3.9), "Pegar a linha", _take.bind("linha", spool))
 	game.add_spot("lenco", Vector3(5.65, 0.05, -2.38), "Dobrar o lenço", _take.bind("lenco", hanky))
 	while spool.visible or hanky.visible:
@@ -89,7 +90,7 @@ func _take(id: String, item: Node3D) -> void:
 	game.play(Sounds.cloth(), -8.0)
 	# Quem pega o lenço faz isso pelas costas dela; o jogo não comenta.
 	game.think("Ela continua desenhando." if id == "lenco" else "A agulha já está com o fio passado.\nEla passou para você.", 4.0)
-	game.set_notes("- a linha vermelha, na mesinha" if id == "lenco" else "- o lenço, no chão")
+	game.call_from(Vector3.ZERO, Callable(), "Falta a linha vermelha, na mesinha." if id == "lenco" else "Falta o lenço, no chão.")
 
 
 ## O que dá para olhar na casa de 2007, sem pressa e sem obrigação.
@@ -105,7 +106,7 @@ func _look_around() -> void:
 
 func _sewing_room() -> void:
 	game.step = "costura"
-	game.set_notes("- o boneco, na costura da mamãe")
+	game.call_from(Vector3(-7.4, 0.7, -3.1), Sounds.cloth, "O boneco ficou na mesa de costura da mamãe.")
 	_sister.run_to("stand", Vector3(-5.35, 0.0, -3.3), Vector3(-4.85, 0.0, -3.85), 0.5)
 	game.add_spot("tesoura", Vector3(-7.75, 0.72, -3.32), "Cortar a sua", _own_nail)
 	_past.put("scissors", Vector3(-7.75, 0.704, -3.32), 0.7)
@@ -115,7 +116,7 @@ func _sewing_room() -> void:
 	await run_part("res://scripts/night_2007/nail.gd")
 	# Ela veio até a porta, sem olhar para a mesa.
 	game.step = "mao"
-	game.set_notes("- ir com ela")
+	game.call_from(Vector3.ZERO, Callable(), "Ela está de mão estendida, na porta.")
 	_sister.run_to("hand", Vector3(-4.95, 0.0, -2.15), Vector3(-4.0, 0.0, -2.15), 0.35)
 	await game.wait_for_spot("mao", Vector3(-5.2, 0.72, -2.2), "Dar a mão")
 	game.begin_scene()
@@ -142,7 +143,7 @@ func _bathroom() -> void:
 	game.step = "banheira"
 	game.open_eyes(1.2)
 	game.end_scene()
-	game.set_notes("- pôr o boneco na água")
+	game.call_from(TUB, Callable(), "Ela espera você pôr o boneco na água.")
 	await game.wait_for_spot("banheira", TUB, "Pôr o boneco na água")
 	game.play(Sounds.water(), -6.0)
 	game.doll.appear(Vector3(7.75, 0.36, -7.35), 0.6)
@@ -156,7 +157,7 @@ func _bathroom() -> void:
 ## Você conta. Ela conta junto, de onde estiver.
 func _count_to_ten() -> void:
 	game.step = "tv"
-	game.set_notes("- ligar a TV e apagar as luzes")
+	game.call_from(TV, Callable(), "Falta ligar a TV e apagar as luzes.")
 	_sister.run_to("wall", Vector3(-3.92, 0.0, -7.55), Vector3(-5.0, 0.0, -7.55), 0.3)
 	await game.wait_for_spot("tv", TV, "Ligar a TV e apagar as luzes")
 	game.step = "contando"
@@ -217,7 +218,7 @@ func _back_to_the_doll() -> void:
 	game.open_eyes(1.0)
 	game.end_scene()
 	game.think("Oito. Você sempre esquece o oito.", 4.0)
-	game.set_notes("- voltar ao boneco, no banheiro")
+	game.call_from(TUB, Sounds.water, "O boneco ficou na água, no banheiro.", 8.0, -10.0)
 	while game.player.global_position.distance_to(TUB) > 2.6:
 		await game.next_frame()
 	game.think("A lanterna acesa, a faca na borda.\nEla deixou tudo arrumado para você.", 5.0)
@@ -231,7 +232,8 @@ func _back_to_the_doll() -> void:
 
 func _hide() -> void:
 	game.step = "esconder"
-	game.set_notes("- esconder-se")
+	game.think("Agora é ele que procura.\nVocê precisa se esconder.", 5.0)
+	game.call_from(Vector3.ZERO, Callable(), "Você ainda não se escondeu.")
 	game.can_hide = true
 	var waited := 0.0
 	while not game.player.is_hidden and waited < 60.0:
@@ -277,6 +279,7 @@ func _nothing_works() -> void:
 func _wait_it_out() -> void:
 	var still := 0.0
 	var waited := 0.0
+	var is_called := false
 	while game.step == "medo":
 		await game.next_frame()
 		var delta := get_process_delta_time()
@@ -285,8 +288,9 @@ func _wait_it_out() -> void:
 		if still > 20.0:
 			still = 0.0
 			await _answer_with_silence()
-		if (waited > 30.0 or _tried >= 2) and game.step == "medo":
-			game.set_notes("- sair de casa")
+		if not is_called and (waited > 30.0 or _tried >= 2) and game.step == "medo":
+			is_called = true
+			game.call_from(FRONT_DOOR, DollEyesSound.wood_creak, "A porta da frente.\nÉ só abrir e ir embora.")
 
 
 func _try(id: String) -> void:

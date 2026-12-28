@@ -51,10 +51,11 @@ static func _yours(ground: Floor) -> AudioStreamWAV:
 			Sfx.hiss(samples, 0.0, 0.06, 350.0, 3000.0, 0.65, 0.001, 75.0)
 			Sfx.hiss(samples, toe, 0.06, 500.0, 3400.0, 0.4, 0.002, 75.0)
 			return Sfx.finish(samples, 0.58, 0.001)
-	Sfx.strike(samples, 0.0, [[70.0, 48.0, 0.7]], size)
-	Sfx.hiss(samples, 0.0, 0.14, 120.0, 900.0, 0.6, 0.004, 30.0)
-	Sfx.grains(samples, 0.0, 0.2, 45, 1300.0, 3800.0, 500.0, 0.3)
-	return Sfx.finish(samples, 0.55, 0.002)
+	# Terra fofa: o peso afunda sem nota nenhuma, e a terra cede debaixo da sola.
+	Sfx.hiss(samples, 0.0, 0.2, 50.0, 330.0 * size, 1.6, 0.008, 22.0)
+	Sfx.brush(samples, 0.01, 0.2, 250.0, 1300.0 * size, 0.5, 0.25)
+	Sfx.brush(samples, toe, 0.2, 350.0, 1900.0 * size, 0.32, 0.35)
+	return Sfx.finish(samples, 0.55, 0.004)
 
 
 static func _hers(ground: Floor) -> AudioStreamWAV:

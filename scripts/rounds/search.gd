@@ -13,14 +13,18 @@ enum Trick {
 	FOLLOWS,  # por um tempo, é ela quem anda atrás de você
 }
 
-const ANSWER := "mada da yo\n[font_size=22]ainda não[/font_size]"
+## Escondida, pronta para ser achada. E enquanto troca de lugar.
+const READY := "mou ii yo\n[font_size=22]pode vir[/font_size]"
+const NOT_YET := "mada da yo\n[font_size=22]ainda não[/font_size]"
 const LEFTOVERS: Array[String] = [
 	"Vazio. A madeira ainda está quente.",
 	"Ninguém. O chão está molhado.",
 	"Só roupa. Uma manga balança.",
 	"Vazio. Alguém riscou a madeira por dentro, na altura dos meus joelhos.",
 ]
-const NOTHING: Array[String] = ["Só roupa pendurada.", "Escuro. Cheiro de naftalina.", "Nada aqui."]
+## No armário errado, a TV diz se é longe ou perto.
+const COLD: Array[String] = ["Só roupa pendurada.\nDaqui a TV chia lisa. Ela está longe.", "Nada. A TV nem mudou.", "Escuro. Cheiro de naftalina.\nFrio."]
+const WARM: Array[String] = ["Não é este.\nMas a TV está pulsando.", "Vazio. Está quente.", "Aqui não. Ela está perto."]
 
 var radar: Radar
 var water: SaltWater
@@ -31,17 +35,21 @@ var _peeked: Marker3D
 var _steps: Array[Node3D] = []
 var _left_empty := 0
 var _busy_steps := false
+var _has_been_told := false
 
 
 ## Conta e procura (await). Ela sai de [param moves] lugares; com
 ## [param meets_her], o jogador a encontra no seguinte.
 func search(moves: int, meets_her: bool) -> void:
 	await _count()
-	game.set_notes("- procurar")
 	for spot in _wardrobes():
 		game.add_spot("fresta_" + spot.name, spot.global_position, "Olhar pela fresta", _peek.bind(spot))
 	var tricks: Array = Trick.values()
 	tricks.shuffle()
+	# A primeira vez é simples: a casa ensina antes de enganar.
+	if not meets_her:
+		tricks.erase(Trick.EMPTY)
+		tricks.push_front(Trick.EMPTY)
 	for i in moves:
 		if i == 3:
 			game.say("de novo. conta.")
@@ -69,7 +77,8 @@ func search(moves: int, meets_her: bool) -> void:
 func _count() -> void:
 	game.step = "contar"
 	game.set_mood(Game.Mood.DARK)
-	game.set_notes("- contar até dez na frente da TV")
+	game.think("Agora quem conta é você.\nNa frente da TV, de olhos fechados.", 6.0)
+	game.call_from(Vector3(-2.6, 0.7, -7.8), Callable(), "Quem procura conta primeiro, na frente da TV.")
 	radar.source = Vector3.INF
 	await game.wait_for_spot("contar", Vector3(-2.6, 0.7, -7.8), "Fechar os olhos e contar")
 	await _close_eyes_and_count(Game.COUNT_WORDS.size())
@@ -105,12 +114,21 @@ func _go_hide() -> void:
 		_choose_place()
 		game.step = "se_escondendo"
 		var time := 0.0
+		game.say(NOT_YET)
 		while time < 6.0:
+			if time > 3.0:
+				game.say("")
 			radar.source = from.lerp(_front(place), time / 6.0)
 			time += get_process_delta_time()
 			await game.next_frame()
-		await game.wait(randf_range(2.0, 5.0))
+		await game.wait(randf_range(1.0, 3.0))
 	radar.source = _front(place)
+	game.say(READY)
+	await game.wait(2.6)
+	game.say("")
+	if not _has_been_told:
+		_has_been_told = true
+		game.think("Ela está atrás de alguma porta.\nA TV chia mais forte quando você chega perto dela.", 7.0)
 
 
 ## Passos um atrás dos seus. A TV confirma. Não há ninguém quando você se vira.
@@ -133,12 +151,14 @@ func _seek_place(trick: Trick) -> void:
 	game.step = "procurando"
 	_peeked = null
 	radar.source = _front(place)
+	game.call_from(Vector3.ZERO, Callable(), "Perto dela, a TV engrossa e pulsa.\nPode ser um armário que você já olhou.")
 	var decoy: Marker3D = _others(place).pick_random()
 	var time := 0.0
 	var next_call := randf_range(5.0, 9.0)
 	while _peeked != place:
 		var near := game.player.global_position.distance_to(_front(place))
 		if trick == Trick.RUNS and near < 3.2 and time > 6.0:
+			game.set_notes("")
 			await _runs_past()
 			return
 		if time > next_call:
@@ -152,6 +172,7 @@ func _seek_place(trick: Trick) -> void:
 		await game.next_frame()
 	# O lugar é este, mas ela já não está.
 	game.step = "vazio"
+	game.set_notes("")
 	await game.wait(1.6)
 	game.think(LEFTOVERS[_left_empty % LEFTOVERS.size()], 4.0)
 	_left_empty += 1
@@ -159,9 +180,7 @@ func _seek_place(trick: Trick) -> void:
 	game.end_scene()
 	await _run_from(_front(place), 4)
 	if _left_empty == 1:
-		game.say(ANSWER)
-		await game.wait(3.0)
-		game.say("")
+		game.think("Ela trocou de lugar.\nE pode voltar para um que você já olhou.", 6.0)
 
 
 ## Passos pequenos e rápidos saem do armário e passam por você.
@@ -296,7 +315,7 @@ func _choose_place() -> void:
 func _knock_from(spot: Marker3D) -> void:
 	# A palavra só acompanha a batida verdadeira: ela não mente.
 	if spot == place:
-		game.say(ANSWER)
+		game.say(READY)
 	await game.knock(spot.global_position, 3, 0.6)
 	await game.wait(0.8)
 	game.say("")
@@ -317,7 +336,7 @@ func _peek(spot: Marker3D) -> void:
 		_stand_after(3.0)
 		return
 	await game.wait(1.5)
-	game.think(NOTHING.pick_random(), 2.5)
+	game.think((WARM if radar.wanted_level() > 0.45 else COLD).pick_random(), 3.5)
 	await game.wait(0.8)
 	player.eye_height = Player.EYE_HEIGHT
 	game.end_scene()

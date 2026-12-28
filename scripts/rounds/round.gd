@@ -17,7 +17,8 @@ var _tub_note := {}
 ## para game.flags.hideouts. Para soltar: release().
 func count_down(seconds: float) -> void:
 	game.step = "esconder"
-	game.set_notes("- esconder-se")
+	game.think("Ela vai contar até dez.\nUm armário, a banheira: qualquer lugar em que você caiba.", 7.0)
+	game.call_from(Vector3.ZERO, Callable(), "Você ainda não se escondeu.")
 	allow_hiding(true)
 	await game.wait(maxf(seconds - 8.0, 2.0))
 	await count_aloud(Game.COUNT_WORDS)

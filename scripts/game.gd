@@ -67,6 +67,8 @@ const LIGHT := {
 }
 const REACH := 1.5
 const WORLD_BUS := "World"
+## Segundos sem avançar até call_from() lembrar o jogador.
+const REMIND_AFTER := 32.0
 ## Minutos da história entre as 3h e as 5h.
 const CLOCK_END := 120.0
 const TEST_MEMORY := "user://memory_test.json"
@@ -74,8 +76,8 @@ const MENU := "res://scenes/menu.tscn"
 
 ## Como a próxima cena começa; vazio lê a linha de comando. O menu e os testes
 ## preenchem antes de abrir a cena: {"chapter": 3, "flags": {"swapped": true}}
-## começa direto, {"resume": 0} continua de onde parou e {"resume": 6} volta ao
-## capítulo 6 como foi salvo.
+## começa direto, {"resume": 0} continua de onde parou, {"resume": 6} volta ao
+## capítulo 6 como foi salvo e {"new_game": true} começa sem ela lembrar de você.
 static var start := {}
 
 ## Escolhas desta partida (ver DEFAULT_FLAGS). Salvas no começo de cada capítulo.
@@ -117,6 +119,10 @@ var _calling := false
 var _call_number := 0
 var _clock_speed := 0.0
 var _fixed_hint := ""
+## Muda a cada set_notes() e call_from(): o chamado antigo vê e para.
+var _call_turn := 0
+## O lembrete do chamado de agora, ou "".
+var reminder := ""
 var _set_aside: Array[Dictionary] = []
 var _spots_suspended := false
 var _thought_tween: Tween
@@ -169,6 +175,8 @@ func _ready() -> void:
 	if options.has("chapter") and Memory.path == Memory.PATH:
 		Memory.path = TEST_MEMORY
 	memory = Memory.load_all()
+	if options.get("new_game", false):
+		forget_player(memory)
 	_setup_audio()
 	Settings.load_all()
 	apply_settings()
@@ -282,6 +290,13 @@ func remember() -> void:
 	Memory.save_all(memory)
 
 
+## Tira de [param from] quem jogou e a visita interrompida. Os finais vistos, o começo
+## do encerramento e os sorteios da última partida (para não repetir) ficam.
+static func forget_player(from: Dictionary) -> void:
+	for key: String in ["name", "unfinished", "left_at"]:
+		from.erase(key)
+
+
 ## Se há partida para continuar com {"resume": 0}.
 static func has_save(from: Dictionary) -> bool:
 	return from.get("saves", {}).has(str(int(from.get("chapter", 0))))
@@ -359,18 +374,20 @@ func _play_from(first: int) -> void:
 		open_eyes(1.5)
 	for number in range(first, CHAPTERS.size() + 1):
 		chapter = number
-		_save_checkpoint()
+		save_checkpoint()
 		diary.prepare(number)
 		var part := make_part(CHAPTERS[number - 1])
 		await part.play()
 		drop_part(part)
 		set_hint("")
+		set_notes("")
 		resume_spots()
 	_finish()
 
 
+## O começo do capítulo, ou de um trecho dele que as flags sabem retomar.
 ## Sem left_at: a hora da última visita ainda vai ser usada na conversa.
-func _save_checkpoint() -> void:
+func save_checkpoint() -> void:
 	var saves: Dictionary = memory.get_or_add("saves", {})
 	saves[str(chapter)] = {"flags": flags.duplicate(true), "clock": clock}
 	memory.chapter = chapter
@@ -654,10 +671,12 @@ func _update_light() -> void:
 
 # --- Textos -----------------------------------------------------------------
 
-## Pensamento do jogador, embaixo da tela. O novo troca o anterior.
+## Pensamento do jogador, embaixo da tela. O novo troca o anterior. Com texto dela
+## na tela, fica acima dele.
 func think(text: String, seconds: float) -> void:
 	if _thought_tween != null:
 		_thought_tween.kill()
+	_lift_thought(not _her_text.text.is_empty())
 	_thought.text = text
 	_thought_tween = create_tween()
 	_thought_tween.tween_property(_thought, "modulate:a", 0.95, 0.3)
@@ -675,6 +694,14 @@ func clear_thought() -> void:
 ## Texto dela na tela, tremido. Fica até say(""). Aceita BBCode.
 func say(text: String) -> void:
 	_her_text.text = "" if text.is_empty() else "[center][shake rate=6 level=5]%s[/shake][/center]" % text
+	# Quando ela se cala, o pensamento não desce: quem está lendo não perde a linha.
+	if not text.is_empty() and _thought.modulate.a > 0.0:
+		_lift_thought(true)
+
+
+func _lift_thought(up: bool) -> void:
+	_thought.anchor_top = 0.61 if up else 0.78
+	_thought.anchor_bottom = _thought.anchor_top + 0.22
 
 
 ## Texto parado no meio da tela, visível também no preto. "" some com ele.
@@ -683,9 +710,38 @@ func show_center(text: String) -> void:
 	_center.visible = not text.is_empty()
 
 
-## O que fazer agora, no canto da tela. "" limpa.
+## O que fazer agora, no canto da tela. Só até a contagem do capítulo 2: depois disso
+## quem guia é o som (call_from). "" limpa a lista e cala o chamado.
 func set_notes(text: String) -> void:
 	_notes.text = text
+	reminder = ""
+	_call_turn += 1
+
+
+## Chama o jogador até [param at] com [param sound] (função que devolve um som; vazia,
+## não toca nada), a cada [param every] segundos. Quem demora ouve o pensamento
+## [param hint]. Vale até set_notes("") ou outro chamado. Não precisa de await.
+func call_from(at: Vector3, sound: Callable, hint := "", every := 7.0, volume := -4.0) -> void:
+	set_notes("")
+	reminder = hint
+	var turn := _call_turn
+	var until_sound := 2.0
+	var until_reminder := REMIND_AFTER
+	while turn == _call_turn:
+		await next_frame()
+		if turn != _call_turn:
+			return
+		if busy or seated:
+			continue
+		var delta := get_process_delta_time()
+		until_sound -= delta
+		until_reminder -= delta
+		if until_sound <= 0.0 and sound.is_valid():
+			until_sound = every
+			play_at(sound.call(), at, volume, 6.0)
+		if until_reminder <= 0.0 and not hint.is_empty() and _thought.modulate.a < 0.05:
+			until_reminder = REMIND_AFTER * 1.5
+			think(hint, 5.5)
 
 
 ## Dica embaixo da tela, no lugar das que o jogo mostra sozinho, até set_hint("").

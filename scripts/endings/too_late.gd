@@ -41,7 +41,7 @@ func _five_in_the_house() -> void:
 	await game.wait(1.2)
 	game.think("Cinco horas.\nNão aconteceu nada.", 4.5)
 	_birds(Vector3(0.0, 2.5, 0.0))
-	game.set_notes("- sair")
+	game.call_from(Vector3(-2.2, 1.0, 8.2), Callable(), "Já é dia lá fora.\nDá para sair pela frente.")
 	await game.wait_for_spot("sair", Vector3(-2.2, 1.0, 8.2), "Abrir a porta")
 	game.set_notes("")
 	game.begin_scene()
