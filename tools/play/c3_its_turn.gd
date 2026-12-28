@@ -1,5 +1,9 @@
 ## Plano: hide (se esconde ou é achado), outcome (0 a 2) e watch_doll (olha o
-## boneco do outro lado do jardim).
+## boneco do outro lado do jardim). Nas rodadas 2 e 3, style diz como se joga:
+## moves (troca de lugar e usa a água), dry (fica no mesmo lugar, sem água), salt
+## (cospe nela), early (solta a água cedo) ou open (nunca se esconde). tub fica
+## na banheira com água de sobra. blind: procura de armário em armário, sem saber
+## onde ela está.
 extends "res://tools/play/bot.gd"
 
 const BRANCHES := {
@@ -7,17 +11,48 @@ const BRANCHES := {
 	"ela_fica": {"outcome": 1},
 	"ja_estava_dentro": {"outcome": 2, "flags": {"said_come": true}},
 	"achado": {"hide": false},
-	"rodada_2": {"flags": {"round": 2}},
-	"rodada_3": {"flags": {"round": 3}},
+	"r2_escondido": {"flags": {"round": 2, "hideouts": ["GuestWardrobeSpot"]}, "found": false},
+	"r2_sem_sal": {"flags": {"round": 2}, "style": "dry", "found": true},
+	"r2_sal": {"flags": {"round": 2}, "style": "salt", "found": false},
+	"r2_solta_cedo": {"flags": {"round": 2}, "style": "early", "found": true},
+	"r2_no_aberto": {"flags": {"round": 2}, "style": "open", "found": true},
+	"r2_trocado": {"flags": {"round": 2, "swapped": true}, "blind": true, "found": true},
+	"r3_escondido": {"flags": {"round": 3, "hideouts": ["GuestWardrobeSpot", "KidsWardrobeSpot"]}, "found": false},
+	"r3_banheira": {"flags": {"round": 3, "gulps": 6, "hideouts": ["TubSpot"]}, "style": "tub", "found": false},
+	"r3_nao_olha": {"flags": {"round": 3, "gulps": 1}, "looks": false, "found": false},
+	"r3_sem_agua": {"flags": {"round": 3, "gulps": 0}, "style": "dry", "found": true},
+	"r3_no_aberto": {"flags": {"round": 3}, "style": "open", "found": true},
+	"r3_trocado": {"flags": {"round": 3, "swapped": true}, "blind": true, "found": true},
+	"r3_trocado_sal": {"flags": {"round": 3, "swapped": true}, "style": "salt", "found": true},
 }
 const RING_CORNERS: Array[Vector3] = [Vector3(-3.6, 0, -3.6), Vector3(3.6, 0, -3.6), Vector3(3.6, 0, 3.6), Vector3(-3.6, 0, 3.6)]
+
+
+## Passos por que esta rodada passou.
+var _seen: Array[String] = []
+var _started := 0
+## Armários que o ramo blind ainda não olhou.
+var _unseen: Array[Marker3D] = []
 
 
 func play() -> void:
 	if plan.get("flags", {}).get("round", 1) == 1:
 		await _first_round()
 		await _changing_house()
-	# As rodadas 2 e 3 entram aqui.
+	await _until_round_starts()
+	for number in range(maxi(game.flags.round, 2), 4):
+		await _hunt_round(number)
+	for spot in game.hideouts.get_children():
+		check(spot.global_position.length() < 20.0, "esconderijo devolvido: " + spot.name)
+	check(game._spots.all(func(s: Dictionary) -> bool: return not s.id.begins_with("fresta_") and not s.id.begins_with("linha_")), "sem pontos esquecidos")
+	check(not game.find_spot("banheira").is_empty(), "a banheira volta a ser um ponto")
+	check(not game.player.is_hidden or not game.must_stay_hidden, "o jogador fica livre no fim")
+	if game.player.is_hidden:
+		await tap(KEY_E)
+		await secs(0.3)
+	check(not game.player.is_hidden and game.player.can_walk and game.player.can_look, "anda e olha no fim")
+	await check_light("fim das rodadas")
+	await route(NEAR.pc)
 
 
 func _first_round() -> void:
@@ -82,3 +117,228 @@ func _changing_house() -> void:
 	await check_light("volta")
 	await aim(Vector3(game.player.global_position.x * 0.3, 1.2, game.player.global_position.z))
 	await shot("volta")
+
+
+# --- Rodadas 2 e 3 ----------------------------------------------------------
+
+func _hunt() -> Hunt:
+	for child in game.get_children():
+		if child is Hunt and not child.is_queued_for_deletion():
+			return child
+	return null
+
+
+## Atravessa o respiro, exista ele ou não: apaga a luminária, se houver.
+func _until_round_starts() -> void:
+	var time := 0.0
+	while _hunt() == null and game.chapter == 3 and time < 60.0:
+		await secs(0.5)
+		time += 0.5
+		if _hunt() != null or game.busy or not game.player.can_walk:
+			continue
+		if game.player.is_hidden:
+			await tap(KEY_E)
+		elif not game.find_spot("respiro").is_empty():
+			await use("respiro")
+	check(_hunt() != null, "a rodada seguinte começou")
+
+
+## Joga uma rodada reagindo ao passo em que ela está.
+func _hunt_round(number: int) -> void:
+	if _hunt() == null:
+		await _until_round_starts()
+	var hunt := _hunt()
+	if hunt == null:
+		return
+	_seen.clear()
+	_started = Engine.get_physics_frames()
+	var was_swapped: bool = game.flags.swapped
+	var salt_before: bool = game.flags.salt_used_on_her
+	while is_instance_valid(hunt) and not hunt.is_queued_for_deletion():
+		if _seen.is_empty() or _seen[-1] != game.step:
+			_seen.append(game.step)
+		if _minutes() > 14.0:
+			check(false, "a rodada %d não acaba: %s" % [number, _seen])
+			return
+		await _react(hunt)
+		await secs(0.1)
+	await secs(0.3)
+	print("      rodada %d: %.1f min, %s" % [number, _minutes(), "trocado" if game.flags.swapped else "escondido"])
+	var style: String = plan.get("style", "moves")
+	check(_minutes() < 8.0, "a rodada %d durou %.1f min" % [number, _minutes()])
+	check(game.flags.swapped or not game.flags.hideouts.is_empty(), "o capítulo 4 sabe onde ele se escondeu")
+	check(game.flags.salt_used_on_her == (salt_before or (style == "salt" and ("na_porta" in _seen or "encontro" in _seen))), "o uso do sal fica guardado")
+	if plan.has("found") and number == plan.flags.round:
+		check(game.flags.swapped == plan.found, "trocou de papel: %s" % game.flags.swapped)
+	check(("contar" in _seen) == game.flags.swapped, "só quem trocou conta e procura")
+	if number == 3:
+		check(("susto" in _seen) == not game.flags.swapped and _seen.count("susto") <= 1, "o susto do armário, uma vez")
+		check(("encontro" in _seen) == game.flags.swapped, "o encontro invertido")
+	if was_swapped:
+		check("na_porta" not in _seen and "achado" not in _seen, "quem procura não é procurado")
+	check(not game.house.changed, "a casa voltou")
+
+
+func _minutes() -> float:
+	return (Engine.get_physics_frames() - _started) / 3600.0
+
+
+func _react(hunt: Hunt) -> void:
+	match game.step:
+		"copo":
+			if not game.find_spot("copo").is_empty() and game.room_light > 0.0:
+				await secs(0.5)
+				await route(_stand_near(hunt.TABLE))
+				await aim(hunt.TABLE)
+				await shot("copo")
+				await use("copo")
+				await secs(0.6)
+				await shot("copo_na_mao")
+		"porta":
+			if game.doll.visible:
+				var before := hunt.radar.wanted_level()
+				await aim(game.doll.global_position + Vector3.UP * 0.8)
+				await secs(1.0)
+				await shot("na_porta_da_sala")
+				check(hunt.radar.level > 0.4, "perto dele a TV pulsa")
+				game.player.rotation.y += PI
+				await secs(4.0)
+				check(not game.doll.visible and hunt.radar.wanted_level() < before, "longe dele a TV sossega")
+		"contando", "longe", "ultima_espera":
+			await _choose_place(hunt)
+		"na_porta":
+			await _at_the_door(hunt)
+		"achado":
+			if game.doll.visible and _seen.count("foto_achado") == 0:
+				_seen.append("foto_achado")
+				await secs(1.0)
+				await shot("achado")
+		"ao_lado":
+			await _beside()
+		"contar":
+			if game.player.is_hidden:
+				await tap(KEY_E)
+				await secs(0.2)
+			elif not game.find_spot("contar").is_empty():
+				await use("contar")
+		"olhos_fechados":
+			await tap(KEY_E)
+		"procurando", "ultimo_lugar":
+			await _seek()
+		"encontro":
+			await secs(1.2)
+			await shot("encontro")
+			if plan.get("style", "") == "salt" and hunt.water.gulps > 0:
+				await _spit(hunt)
+			await secs(9.0)
+
+
+func _choose_place(hunt: Hunt) -> void:
+	var style: String = plan.get("style", "moves")
+	# Quem já cuspiu uma vez passa a trocar de lugar.
+	if style == "salt" and game.flags.salt_used_on_her:
+		style = "moves"
+	if style == "open" or not game.can_hide:
+		return
+	if game.player.is_hidden and (style != "moves" or game.hideout != hunt.haunt or game.must_stay_hidden):
+		return
+	var places := hunt.open_places().filter(func(s: Marker3D) -> bool: return s != hunt.haunt and s.name != "TubSpot")
+	if style != "moves":
+		places = [hunt.haunt]
+	if places.is_empty():
+		return
+	if game.player.is_hidden:
+		await tap(KEY_E)
+		await secs(0.2)
+	var here := game.player.global_position
+	places.sort_custom(func(a: Marker3D, b: Marker3D) -> bool: return a.global_position.distance_to(here) < b.global_position.distance_to(here))
+	var spot: Marker3D = places[0]
+	await route(hunt.front_of(spot))
+	await aim(spot.global_position)
+	await tap(KEY_E)
+	await secs(0.2)
+	check(game.player.is_hidden, "escondeu-se em " + spot.name)
+
+
+func _at_the_door(hunt: Hunt) -> void:
+	var style: String = plan.get("style", "moves")
+	if style == "dry" or hunt.water.gulps == 0:
+		await secs(1.0)
+		return
+	if style == "salt" and not game.flags.salt_used_on_her:
+		await until(func() -> bool: return game.doll.visible, 6.0, "ela parou na frente")
+		await secs(0.4)
+		await shot("ripas")
+		await _spit(hunt)
+		await until(func() -> bool: return game.step != "na_porta", 12.0, "ela foi embora")
+		return
+	var before := hunt.water.gulps
+	key(KEY_Q, true)
+	await secs(0.3)
+	check(hunt.water.in_mouth and hunt.water.gulps == before - 1, "a água está na boca")
+	if style == "early":
+		await secs(1.0)
+		key(KEY_Q, false)
+		await until(func() -> bool: return game.step != "na_porta", 12.0, "soltar cedo gasta")
+		check(game.step == "achado", "soltou cedo e foi achado")
+		return
+	await tap(KEY_E)
+	check(game.player.is_hidden, "não sai com ela na porta")
+	await secs(3.0)
+	await shot("agua_na_boca")
+	await until(func() -> bool: return game.step != "na_porta", 14.0, "ela passou direto")
+	key(KEY_Q, false)
+	check(game.step != "achado", "com a água na boca, ela passa direto")
+
+
+func _spit(hunt: Hunt) -> void:
+	key(KEY_Q, true)
+	await secs(1.0)
+	check(hunt.water.can_spit(), "dá para cuspir nela")
+	await tap(KEY_E)
+	key(KEY_Q, false)
+	check(game.flags.salt_used_on_her, "cuspiu nela")
+
+
+func _beside() -> void:
+	check(game.doll.visible and not game.doll.is_seen(), "ele aparece fora da vista")
+	check(_hunt().radar.level < 0.05, "a TV diz que não há ninguém")
+	await secs(1.0)
+	await shot("silencio")
+	if plan.get("looks", true):
+		var offset := game.doll.global_position - game.player.global_position
+		var target := atan2(-offset.x, -offset.z)
+		for i in 60:
+			if game.step != "ao_lado":
+				break
+			game.player.look(Vector2(-signf(angle_difference(game.player.rotation.y, target)) * 0.04, 0.0))
+			await secs(0.03)
+	await until(func() -> bool: return game.step == "susto", 20.0, "o susto veio")
+	_seen.append("susto")
+	await secs(0.25)
+	await shot("susto")
+
+
+func _seek() -> void:
+	var search: Search
+	for child in game.get_children():
+		if child is Search:
+			search = child
+	if search == null:
+		return
+	var place := search.place
+	if plan.get("blind", false):
+		if _unseen.is_empty():
+			_unseen = search._wardrobes()
+			_unseen.shuffle()
+		place = _unseen.pop_back()
+	if not await route(place.get_node("Front").global_position):
+		return
+	if (search.place != place and not plan.get("blind", false)) or game.step not in ["procurando", "ultimo_lugar"]:
+		return
+	await shot("procura")
+	await aim(place.global_position)
+	await tap(KEY_E)
+	await secs(0.5)
+	await shot("fresta")
+	await secs(1.0)
