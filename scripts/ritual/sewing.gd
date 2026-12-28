@@ -30,7 +30,7 @@ const DOLL_VIEW := [Vector3(-0.4, 0.33, 0.47), Vector3(-0.45, 0.06, 0.02), 42.0]
 const KERCHIEF_VIEW := [Vector3(0.43, 0.32, 0.34), Vector3(0.45, 0.0, 0.0), 40.0]
 const NAIL_VIEW := [Vector3(0.39, 0.17, 0.16), Vector3(0.402, 0.0, 0.002), 32.0]
 const SCISSORS_VIEW := [Vector3(0.5, 0.24, 0.24), Vector3(0.53, 0.0, 0.015), 36.0]
-const CUT_VIEW := [Vector3(0.45, 0.13, 0.27), Vector3(0.405, 0.012, 0.12), 34.0]
+const CUT_VIEW := [Vector3(0.43, 0.23, 0.2), Vector3(0.405, 0.012, 0.125), 27.0]
 const TEAR_VIEW := [Vector3(-0.43, 0.27, 0.24), Vector3(-0.465, 0.075, 0.035), 36.0]
 const FACE_VIEW := [Vector3(-0.47, 0.22, 0.12), Vector3(-0.47, 0.04, -0.09), 40.0]
 
@@ -188,13 +188,17 @@ func cut_own_nail() -> void:
 	hand.visible = true
 	_view(CUT_VIEW, 1.8)
 	await _move(hand, SewingTable.FINGER, 1.4)
-	# As lâminas vêm da direita, uma por cima e outra por baixo da unha.
-	var cut := SewingTable.FINGER + tip.position + Vector3(0.0, -0.0045, 0.0005)
+	# As lâminas vêm da direita, deitadas sobre a ponta da unha, sem tocar no dedo.
+	var cut := SewingTable.FINGER + tip.position + Vector3(0.0, 0.0035, 0.0)
 	var way := Vector3(-1.0, 0.0, -0.18).normalized()
 	var turned := Basis(way.cross(Vector3.UP), Vector3.UP, -way)
+	# A lâmina de cá fica parada na linha do corte; só a de lá se fecha.
+	var open := func(angle: float) -> void:
+		table.open_scissors(angle)
+		scissors.quaternion = Quaternion(Vector3.UP, -angle) * turned.get_rotation_quaternion()
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(scissors, "position", cut - way * 0.052, 1.1)
-	tween.tween_property(scissors, "quaternion", turned.get_rotation_quaternion(), 1.1)
+	tween.tween_property(scissors, "quaternion", Quaternion(Vector3.UP, -0.3) * turned.get_rotation_quaternion(), 1.1)
 	tween.tween_method(table.open_scissors, 0.0, 0.3, 1.1)
 	await tween.finished
 	await _released()
@@ -203,10 +207,10 @@ func cut_own_nail() -> void:
 		await game.next_frame()
 		_hint.text = "" if _holding() else "[E] Segurar para cortar"
 		closed = clampf(closed + get_process_delta_time() / (CUT_SECONDS if _holding() else -CUT_SECONDS), 0.0, 1.0)
-		table.open_scissors(lerpf(0.3, 0.1, closed))
+		open.call(lerpf(0.3, 0.1, closed))
 	_hint.text = ""
 	_sound(RitualSfx.snip(), -3.0)
-	create_tween().tween_method(table.open_scissors, 0.1, 0.0, 0.05)
+	create_tween().tween_method(open, 0.1, 0.0, 0.05)
 	_swap_nail(hand.position + tip.position, tip)
 	await game.wait(0.12)
 	# A mão se encolhe um pouco, e a ponta cai no pano.

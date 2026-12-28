@@ -512,7 +512,7 @@ NAIL_CUT = .76  # onde a tesoura corta o indicador, da raiz à ponta
 
 def ritual_hand_flat(materials):
     """Mão esquerda pousada na mesa, dedos para +Y. A ponta do indicador fica na
-    origem; NailTip é o pedaço que a tesoura corta."""
+    origem; NailTip é a unha do indicador antes do corte."""
     bm = bmesh.new()
     joints, tips = [], []
     fingers = [
@@ -550,8 +550,9 @@ def ritual_hand_flat(materials):
     for obj in (hand, nails, cuff):
         obj.data.transform(Matrix.Translation(shift))
     kit = Kit(3)
-    # A mesma placa do indicador, dali em diante: antes do corte não há emenda.
-    nail_plate(kit, Vector((0, -.0114, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)), NAIL_WIDTHS[0], .0125, (NAIL_CUT, 1))
+    # A unha inteira, um fio de cabelo acima da já cortada: não há emenda antes do
+    # corte, e escondê-la mostra a curta.
+    nail_plate(kit, Vector((0, -.0114, .00015)), Vector((0, 1, 0)), Vector((0, 0, 1)), NAIL_WIDTHS[0] * 1.03, .0125)
     tip = kit.finish("NailTip", materials)
     base = b + up * fingers[0][-1][3] * .93 + way * .0062 + shift
     side = way.cross(up)

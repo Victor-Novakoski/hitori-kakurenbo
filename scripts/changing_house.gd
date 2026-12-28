@@ -122,7 +122,8 @@ func put_torn_arm(arm: Node3D, spot: Vector3, seen_from: Vector3) -> void:
 	holder.add_child(end)
 	arm.position = Vector3.ZERO
 	# O braço pende para -Y: tomba para a frente e fica no chão.
-	arm.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+	# O modelo é um pouco curvo: sem a folga, a mão ficaria no ar.
+	arm.rotation = Vector3(-PI / 2.0 + 0.029, 0.0, 0.0)
 	# A linha e o arroz do modelo também tombam: sem isto ficariam de pé, no ar.
 	end.basis = Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, -PI / 2.0)
 	end.position.y = -0.004
