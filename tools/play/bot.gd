@@ -8,6 +8,7 @@ const NEAR := {
 	"pc": Vector3(-7, 0, 6.9), "boneco": Vector3(-7.2, 0, -2.7), "costura": Vector3(-7.2, 0, -3.1),
 	"arroz": Vector3(2.0, 0, -7.2), "linha": Vector3(5.0, 0, -3.2), "banheira": Vector3(6.6, 0, -7.2),
 	"furar": Vector3(6.6, 0, -7.2), "tv": Vector3(-2.6, 0, -7.1), "porta": Vector3(-2.6, 0, 7.1),
+	"relogio": Vector3(-1.0, 0, -5.6),
 }
 ## Pontos de passagem de um lado da casa; o outro é espelhado.
 const WAY := [

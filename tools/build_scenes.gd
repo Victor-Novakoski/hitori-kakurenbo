@@ -17,6 +17,11 @@ func box(parent: Node, nm: String, pos: Vector3, size: Vector3, m: Material, sol
 		var cs := CollisionShape3D.new(); var sh := BoxShape3D.new(); sh.size = size; cs.shape = sh; add(body, cs, "Shape")
 	return mi
 # parede pelo retangulo x0..x1, z0..z1, y0..y1
+## Contorno escuro: a legenda branca some sobre a luz da lanterna na parede.
+func outlined(label: Control) -> void:
+	label.add_theme_color_override("font_outline_color",Color(0,0,0,.7)); label.add_theme_constant_override("outline_size",6)
+
+
 func wall(p: Node, nm: String, x0: float, x1: float, z0: float, z1: float, y0: float, y1: float, m: Material) -> void:
 	box(p, nm, Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2), Vector3(x1-x0,y1-y0,z1-z0), m)
 func save(path: String) -> void:
@@ -221,10 +226,10 @@ func game() -> void:
 	var g := AudioStreamPlayer.new(); g.volume_db = 0; add(r,g,"Sting")
 	var ui := CanvasLayer.new(); add(r,ui,"Ui")
 	film_and_black(ui)
-	var t := RichTextLabel.new(); t.bbcode_enabled = true; t.scroll_active = false; t.add_theme_font_size_override("normal_font_size",38); t.add_theme_color_override("default_color",Color(.85,.8,.75,.92)); add(ui,t,"HerText"); full(t); t.anchor_top = .74
-	var th := Label.new(); th.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; th.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; th.add_theme_font_size_override("font_size",24); th.modulate = Color(1,1,1,0); add(ui,th,"Thought"); full(th); th.anchor_top = .78; th.offset_left = 200; th.offset_right = -200
-	var nt := Label.new(); nt.add_theme_font_size_override("font_size",19); nt.modulate = Color(1,1,1,.6); add(ui,nt,"Notes"); nt.position = Vector2(40,34)
-	var hi := Label.new(); hi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; hi.add_theme_font_size_override("font_size",20); add(ui,hi,"Hint"); full(hi); hi.anchor_top = .9
+	var t := RichTextLabel.new(); t.bbcode_enabled = true; t.scroll_active = false; t.add_theme_font_size_override("normal_font_size",38); t.add_theme_color_override("default_color",Color(.85,.8,.75,.92)); outlined(t); add(ui,t,"HerText"); full(t); t.anchor_top = .74
+	var th := Label.new(); th.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; th.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; th.add_theme_font_size_override("font_size",24); th.modulate = Color(1,1,1,0); outlined(th); add(ui,th,"Thought"); full(th); th.anchor_top = .78; th.offset_left = 200; th.offset_right = -200
+	var nt := Label.new(); nt.add_theme_font_size_override("font_size",19); nt.modulate = Color(1,1,1,.6); outlined(nt); add(ui,nt,"Notes"); nt.position = Vector2(40,34)
+	var hi := Label.new(); hi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; hi.add_theme_font_size_override("font_size",20); outlined(hi); add(ui,hi,"Hint"); full(hi); hi.anchor_top = .9
 	var en := Label.new(); en.text = "Fim do trecho\n\n[R] De novo     [Esc] Sair"; en.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; en.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; en.add_theme_font_size_override("font_size",24); en.visible = false; add(ui,en,"Ending"); full(en)
 	var tm := Control.new(); tm.set_script(load("res://scripts/terminal.gd")); add(ui,tm,"Terminal"); ui.move_child(tm,2)
 	# reflexo do monitor apagado: uma camera onde fica a tela
