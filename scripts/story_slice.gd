@@ -21,12 +21,13 @@ const HIDEOUT_NAMES := {
 	"GuestWardrobeSpot": "no armário das visitas",
 	"LaundryWardrobeSpot": "atrás dos lençóis",
 }
-## Luz de cada momento: [cômodos, luz ambiente].
+## Luz de cada momento: [cômodos, luz ambiente]. Depois da contagem, sem a
+## lanterna só se veem vultos; com ela, dá para andar. Nunca preto total.
 const LIGHT := {
 	Mood.SAFE: [3.8, 1.0],
-	Mood.RITUAL: [0.95, 0.24],
+	Mood.RITUAL: [0.4, 0.15],
 	Mood.DARK: [0.34, 0.12],
-	Mood.MAZE: [1.8, 0.3],
+	Mood.MAZE: [0.55, 0.15],
 }
 
 var step := "chegada"
@@ -841,12 +842,12 @@ func _update_light(_delta: float) -> void:
 	for light: Light3D in _base_energy:
 		light.light_energy = _base_energy[light] * _light[0] * noise
 	(_paper.material_override as StandardMaterial3D).emission_energy_multiplier = 0.26 * minf(_light[0], 1.0) * noise
-	(_lamp.material_override as StandardMaterial3D).emission_energy_multiplier = 0.5 * _light[0] * noise
+	(_lamp.material_override as StandardMaterial3D).emission_energy_multiplier = 0.5 * _light[0] * noise if _mood in [Mood.SAFE, Mood.MAZE] else 0.0
 	_environment.ambient_light_energy = _light[1]
 	# O monitor não depende da luz da casa e pulsa quando há mensagem.
 	var calling := step in ["chegada", "furou", "volta"] and not _seated
 	_computer_light.light_energy = 0.8 + (1.1 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)) if calling else 0.0)
-	_phone.light_energy = 0.0 if player.is_hidden or _light[0] <= 0.0 else 1.6 * randf_range(0.95, 1.0)
+	_phone.light_energy = 0.0 if player.is_hidden or _light[0] <= 0.0 else 3.0 * randf_range(0.95, 1.0)
 
 
 func _think(text: String, seconds: float) -> void:

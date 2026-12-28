@@ -129,7 +129,8 @@ esconderijo e o corredor, gráficos ruins. Corrigido em seguida: luz do celular,
 monitor que ilumina e pulsa, lista do que fazer, batidas que chamam até a
 varanda, materiais e detalhes da casa. Falta a arte do boneco e dos móveis.
 Depois disso, um bug deixava tudo preto na volta ao computador e a lanterna não
-ligava; irritou quem jogava. Corrigido em 28/12/2026.
+ligava; irritou quem jogava. Corrigido em 28/12/2026. A correção clareou demais e a
+lanterna perdeu a função: agora, depois da contagem, sem ela só se veem vultos.
 
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
