@@ -3,7 +3,8 @@ shader_type spatial;
 
 uniform vec3 base_color : source_color = vec3(0.4);
 uniform float base_roughness : hint_range(0.0, 1.0) = 0.9;
-// 0 parede, 1 madeira, 2 tatame, 3 assoalho, 4 azulejo, 5 pedra e terra, 6 tecido
+// 0 parede, 1 madeira, 2 tatame, 3 assoalho, 4 azulejo, 5 pedra e terra, 6 tecido,
+// 7 plástico, ferro e laca encardidos
 uniform int kind = 0;
 
 varying vec3 world_position;
@@ -93,6 +94,11 @@ void fragment() {
 		float rock = fbm(uv * 9.0) * 0.6 + fbm(uv * 45.0) * 0.4;
 		shade = mix(0.45, 1.4, rock);
 		height = rock * 0.012;
+	} else if (kind == 7) {
+		float grime = fbm(uv * 7.0) * 0.7 + fbm(uv * 60.0) * 0.3;
+		shade = mix(1.12, 0.55, smoothstep(0.35, 0.8, grime));
+		shade *= facing.y > 0.7 ? 0.85 : 1.0;
+		rough = base_roughness + (grime - 0.45) * 0.5;
 	} else {
 		float thread = fbm(uv * 120.0);
 		shade = mix(0.85, 1.08, thread) * mix(0.7, 1.08, fbm(uv * 3.5));

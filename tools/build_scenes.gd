@@ -50,12 +50,16 @@ func doored(p: Node, nm: String, along_x: bool, at: float, a: float, c: float, d
 	for d in doors:
 		seg(p,"%s%d"%[nm,n],along_x,at,from,d-D,0,2.4,m); seg(p,"%sTop%d"%[nm,n],along_x,at,d-D,d+D,1.95,2.4,lintel); from = d+D; n += 1
 	seg(p,"%s%d"%[nm,n],along_x,at,from,c,0,2.4,m)
-func wardrobe(h: Node, nm: String, pos: Vector3, yaw: float, wood: Material) -> void:
+# movel feito em tools/blender/furniture.py; a colisao continua sendo uma caixa simples
+func model(p: Node, nm: String, file: String, pos: Vector3, yaw := 0.0) -> void:
+	var m: Node3D = load("res://assets/furniture/%s.glb" % file).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE); add(p,m,nm,pos); m.rotation.y = yaw
+func solid(p: Node, nm: String, pos: Vector3, size: Vector3, layer := 1) -> void:
+	var b := StaticBody3D.new(); add(p,b,nm,pos); b.collision_layer = layer
+	var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = size; c.shape = s; add(b,c,"Shape")
+func wardrobe(h: Node, nm: String, pos: Vector3, yaw: float) -> void:
 	var w := add(h,Node3D.new(),nm,pos); w.rotation.y = yaw
-	box(w,"Left",Vector3(-.54,.95,0),Vector3(.04,1.9,.7),wood); box(w,"Right",Vector3(.54,.95,0),Vector3(.04,1.9,.7),wood); box(w,"Top",Vector3(0,1.92,0),Vector3(1.12,.04,.7),wood)
-	for i in 14: box(w,"Slat%d"%i,Vector3(0,.08+i*.135,.35),Vector3(1.06,.062,.02),wood,false)
-	var b := StaticBody3D.new(); add(w,b,"Front",Vector3(0,.95,.35)); var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = Vector3(1.06,1.9,.03); c.shape = s; add(b,c,"Shape")
-	b.collision_layer = 2
+	model(w,"Model","wardrobe",Vector3.ZERO)
+	solid(w,"Left",Vector3(-.54,.95,0),Vector3(.04,1.9,.7)); solid(w,"Right",Vector3(.54,.95,0),Vector3(.04,1.9,.7)); solid(w,"Top",Vector3(0,1.92,0),Vector3(1.12,.04,.7)); solid(w,"Front",Vector3(0,.95,.35),Vector3(1.06,1.9,.03),2)
 	var out := Vector3(0,0,1).rotated(Vector3.UP,yaw)
 	hide_spot(h.get_node("Hideouts"),nm+"Spot",pos+Vector3(0,1.02,0),yaw+PI,pos+out*1.15,pos)
 func glass(h: Node, nm: String, along_x: bool, at: float, a: float, c: float, gm: Material, wood: Material) -> void:
@@ -99,30 +103,31 @@ func house() -> void:
 	for i in 5: ball(h,"Leaf%d"%i,Vector3(1.6+cos(i*1.3)*.6,2.5+.15*(i%3),-1.4+sin(i*1.3)*.6),.6,leaf,Vector3(1,.6,1))
 	box(h,"LanternBase",Vector3(1.7,.35,1.5),Vector3(.2,.7,.2),stone); box(h,"LanternTop",Vector3(1.7,1.05,1.5),Vector3(.5,.1,.5),stone,false); box(h,"LanternPlate",Vector3(1.7,.72,1.5),Vector3(.4,.06,.4),stone,false)
 	# sala da TV
-	box(h,"TvStand",Vector3(-2.6,.2,-8.0),Vector3(.9,.4,.5),wood); box(h,"TvBody",Vector3(-2.6,.68,-8.02),Vector3(.68,.56,.5),dark); box(h,"LowTable",Vector3(-3.5,.2,-5.3),Vector3(.9,.4,.7),wood)
+	model(h,"Tv","tv",Vector3(-2.6,0,-8.0)); solid(h,"TvStand",Vector3(-2.6,.2,-8.0),Vector3(.9,.4,.5)); solid(h,"TvBody",Vector3(-2.6,.68,-8.02),Vector3(.68,.56,.5)); box(h,"LowTable",Vector3(-3.5,.2,-5.3),Vector3(.9,.4,.7),wood)
 	var sm := ShaderMaterial.new(); sm.shader = load("res://shaders/tv_static.gdshader")
 	var tv := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(.54,.4); tv.mesh = q; tv.material_override = sm; add(h,tv,"TvScreen",Vector3(-2.6,.7,-7.765))
 	var st := AudioStreamPlayer3D.new(); st.unit_size = 5.0; st.volume_db = -12; add(tv,st,"Static")
 	# cozinha, banheiro, quartos, deposito, altar, entrada, escritorio, costura, lavanderia
 	box(h,"Counter",Vector3(2.7,.42,-7.98),Vector3(2.8,.84,.55),wood); box(h,"Fridge",Vector3(3.95,.85,-5.0),Vector3(.55,1.7,.6),sheet)
-	box(h,"TubFront",Vector3(7.0,.36,-7.4),Vector3(.08,.72,1.7),tile); box(h,"TubSide",Vector3(7.65,.36,-6.55),Vector3(1.3,.72,.08),tile); box(h,"TubWater",Vector3(7.65,.3,-7.42),Vector3(1.2,.02,1.65),mat(Color(.02,.03,.035),.05),false)
+	# borda baixa e agua quase nela: da para ver o rosto do boneco, e a colisao acompanha por causa de Doll.is_seen()
+	model(h,"Tub","ofuro",Vector3(7.63,0,-7.38),-PI/2); solid(h,"TubFront",Vector3(7.0,.215,-7.38),Vector3(.08,.43,1.74)); solid(h,"TubSide",Vector3(7.65,.215,-6.55),Vector3(1.3,.43,.08)); box(h,"TubWater",Vector3(7.63,.335,-7.38),Vector3(1.24,.02,1.64),mat(Color(.02,.03,.035),.05),false)
 	hide_spot(h.get_node("Hideouts"),"TubSpot",Vector3(7.65,.86,-7.35),PI/2,Vector3(6.3,0,-7.1),Vector3(7.5,.3,-7.35))
-	wardrobe(h,"KidsWardrobe",Vector3(7.95,0,-3.3),-PI/2,wood); box(h,"KidsDesk",Vector3(5.0,.35,-3.95),Vector3(1.0,.7,.5),wood); box(h,"KidsFuton",Vector3(5.2,.04,-.9),Vector3(.9,.08,1.5),futon,false)
-	wardrobe(h,"ParentsWardrobe",Vector3(7.95,0,2.8),-PI/2,wood); box(h,"ParentsFuton",Vector3(5.3,.04,1.1),Vector3(1.4,.08,1.7),futon,false)
-	wardrobe(h,"StoreWardrobe",Vector3(6.6,0,7.95),PI,wood); for i in 4: box(h,"Crate%d"%i,Vector3(7.95-.1*(i%2),.25+.5*(i/2),5.2+.55*(i%2)),Vector3(.5,.5,.5),wood)
-	box(h,"Altar",Vector3(2.9,.6,8.0),Vector3(.9,1.2,.5),dark); box(h,"AltarGold",Vector3(2.9,.85,7.74),Vector3(.5,.5,.02),mat(Color(.5,.36,.12),.4),false); box(h,"Cushion",Vector3(2.9,.05,6.9),Vector3(.6,.1,.6),mat(Color(.25,.05,.08)),false)
+	wardrobe(h,"KidsWardrobe",Vector3(7.95,0,-3.3),-PI/2); box(h,"KidsDesk",Vector3(5.0,.35,-3.95),Vector3(1.0,.7,.5),wood); box(h,"KidsFuton",Vector3(5.2,.04,-.9),Vector3(.9,.08,1.5),futon,false)
+	wardrobe(h,"ParentsWardrobe",Vector3(7.95,0,2.8),-PI/2); box(h,"ParentsFuton",Vector3(5.3,.04,1.1),Vector3(1.4,.08,1.7),futon,false)
+	wardrobe(h,"StoreWardrobe",Vector3(6.6,0,7.95),PI); for i in 4: box(h,"Crate%d"%i,Vector3(7.95-.1*(i%2),.25+.5*(i/2),5.2+.55*(i%2)),Vector3(.5,.5,.5),wood)
+	model(h,"AltarModel","altar",Vector3(2.9,0,8.0),PI); solid(h,"Altar",Vector3(2.9,.6,8.0),Vector3(.9,1.2,.5)); box(h,"Cushion",Vector3(2.9,.05,6.9),Vector3(.6,.1,.6),mat(Color(.25,.05,.08)),false)
 	box(h,"FrontDoor",Vector3(-2.6,1,8.27),Vector3(1.6,2,.06),wood); box(h,"Step",Vector3(-2.6,.03,7.6),Vector3(1.8,.06,.5),stone,false)
 	for i in 6: box(h,"Shoe%d"%i,Vector3(-3.2+i*.13+.1*(i/2),.09,7.6),Vector3(.09,.06,.24 if i<4 else .15),dark if i<4 else mat(Color(.4,.04,.05)),false)
-	box(h,"StudyDesk",Vector3(-7.0,.36,7.95),Vector3(1.3,.72,.6),wood); box(h,"Computer",Vector3(-7.0,.92,7.98),Vector3(.42,.4,.4),plaster,false); box(h,"Shelf",Vector3(-8.1,.95,5.6),Vector3(.4,1.9,1.4),wood)
-	wardrobe(h,"GuestWardrobe",Vector3(-7.95,0,2.8),PI/2,wood); box(h,"GuestFuton",Vector3(-5.3,.04,1.1),Vector3(1.3,.08,1.6),futon,false)
-	box(h,"SewTable",Vector3(-7.95,.35,-3.2),Vector3(.6,.7,1.2),wood); box(h,"SewMachine",Vector3(-7.95,.83,-3.2),Vector3(.2,.26,.42),dark,false)
+	model(h,"Computer","computer",Vector3(-7.0,0,7.95),PI); solid(h,"StudyDesk",Vector3(-7.0,.36,7.95),Vector3(1.3,.72,.6)); box(h,"Shelf",Vector3(-8.1,.95,5.6),Vector3(.4,1.9,1.4),wood)
+	wardrobe(h,"GuestWardrobe",Vector3(-7.95,0,2.8),PI/2); box(h,"GuestFuton",Vector3(-5.3,.04,1.1),Vector3(1.3,.08,1.6),futon,false)
+	model(h,"SewMachine","sewing",Vector3(-7.95,0,-3.2),PI/2); solid(h,"SewTable",Vector3(-7.95,.35,-3.2),Vector3(.6,.7,1.2))
 	limb(h,"MannequinBody",Vector3(-4.9,1.15,-3.7),.15,.7,Vector3.ZERO,mat(Color(.42,.38,.32),1)); box(h,"MannequinPole",Vector3(-4.9,.4,-3.7),Vector3(.05,.8,.05),wood)
-	wardrobe(h,"LaundryWardrobe",Vector3(-5.3,0,-7.95),0.0,wood)
+	wardrobe(h,"LaundryWardrobe",Vector3(-5.3,0,-7.95),0.0)
 	for i in 2: box(h,"Sheet%d"%i,Vector3(-7.3,1.15,-7.4+i*1.3),Vector3(1.5,1.5,.02),sheet,false)
 	var cs := MeshInstance3D.new(); var cq := QuadMesh.new(); cq.size = Vector2(.32,.25); cs.mesh = cq; var cmm := mat(Color(.02,.05,.045)); cmm.emission_enabled = true; cmm.emission = Color(.25,.6,.5); cmm.emission_energy_multiplier = 1.2; cs.material_override = cmm; add(h,cs,"ComputerScreen",Vector3(-7.0,.94,7.775)); cs.rotation.y = PI
 	var seat := Marker3D.new(); add(h,seat,"ComputerSeat",Vector3(-7.0,1.08,7.25)); seat.rotation.y = PI
-	box(h,"ItemDoll",Vector3(-7.85,.78,-2.75),Vector3(.12,.16,.3),mat(Color(.44,.4,.34)),false); box(h,"ItemRice",Vector3(2.0,.95,-7.9),Vector3(.2,.22,.16),sheet,false); box(h,"ItemThread",Vector3(5.0,.73,-3.95),Vector3(.09,.06,.09),mat(Color(.6,.02,.02)),false)
-	box(h,"Knife",Vector3(7.0,.735,-7.2),Vector3(.03,.012,.22),mat(Color(.6,.62,.65),.2),false)
+	model(h,"ItemDoll","empty_doll",Vector3(-7.93,.701,-2.73),PI/2); model(h,"ItemRice","rice",Vector3(2.0,.841,-7.9)); model(h,"ItemThread","spool",Vector3(5.0,.701,-3.9))
+	box(h,"Knife",Vector3(7.0,.437,-7.2),Vector3(.03,.012,.22),mat(Color(.6,.62,.65),.2),false)
 	# a casa que muda: o jardim vira parede e as portas da varanda somem
 	var mz := add(h,Node3D.new(),"Maze")
 	for a in [-1.0,1.0]:

@@ -127,7 +127,7 @@ texto que se escreve sozinho e a casa que muda; interagir com a casa divertiu.
 Problemas: escuro demais, difícil achar o computador, perdido entre o
 esconderijo e o corredor, gráficos ruins. Corrigido em seguida: luz do celular,
 monitor que ilumina e pulsa, lista do que fazer, batidas que chamam até a
-varanda, materiais e detalhes da casa. Falta a arte do boneco e dos móveis.
+varanda, materiais e detalhes da casa. Boneco e móveis modelados no mesmo dia.
 Depois disso, um bug deixava tudo preto na volta ao computador e a lanterna não
 ligava; irritou quem jogava. Corrigido em 28/12/2026. A correção clareou demais e a
 lanterna perdeu a função: agora, depois da contagem, sem ela só se veem vultos.

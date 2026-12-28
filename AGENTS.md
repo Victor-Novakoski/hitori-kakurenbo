@@ -9,6 +9,9 @@ Siga também `~/projects/AGENTS.md`.
 - Boneco: `blender --background --factory-startup --python tools/blender/doll.py`
   gera `assets/doll/doll.glb` (feito por código, sem material de terceiros);
   depois rode o `--import`. Com `-- <pasta>` no fim, tira fotos.
+- Móveis: igual, com `tools/blender/furniture.py`, que gera `assets/furniture/`.
+  `scripts/furniture_import.gd` põe os materiais da casa; móvel novo precisa dele
+  em `import_script/path` no `.glb.import`.
 - Teste da história inteira: `tools/play_story.gd` (uso no topo do arquivo). Com
   janela e uma pasta, tira fotos: olhe as imagens, o teste não enxerga.
 - Todo apagão usa `_blackout()` e devolve a luz com `_set_mood()`.
