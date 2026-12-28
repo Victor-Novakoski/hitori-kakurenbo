@@ -27,10 +27,10 @@ func key(action: String, codes: Array) -> void:
 		var e := InputEventKey.new(); e.physical_keycode = c; e.device = -1; ev.append(e)
 	ProjectSettings.set_setting("input/" + action, {"deadzone": 0.2, "events": ev})
 func _init() -> void:
-	house(); make_doll(); game()
+	house(); make_doll(); game(); menu()
 	key("move_forward", [KEY_W, KEY_UP]); key("move_back", [KEY_S, KEY_DOWN]); key("move_left", [KEY_A, KEY_LEFT]); key("move_right", [KEY_D, KEY_RIGHT])
 	key("interact", [KEY_E]); key("restart", [KEY_R]); key("light", [KEY_F])
-	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/game.tscn")
+	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/menu.tscn")
 	print("proj ", ProjectSettings.save()); quit()
 func omni(p: Node, nm: String, pos: Vector3, c: Color, e: float, r: float) -> void:
 	var l := OmniLight3D.new(); l.light_color = c; l.light_energy = e; l.omni_range = r; l.shadow_enabled = true; add(p,l,nm,pos)
@@ -187,11 +187,26 @@ func full(c: Control) -> void: c.set_anchors_preset(Control.PRESET_FULL_RECT); c
 func night_sky() -> Sky:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/night_sky.gdshader"); m.set_shader_parameter("moon_direction",Basis.from_euler(Vector3(-1.0,.6,0)).z)
 	var s := Sky.new(); s.sky_material = m; s.radiance_size = Sky.RADIANCE_SIZE_32; return s
+func night(r: Node) -> void:
+	var e := Environment.new(); e.background_mode = Environment.BG_SKY; e.sky = night_sky(); e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.3,.4,.6); e.ambient_light_energy = .13; e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.7; e.ssao_enabled = true; e.ssao_intensity = 2.5; e.glow_enabled = true; e.glow_intensity = .5; e.glow_bloom = .05; e.volumetric_fog_enabled = true; e.volumetric_fog_density = .018; e.volumetric_fog_albedo = Color(.6,.65,.7); e.volumetric_fog_length = 20; e.volumetric_fog_sky_affect = .25
+	var we := WorldEnvironment.new(); we.environment = e; add(r,we,"WorldEnvironment")
+func film_and_black(ui: Node) -> void:
+	var fm := ColorRect.new(); var fs := ShaderMaterial.new(); fs.shader = load("res://shaders/film.gdshader"); fm.material = fs; add(ui,fm,"Film"); full(fm)
+	var bl := ColorRect.new(); bl.color = Color(0,0,0,0); add(ui,bl,"Black"); full(bl)
+# a tela inicial: a casa vista do jardim, sem jogador nem boneco
+func menu() -> void:
+	root_node = Node3D.new(); root_node.name = "Menu"; var r := root_node
+	r.set_script(load("res://scripts/menu/main_menu.gd"))
+	night(r); inst("res://scenes/house.tscn","House",Vector3.ZERO)
+	var c := Camera3D.new(); c.fov = 52; c.cull_mask = 1; c.near = .03; add(r,c,"Camera",Vector3(2.9,.95,2.75)); c.current = true
+	c.basis = Basis.looking_at(Vector3(-.2,1.2,-1.6)-c.position).rotated(Vector3.UP,.46)
+	var dr := AudioStreamPlayer.new(); dr.volume_db = -50; add(r,dr,"Drone")
+	var ui := CanvasLayer.new(); add(r,ui,"Ui"); film_and_black(ui); ui.get_node("Black").color.a = 1.0
+	save("res://scenes/menu.tscn")
 func game() -> void:
 	root_node = Node3D.new(); root_node.name = "Game"; var r := root_node
 	r.set_script(load("res://scripts/game.gd"))
-	var e := Environment.new(); e.background_mode = Environment.BG_SKY; e.sky = night_sky(); e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.3,.4,.6); e.ambient_light_energy = .13; e.tonemap_mode = Environment.TONE_MAPPER_ACES; e.tonemap_exposure = 1.7; e.ssao_enabled = true; e.ssao_intensity = 2.5; e.glow_enabled = true; e.glow_intensity = .5; e.glow_bloom = .05; e.volumetric_fog_enabled = true; e.volumetric_fog_density = .018; e.volumetric_fog_albedo = Color(.6,.65,.7); e.volumetric_fog_length = 20; e.volumetric_fog_sky_affect = .25
-	var we := WorldEnvironment.new(); we.environment = e; add(r,we,"WorldEnvironment")
+	night(r)
 	inst("res://scenes/house.tscn","House",Vector3.ZERO)
 	inst("res://scenes/doll.tscn","Doll",Vector3(2.2,0,6.0))
 	var start := Marker3D.new(); add(r,start,"Start",Vector3(-2.6,.02,6.7)); start.rotation.y = 0.0
@@ -205,8 +220,7 @@ func game() -> void:
 	var b := AudioStreamPlayer.new(); b.volume_db = -20; add(r,b,"Breath")
 	var g := AudioStreamPlayer.new(); g.volume_db = 0; add(r,g,"Sting")
 	var ui := CanvasLayer.new(); add(r,ui,"Ui")
-	var fm := ColorRect.new(); var fs := ShaderMaterial.new(); fs.shader = load("res://shaders/film.gdshader"); fm.material = fs; add(ui,fm,"Film"); full(fm)
-	var bl := ColorRect.new(); bl.color = Color(0,0,0,0); add(ui,bl,"Black"); full(bl)
+	film_and_black(ui)
 	var t := RichTextLabel.new(); t.bbcode_enabled = true; t.scroll_active = false; t.add_theme_font_size_override("normal_font_size",38); t.add_theme_color_override("default_color",Color(.85,.8,.75,.92)); add(ui,t,"HerText"); full(t); t.anchor_top = .74
 	var th := Label.new(); th.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; th.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; th.add_theme_font_size_override("font_size",24); th.modulate = Color(1,1,1,0); add(ui,th,"Thought"); full(th); th.anchor_top = .78; th.offset_left = 200; th.offset_right = -200
 	var nt := Label.new(); nt.add_theme_font_size_override("font_size",19); nt.modulate = Color(1,1,1,.6); add(ui,nt,"Notes"); nt.position = Vector2(40,34)

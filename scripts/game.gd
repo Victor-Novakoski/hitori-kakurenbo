@@ -41,6 +41,7 @@ const DEFAULT_FLAGS := {
 	"outcome": -1,  # desfecho da primeira rodada, 0 a 2
 	"swapped": false,  # foi achado e virou quem procura
 	"salt_used_on_her": false,
+	"gulps": 3,  # goles de água salgada que restam
 	"pages": [],  # páginas e desenhos achados, por id
 	"ending": "",
 }
@@ -69,6 +70,7 @@ const WORLD_BUS := "World"
 ## Minutos da história entre as 3h e as 5h.
 const CLOCK_END := 120.0
 const TEST_MEMORY := "user://memory_test.json"
+const MENU := "res://scenes/menu.tscn"
 
 ## Como a próxima cena começa; vazio lê a linha de comando. O menu e os testes
 ## preenchem antes de abrir a cena: {"chapter": 3, "flags": {"swapped": true}}
@@ -78,7 +80,9 @@ static var start := {}
 
 ## Escolhas desta partida (ver DEFAULT_FLAGS). Salvas no começo de cada capítulo.
 var flags := DEFAULT_FLAGS.duplicate(true)
-## O que fica entre partidas (ver Memory).
+## O que fica entre partidas (ver Memory). Do núcleo: "saves" e "chapter" (começo
+## de cada capítulo e onde parou), "left_at", "runs", "endings" e "finished", que
+## fica true no primeiro final e abre "Voltar ao encerramento" no menu.
 var memory := {}
 ## Capítulo atual, a partir de 1.
 var chapter := 0
@@ -112,7 +116,9 @@ var _spots: Array[Dictionary] = []
 var _calling := false
 var _call_number := 0
 var _clock_speed := 0.0
-var _quit_armed := false
+var _fixed_hint := ""
+var _set_aside: Array[Dictionary] = []
+var _spots_suspended := false
 var _thought_tween: Tween
 var _eyes_tween: Tween
 var _low_pass: AudioEffectLowPassFilter
@@ -123,6 +129,7 @@ var _base_energy := {}
 @onready var house: ChangingHouse = $House
 @onready var terminal: Terminal = $Ui/Terminal
 @onready var diary := Diary.new()
+@onready var pause_menu := PauseMenu.new()
 ## Para telas próprias de um capítulo.
 @onready var ui: CanvasLayer = $Ui
 ## Tela preta por cima da casa e por baixo dos textos.
@@ -161,11 +168,14 @@ func _ready() -> void:
 		Memory.path = TEST_MEMORY
 	memory = Memory.load_all()
 	_setup_audio()
+	Settings.load_all()
+	apply_settings()
 	for light: Light3D in $House/Lights.get_children():
 		_base_energy[light] = light.light_energy
 	doll.player = player
 	doll.vanish()
 	house.player = player
+	terminal.hour = clock_text
 	terminal.looked_back.connect(_look_back)
 	terminal.left_chair.connect(stand_up)
 	player.stepped.connect(_on_player_step)
@@ -178,6 +188,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	diary.game = self
 	add_child(diary)
+	pause_menu.game = self
+	add_child(pause_menu)
 	_play_from(_prepare(options))
 
 
@@ -190,10 +202,11 @@ func _process(delta: float) -> void:
 	_update_light()
 	if _clock_speed > 0.0:
 		advance_clock(delta / 60.0 * _clock_speed)
-	_hint.text = ""
+	_hint.text = _fixed_hint
+	_hint.visible = not terminal.visible
 	_notes.visible = not terminal.visible
 	_thought.visible = not terminal.visible
-	if seated or busy:
+	if seated or busy or not _fixed_hint.is_empty():
 		return
 	if player.is_hidden:
 		_hint.text = "" if must_stay_hidden else "[E] Sair"
@@ -215,13 +228,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("restart") and ended:
 		get_tree().reload_current_scene()
 	elif event.is_action_pressed("ui_cancel"):
-		if _quit_armed or ended:
-			quit()
+		if ended:
+			leave_to_menu()
 		else:
-			_quit_armed = true
-			think("Esc de novo para sair.", 2.0)
-			await wait(2.0)
-			_quit_armed = false
+			pause_menu.open()
 
 
 # --- Capítulos e salvamento -------------------------------------------------
@@ -256,7 +266,9 @@ func make_part(path: String) -> Chapter:
 
 ## Tira a parte da cena. Os pontos e o que ela deixou rodando acabam junto.
 func drop_part(part: Chapter) -> void:
-	_spots = _spots.filter(func(s: Dictionary) -> bool: return s.action.get_object() != part)
+	var is_alive := func(s: Dictionary) -> bool: return s.action.get_object() != part
+	_spots = _spots.filter(is_alive)
+	_set_aside = _set_aside.filter(is_alive)
 	part.queue_free()
 
 
@@ -275,6 +287,24 @@ func quit() -> void:
 	if memory.has("name"):
 		remember()
 	get_tree().quit()
+
+
+## Volta ao menu. Conta como sair: ela sabe que você saiu e por quanto tempo.
+func leave_to_menu() -> void:
+	if memory.has("name"):
+		remember()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MENU)
+
+
+## Põe as opções em uso. Capítulo que mexer no campo de visão do jogador devolve
+## com isto.
+func apply_settings() -> void:
+	Settings.apply(get_window())
+	player.camera.fov = Settings.values.fov
+	# Texto maior precisa de mais largura, senão passa do pé da tela.
+	_thought.offset_left = 200.0 / pow(get_window().content_scale_factor, 2.0)
+	_thought.offset_right = -_thought.offset_left
 
 
 ## Deixa flags, relógio e casa como o começo pede e devolve o primeiro capítulo.
@@ -330,6 +360,8 @@ func _play_from(first: int) -> void:
 		var part := make_part(CHAPTERS[number - 1])
 		await part.play()
 		drop_part(part)
+		set_hint("")
+		resume_spots()
 	_finish()
 
 
@@ -343,6 +375,7 @@ func _save_checkpoint() -> void:
 
 func _finish() -> void:
 	memory.unfinished = false
+	memory.finished = true
 	memory.runs = int(memory.get("runs", 0)) + 1
 	memory.erase("chapter")
 	if flags.ending != "":
@@ -353,7 +386,7 @@ func _finish() -> void:
 	step = "fim"
 	ended = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	show_center(end_title + "\n\n[R] De novo     [Esc] Sair")
+	show_center(end_title + "\n\n[R] De novo     [Esc] Menu")
 
 
 # --- Pontos de interação ----------------------------------------------------
@@ -401,6 +434,27 @@ func spot_in_reach() -> Dictionary:
 			best = spot
 			best_facing = facing
 	return best
+
+
+## Guarda todos os pontos de agora: nenhum responde até resume_spots(). Os criados
+## no meio-tempo valem, e servem para uma cena com pontos só dela. Os esconderijos
+## dependem de can_hide.
+func suspend_spots() -> void:
+	if _spots_suspended:
+		return
+	_spots_suspended = true
+	_set_aside = _spots
+	_spots = []
+
+
+## Devolve os pontos guardados e tira os que nasceram depois. Sem nada guardado,
+## não faz nada. O fim de cada capítulo também chama.
+func resume_spots() -> void:
+	if not _spots_suspended:
+		return
+	_spots_suspended = false
+	_spots = _set_aside
+	_set_aside = []
 
 
 ## Prende o jogador numa cena: nenhum ponto responde e ele não anda.
@@ -630,6 +684,24 @@ func set_notes(text: String) -> void:
 	_notes.text = text
 
 
+## Dica embaixo da tela, no lugar das que o jogo mostra sozinho, até set_hint("").
+## Aparece também durante begin_scene(). O fim do capítulo limpa.
+func set_hint(text: String) -> void:
+	_fixed_hint = text
+
+
+## Leva a tela preta até [param alpha], de 0 a 1, em [param seconds] (await até
+## chegar). Uma chamada nova, close_eyes() ou open_eyes() toma o lugar desta.
+func fade(alpha: float, seconds: float) -> void:
+	_stop_opening()
+	if seconds <= 0.0:
+		black.color.a = alpha
+		return
+	_eyes_tween = create_tween()
+	_eyes_tween.tween_property(black, "color:a", alpha, seconds)
+	await wait(seconds)
+
+
 ## Tela preta na hora (os textos continuam à vista).
 func close_eyes() -> void:
 	_stop_opening()
@@ -799,9 +871,6 @@ func _setup_audio() -> void:
 		bus = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(bus, WORLD_BUS)
 		AudioServer.add_bus_effect(bus, AudioEffectLowPassFilter.new())
-		var limiter := AudioEffectHardLimiter.new()
-		limiter.ceiling_db = -3.0
-		AudioServer.add_bus_effect(0, limiter)
 	_low_pass = AudioServer.get_bus_effect(bus, 0)
 	_low_pass.cutoff_hz = 18000.0
 	for source: AudioStreamPlayer3D in [tv_sound, _knock, _echo, _ping]:

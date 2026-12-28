@@ -12,6 +12,8 @@ Siga também `~/projects/AGENTS.md`.
 - Móveis: igual, com `tools/blender/furniture.py`, que gera `assets/furniture/`.
   O resto da casa (lavanderia, cozinha, jardim, sapatos) sai de
   `tools/blender/props.py`, na mesma pasta e com as mesmas regras.
+  O que é de um capítulo só tem script próprio ali (`ritual.py`, `rounds.py`,
+  `night_2007.py`, `diary.py`).
   `scripts/furniture_import.gd` põe os materiais da casa; móvel novo precisa dele
   em `import_script/path` no `.glb.import`. O Godot não nota mudança só no
   `.import` nem nesse script: apague `.godot/imported/<móvel>.glb-*` e importe.
@@ -20,10 +22,13 @@ Siga também `~/projects/AGENTS.md`.
   `scripts/chapters/`. Antes de mexer num capítulo, leia "Como escrever um
   capítulo" em `docs/plano-jogo.md`.
 - Começar num capítulo: `godot --path . -- --chapter=3 --flag=swapped:true`
-  (memória de teste). Continuar do que foi salvo: `-- --continue`.
+  (memória de teste). Sem isso, abre o menu (`scripts/menu/`). Continuar do que foi salvo: `-- --continue`.
 - Testes: `godot --headless --path . --fixed-fps 60 --script tools/play/run.gd`
   joga tudo em segundos; `-- c3_its_turn:achado` joga só um ramo. Com janela e
   `--shots=<pasta>`, tira fotos: olhe as imagens, o teste não enxerga.
+  Com janela, `--fixed-fps 60` também acelera as fotos.
+- Exportar: `mkdir -p build/linux && godot --headless --path . --export-release Linux`
+  (precisa dos modelos de exportação do Godot instalados).
 - Todo apagão usa `blackout()` e devolve a luz com `set_mood()`. Espera é
   `game.wait()` ou `game.next_frame()`, que param na pausa.
 - História, regras e o que cada teste ensinou: `docs/historia.md` (spoilers).

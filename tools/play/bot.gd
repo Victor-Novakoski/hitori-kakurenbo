@@ -35,7 +35,8 @@ func play() -> void:
 ## Anota uma falha quando [param ok] é falso.
 func check(ok: bool, what: String) -> void:
 	if not ok:
-		failures.append("%s  (capítulo %d, passo %s)" % [what, game.chapter, game.step])
+		var where := "capítulo %d, passo %s" % [game.chapter, game.step] if is_instance_valid(game) else "fora do jogo"
+		failures.append("%s  (%s)" % [what, where])
 
 
 func secs(seconds: float) -> void:
@@ -122,7 +123,8 @@ func route(target: Vector3, stop := 0.25) -> bool:
 		return false
 	for i in path.size():
 		if not await walk(path[i], stop if i == path.size() - 1 else 0.15):
-			check(false, "travou em %s indo a %s" % [game.player.global_position, path[i]])
+			# Uma cena que começa no meio do caminho segura o jogador: não é travar.
+			check(game.busy, "travou em %s indo a %s" % [game.player.global_position, path[i]])
 			return false
 	return true
 

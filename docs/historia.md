@@ -162,7 +162,7 @@ contam história e precisam continuar coerentes:
   1. Passos chegam, a luz falha, e pegadas molhadas param nos pés do jogador.
      "achei você. agora é a minha vez de me esconder."
   2. No corredor que muda, nem passos atrás nem boneco. Ele fica à espera do nada.
-  3. No computador: "você não me procurou. de novo."
+  3. No computador: "dessa vez você me procurou. eu esperei." (nas rodadas 2 e 3 ele procura)
   4. As mãos digitam a pergunta de quem procura, *mou ii kai?*. No reflexo, o
      boneco está na cadeira, no lugar do jogador, e ela responde *mou ii yo*.
 - Quem se esconde segue a versão de antes, que termina em "achei você".
