@@ -76,8 +76,15 @@ func shot(name: String) -> void:
 		return
 	# A casa só é desenhada para a foto; neblina e brilho levam alguns quadros.
 	tree.root.disable_3d = false
+	var view := tree.root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view, true)
+	var cost := 0.0
 	for i in 12:
 		await RenderingServer.frame_post_draw
+		# Os primeiros quadros ainda montam sombras e materiais.
+		if i >= 6:
+			cost += RenderingServer.viewport_get_measured_render_time_gpu(view) / 6.0
+	print("quadro %5.1f ms  %02d_%s" % [cost, shot_count, name])
 	tree.root.get_texture().get_image().save_png("%s/%02d_%s.png" % [shots, shot_count, name])
 	tree.root.disable_3d = true
 	shot_count += 1
