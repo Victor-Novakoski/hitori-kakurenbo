@@ -312,6 +312,17 @@ def ritual_doll(materials):
     return pieces
 
 
+def empty_doll(materials):
+    """O mesmo boneco antes do arroz e da linha, para a mesa de costura da casa."""
+    pieces = [p for p in ritual_doll(materials) if p.type == "MESH" and p.name.split(".")[0] in ("Doll", "Tear", "Face")]
+    for piece in pieces:
+        piece.shape_key_clear()
+        for i, material in enumerate(piece.data.materials):
+            if material.name == "RawCloth":
+                piece.data.materials[i] = materials["Cloth"]
+    return pieces
+
+
 def grain(kit, spot, rng):
     a, tilt = rng.uniform(0, math.pi), rng.uniform(-.5, .5)
     along = Vector((math.cos(a), math.sin(a), tilt)) * .0029
@@ -646,7 +657,7 @@ def main():
     materials = make_materials()
     tint_skin(materials["Skin"])
     only = ARGS[1:]
-    for build in (ritual_doll, ritual_nail, ritual_kerchief, ritual_scissors, ritual_sack, ritual_box, ritual_hand_flat, ritual_hand_needle):
+    for build in (ritual_doll, empty_doll, ritual_nail, ritual_kerchief, ritual_scissors, ritual_sack, ritual_box, ritual_hand_flat, ritual_hand_needle):
         name = build.__name__
         if only and name not in only:
             continue

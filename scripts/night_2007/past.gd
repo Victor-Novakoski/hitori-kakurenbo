@@ -3,6 +3,7 @@ extends Node3D
 ## change(), e restore() devolve como estava. O que só existe em 2007 é filho daqui.
 
 const Sounds := preload("res://scripts/sound/night_2007.gd")
+const StuffedDoll := preload("res://scripts/night_2007/stuffed_doll.gd")
 const DOOR := Vector3(-2.6, 0.0, 8.27)
 ## O vão com a porta aberta, do lado da folha que corre.
 const DOORWAY := Vector3(-2.215, 0.0, 8.27)
@@ -20,6 +21,8 @@ var game: Game
 ## Quantas coisas da casa já se calaram, até QUIETEST.
 var quiet := 0
 var your_shoes: Node3D
+## O boneco na mesa de costura.
+var doll := StuffedDoll.new()
 
 var _kept: Array[Array] = []
 var _fades: Array[Tween] = []
@@ -194,7 +197,11 @@ func _clean_house() -> void:
 	for item in GONE:
 		change(_house.get_node(item), "visible", false)
 	change(_house.get_node("KidsFuton"), "visible", true)
-	change(_house.get_node("ItemDoll"), "visible", true)
+	# O boneco da mesa ainda está cheio; o murcho é o de hoje.
+	var table: Node3D = _house.get_node("ItemDoll")
+	change(table, "visible", false)
+	add_child(doll)
+	doll.global_transform = table.global_transform
 	change(_light("Tv"), "visible", false)
 	change(game.tv_sound, "volume_db", -14.0)
 	change(game.tv_sound, "playing", false)

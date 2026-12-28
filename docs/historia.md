@@ -190,6 +190,16 @@ Proposta, ainda sem decisão: medir o medo com quem nunca jogou.
   tesoura, linha do braço de pé no ar: tudo isso ele viu na primeira vez.
 - **Fechar no meio não pode custar o capítulo.** As rodadas 2 e 3 também salvam.
 
+**Segunda partida (28/12/2026):**
+- **Sem a lista ele se perdeu um pouco, "mas isso foi bom".** A lista não volta. No lugar,
+  mais sons puxam pela curiosidade e pelo medo: um armário que range na hora de se
+  esconder, folhas virando na sala acesa, o sapato dela batendo no chão. O chamado cresce
+  para quem demora e se cala quando se chega perto.
+- **Gente de perto pede modelo de gente.** A irmã, a boneca de 2007 e quem joga foram
+  refeitos. No armário dos olhos do boneco, vê-se alguém com a mão na boca.
+- **O que some, some junto.** Os pontos da boneca de 2007 ficavam no ar depois dela.
+- **Quem viu um final quer os outros.** O menu tem "Finais", com uma pista para cada um.
+
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
 Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código

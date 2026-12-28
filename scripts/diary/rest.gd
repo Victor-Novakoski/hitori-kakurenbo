@@ -30,8 +30,8 @@ func play() -> void:
 		game.tv_sound.volume_db = -60.0
 		game.tv_sound.play()
 	create_tween().tween_property(game.tv_sound, "volume_db", -13.0, 3.0)
-	# De longe só se ouve o chiado, e é ele que chama.
-	game.call_from(lamp.global_position, Callable(), "A TV voltou a chiar.\nTem uma luz acesa naquela sala.")
+	# De longe se ouve o chiado e, na luz, folhas que alguém vira.
+	game.call_from(lamp.global_position, DiarySound.paper, "A TV voltou a chiar.\nTem uma luz acesa naquela sala.")
 	game.add_spot("respiro", lamp.global_position + Vector3.UP * 0.1, "Apagar a luz e continuar", game.remove_spot.bind("respiro"))
 	_stay()
 	while await game.spot_used != "respiro":

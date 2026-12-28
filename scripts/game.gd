@@ -67,6 +67,10 @@ const LIGHT := {
 }
 const REACH := 1.5
 const WORLD_BUS := "World"
+## A esta distância, em metros, o que chama em call_from() se cala.
+const CALL_HUSH := 1.8
+## Quanto o chamado cresce para quem não vai, em dB.
+const CALL_LOUDER := 6.0
 ## Segundos sem avançar até call_from() lembrar o jogador.
 const REMIND_AFTER := 32.0
 ## Minutos da história entre as 3h e as 5h.
@@ -720,28 +724,46 @@ func set_notes(text: String) -> void:
 
 ## Chama o jogador até [param at] com [param sound] (função que devolve um som; vazia,
 ## não toca nada), a cada [param every] segundos. Quem demora ouve o pensamento
-## [param hint]. Vale até set_notes("") ou outro chamado. Não precisa de await.
+## [param hint]. O som cresce para quem demora e se cala para quem chega perto: o
+## que estava ali parou de mexer. Vale até set_notes("") ou outro chamado. Não
+## precisa de await.
 func call_from(at: Vector3, sound: Callable, hint := "", every := 7.0, volume := -4.0) -> void:
 	set_notes("")
 	reminder = hint
 	var turn := _call_turn
 	var until_sound := 2.0
 	var until_reminder := REMIND_AFTER
+	var louder := 0.0
 	while turn == _call_turn:
 		await next_frame()
 		if turn != _call_turn:
 			return
-		if busy or seated:
+		if busy or seated or player.is_hidden:
 			continue
 		var delta := get_process_delta_time()
 		until_sound -= delta
 		until_reminder -= delta
 		if until_sound <= 0.0 and sound.is_valid():
 			until_sound = every
-			play_at(sound.call(), at, volume, 6.0)
+			var away := Vector2(at.x - player.global_position.x, at.z - player.global_position.z).length()
+			if away > CALL_HUSH:
+				play_at(sound.call(), at, volume + louder, 6.0)
+				louder = minf(louder + 1.0, CALL_LOUDER)
 		if until_reminder <= 0.0 and not hint.is_empty() and _thought.modulate.a < 0.05:
 			until_reminder = REMIND_AFTER * 1.5
 			think(hint, 5.5)
+
+
+## Chama para um esconderijo: a porta do armário mais perto range sozinha, menos a de
+## [param except]. Os fechados com linha estão longe demais para serem escolhidos.
+func call_to_hide(hint: String, except: Marker3D = null) -> void:
+	var best := Vector3.INF
+	for spot: Marker3D in hideouts.get_children():
+		var front: Vector3 = spot.get_node("Front").global_position
+		var is_better := front.distance_to(player.global_position) < best.distance_to(player.global_position)
+		if spot != except and spot.name != "TubSpot" and is_better:
+			best = front
+	call_from(best + Vector3.UP, DollEyesSound.wood_creak, hint, 8.0, -7.0)
 
 
 ## Dica embaixo da tela, no lugar das que o jogo mostra sozinho, até set_hint("").

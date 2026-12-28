@@ -8,6 +8,14 @@ const TITLE := "Mou ii kai?"
 const GAME := "res://scenes/game.tscn"
 ## Capítulo do encerramento, em Game.CHAPTERS.
 const ENDING_CHAPTER := 6
+## Uma pista para cada final que falta, sem dizer o que acontece nele.
+const ENDING_HINTS := {
+	"won": "O sal na boca, e a mesma frase três vezes.",
+	"burned": "Quem vence ainda pode voltar por ele. No jardim tem fogo.",
+	"swapped_place": "Dentro dele há uma unha. Podia ser a sua.",
+	"too_late": "Às cinco horas a noite acaba, com ou sem você.",
+	"unplayed": "Seis folhas, a linha desfeita, e o sal guardado.\nEla tem um nome.",
+}
 
 ## A linha de comando vale uma vez: voltar do jogo ao menu não a repete.
 static var _read_arguments := false
@@ -78,8 +86,27 @@ func _home() -> void:
 	page.add_item("Começar", _start_or_ask.bind("Começar do início?", {"new_game": true}))
 	if can_replay_ending(memory):
 		page.add_item("Voltar ao encerramento", _start_or_ask.bind("Voltar ao encerramento?", {"resume": ENDING_CHAPTER}))
+	if not memory.get("endings", []).is_empty():
+		page.add_item("Finais", _endings)
 	page.add_item("Opções", screen.open_options.bind(_home))
 	page.add_item("Sair", get_tree().quit)
+	screen.open(page)
+
+
+## Os finais já vistos, com a frase que os fechou, e uma pista para os outros.
+func _endings() -> void:
+	var seen: Array = memory.endings
+	var last_words: Dictionary = load("res://scripts/chapters/c6_ending.gd").LAST_WORDS
+	var page := MenuPage.new()
+	page.on_back = _home
+	page.add_title("Finais: %d de %d" % [seen.size(), ENDING_HINTS.size()])
+	for id: String in ENDING_HINTS:
+		page.add_text(last_words[id] if id in seen else ENDING_HINTS[id], 19, 1.0 if id in seen else 0.5)
+		page.add_gap(4)
+	page.add_gap(10)
+	if can_replay_ending(memory):
+		page.add_item("Voltar ao encerramento", _start_or_ask.bind("Voltar ao encerramento?", {"resume": ENDING_CHAPTER}))
+	page.add_item("Voltar", _home)
 	screen.open(page)
 
 

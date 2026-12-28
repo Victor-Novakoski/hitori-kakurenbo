@@ -268,6 +268,14 @@ func _ending() -> void:
 	check(_items() == ["Começar", "Voltar ao encerramento", "Opções", "Sair"], "menu depois do final: %s" % [_items()])
 	await secs(1.5)
 	await shot("depois_do_final")
+	await _go_to_menu({"name": "Bia", "saves": {"6": saved}, "runs": 1, "finished": true, "endings": ["swapped_place"]})
+	await _press("Finais")
+	check(_items() == ["Voltar ao encerramento", "Voltar"], "a página dos finais: %s" % [_items()])
+	await secs(1.5)
+	await shot("finais")
+	await tap(KEY_ESCAPE)
+	check("Finais" in _items(), "Esc volta da página dos finais")
+	await _press("Finais")
 	await _press("Voltar ao encerramento")
 	await _wait_game()
 	check(game.chapter == 6 and game.flags.swapped and game.flags.stabs == 2 and game.flags.pages == ["luz"], "recomeça do capítulo 6 com as escolhas: %d %s" % [game.chapter, game.flags])
@@ -284,6 +292,7 @@ func _ending() -> void:
 
 ## O que o núcleo oferece aos capítulos: dica, tela preta e pontos suspensos.
 func _services() -> void:
+	await _check_calls()
 	game.set_hint("[E] Segurar")
 	game.begin_scene()
 	await secs(0.1)
@@ -402,3 +411,20 @@ func _check_settings(wanted: Dictionary, when: String) -> void:
 	for key: String in wanted:
 		var value: Variant = Settings.values[key]
 		check(typeof(value) == typeof(wanted[key]) and (absf(value - wanted[key]) < 0.001 if value is float else value == wanted[key]), "opção %s %s: %s, não %s" % [key, when, value, wanted[key]])
+
+
+## O chamado toca de longe, cresce para quem não vai e se cala para quem chega.
+func _check_calls() -> void:
+	var at := game.player.global_position + Vector3(6.0, 1.0, 0.0)
+	var heard := func() -> Array:
+		return game.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer3D and (n as Node3D).global_position.is_equal_approx(at))
+	game.call_from(at, Sfx.knock, "", 1.0, -20.0)
+	await until(func() -> bool: return not heard.call().is_empty(), 4.0, "o chamado tocar")
+	await until(func() -> bool: return heard.call().any(func(n: AudioStreamPlayer3D) -> bool: return n.volume_db > -18.5), 6.0, "o chamado crescer")
+	game.player.global_position.x = at.x - 1.0
+	# O teste anda mais depressa que o som: só contam os que nascerem daqui em diante.
+	for old: Node in heard.call():
+		old.free()
+	await secs(2.0)
+	check(heard.call().is_empty(), "de perto, o chamado se cala")
+	game.set_notes("")
