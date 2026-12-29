@@ -86,9 +86,13 @@ termina no banho. Só acontece depois da primeira rodada, quando já se aprendeu
 - **Passou, a porta se fecha** quando você não está olhando. Abrir de novo dá em outro cômodo.
 - **Oito portas.** Cada uma conta, inclusive voltar; a oitava é o banho. Não há beco nem
   jeito de ficar preso. Quem para ouve batidas atrás de uma porta.
-- **Cresce a cada porta**, com o que já existe nas mesmas vezes: passos atrás (2), sapatos
-  em fila (3), o seu nome no papel (4), arroz e "eu não me chamo..." (5), o boneco parado
+- **Cresce a cada porta**, com o que já existe nas mesmas vezes: passos atrás (2), pegadas
+  molhadas (3), o seu nome no papel (4), arroz e "eu não me chamo..." (5), o boneco parado
   (6). Desde a 3ª, menos luz e os cantos dos tatames juntos; na 7ª, nenhum som.
+- **Pegadas molhadas no lugar dos sapatos** (ideia do victor, 29/12/2026): pés pequenos e
+  descalços, que atravessam o cômodo e passam por baixo da porta fechada. Voltam mais
+  frescas na 7ª, e no banho acabam na borda da banheira. Usar `wet_foot_left` e `_right`,
+  que já existem. Nada explica: quem joga liga uma coisa à outra só no fim.
 - **No banho**, a banheira cheia, como no começo. A luz falha, e a casa volta ao normal com
   você ainda no banho.
 
