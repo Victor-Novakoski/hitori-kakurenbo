@@ -3,7 +3,7 @@ extends Node
 ## A casa viva: vento, relógio, geladeira, madeira e um grilo, cada um no seu lugar;
 ## o som dos passos do jogador conforme o chão; e o eco de cada cômodo.
 ##
-## Ela se cala antes da tensão, e o silêncio é o aviso: escondido, no corredor que
+## Ela se cala antes da tensão, e o silêncio é o aviso: escondido, com a casa que
 ## muda, com o boneco por perto, no apagão ou quando o capítulo baixa o zumbido
 ## (game.drone). Depois do capítulo 3 não volta mais.
 

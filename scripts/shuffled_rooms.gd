@@ -389,7 +389,7 @@ func _copy(item: Node3D, room: Room) -> void:
 		if box.size != Vector3.ZERO:
 			_add_body(room.node, box, item.collision_layer)
 		return
-	if item.name in ["Hideouts", "Places", "Maze", "Lights"] or not room.area.grow(0.04).has_point(_flat(item.position)):
+	if item.name in ["Hideouts", "Places", "Lights"] or not room.area.grow(0.04).has_point(_flat(item.position)):
 		return
 	var copy := item.duplicate() as Node3D
 	room.node.add_child(copy)

@@ -1,5 +1,5 @@
 extends "res://scripts/night_2007/past.gd"
-## A porta da frente aberta e a rua, no presente: a mesma parede e o mesmo quintal
+## A porta da frente aberta e a rua, no presente: o mesmo quintal
 ## da noite de 2007, com as casas do outro lado. Tudo volta com restore().
 
 
@@ -12,7 +12,7 @@ var _screens: Array[AudioStreamPlayer3D] = []
 
 func stage() -> void:
 	change(_house.get_node("FrontDoorModel"), "visible", false)
-	_open_front_wall()
+	_open_front_door()
 	var street := put("ending_street", game.house.at("front_door", Vector3(-0.35, 0.0, -6.03)), game.house.facing("front_door"))
 	_windows = ShaderMaterial.new()
 	_windows.shader = load("res://scripts/endings/window.gdshader")

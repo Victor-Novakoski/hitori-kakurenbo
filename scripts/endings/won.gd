@@ -37,7 +37,6 @@ var _drip := true
 var _lamp := SpotLight3D.new()
 ## A borda da banheira, no referencial dela.
 var _rim := Vector3.ZERO
-var _scale := 1.0
 
 
 func play() -> void:
@@ -51,7 +50,6 @@ func play() -> void:
 	_tub.rotation.y = game.house.facing("tub")
 	add_child(_tub)
 	_rim = _tub.to_local(game.house.at("tub_rim")) + ABOVE_RIM
-	_scale = 1.0 if game.house.rooms.is_empty() else NARROW
 	_light_the_rim()
 	_hint = game.get_node("Ui/Hint").duplicate()
 	game.ui.add_child(_hint)
@@ -201,8 +199,8 @@ func _third() -> void:
 	game.step = "letra_dela"
 	var hers := _new_line(2, "")
 	# Ao lado da sua mão, que ficou onde estava.
-	hers.position.x += 0.165 * _scale
-	hers.scale = Vector3.ONE * SIZE * 1.15 * _scale
+	hers.position.x += 0.165 * NARROW
+	hers.scale = Vector3.ONE * SIZE * 1.15 * NARROW
 	await hers.write_to(hers.count(), 1.45)
 	await game.wait(1.0)
 	game.say("[font_size=24]eu venci[/font_size]")
@@ -249,10 +247,8 @@ func _ripple() -> void:
 		ring.material_override = shine
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_tub.add_child(ring)
-		ring.position = Vector3(at.x, _tub.to_local(game.house.at("tub_water")).y + 0.012, at.z)
-		# No ofurô, os anéis não passam das tábuas.
-		if not game.house.rooms.is_empty():
-			ring.position = Vector3(clampf(at.x, -0.2, 0.2), ring.position.y, clampf(at.z, -0.08, 0.08))
+		# Os anéis não passam das tábuas do ofurô.
+		ring.position = Vector3(clampf(at.x, -0.2, 0.2), _tub.to_local(game.house.at("tub_water")).y + 0.012, clampf(at.z, -0.08, 0.08))
 		ring.scale = Vector3(0.05, 0.05, 0.05)
 		var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 		tween.tween_property(ring, "scale", Vector3(0.30, 0.05, 0.30), 3.4)
@@ -292,13 +288,13 @@ func _new_line(turn: int, text: String) -> Handwriting:
 	var line := Handwriting.new()
 	_tub.add_child(line)
 	line.compose(text, HERS if text.is_empty() else YOURS)
-	line.basis = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * SIZE * _scale)
-	line.position = _rim + Vector3(STARTS[turn] * _scale, 0.0, 0.0)
+	line.basis = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * SIZE * NARROW)
+	line.position = _rim + Vector3(STARTS[turn] * NARROW, 0.0, 0.0)
 	return line
 
 
 func _middle(turn: int) -> Vector3:
-	return Vector3((STARTS[turn] + 0.2) * _scale, _rim.y, _rim.z - 0.09)
+	return Vector3((STARTS[turn] + 0.2) * NARROW, _rim.y, _rim.z - 0.09)
 
 
 ## O corpo anda e a cabeça já aponta para onde ele vai parar.

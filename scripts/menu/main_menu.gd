@@ -17,11 +17,6 @@ const ENDING_HINTS := {
 	"unplayed": "Seis folhas, a linha desfeita, e o sal guardado.\nEla tem um nome.",
 }
 
-## A câmera na casa japonesa, medida do lugar "garden", e quanto ela vira.
-const NEW_CAMERA := Vector3(1.0, 1.7, 3.0)
-const NEW_TARGET := Vector3(-1.5, 1.7, -4.3)
-const NEW_TURN := 0.4
-
 ## A linha de comando vale uma vez: voltar do jogo ao menu não a repete.
 static var _read_arguments := false
 
@@ -61,30 +56,8 @@ func _ready() -> void:
 	create_tween().tween_property(_black, "color:a", 0.0, 1.5)
 
 
-## Troca a casa da cena pela japonesa, com --house=new, e põe a câmera no jardim dela.
-## Sai com a casa antiga.
-func _use_new_house() -> void:
-	var old: ChangingHouse = $House
-	var new: ChangingHouse = (load(Game.NEW_HOUSE) as PackedScene).instantiate()
-	var index := old.get_index()
-	remove_child(old)
-	old.free()
-	add_child(new)
-	move_child(new, index)
-	# A lua do céu fica de onde vem a luz.
-	var sky: ShaderMaterial = $WorldEnvironment.environment.sky.sky_material
-	sky.set_shader_parameter("moon_direction", (new.get_node("Lights/Moon") as Node3D).basis.z)
-	var camera: Camera3D = $Camera
-	camera.position = new.at("garden", NEW_CAMERA)
-	camera.look_at(new.at("garden", NEW_TARGET))
-	# Vira para a esquerda: a casa fica do lado livre do texto.
-	camera.rotate_y(NEW_TURN)
-
-
 ## A casa segura do começo, um pouco mais escura e sem nada do ritual.
 func _light_house() -> void:
-	if "--house=new" in OS.get_cmdline_user_args():
-		_use_new_house()
 	for light: Light3D in $House/Lights.get_children():
 		light.light_energy *= 2.4
 	$House/Lights/Tv.visible = false

@@ -62,8 +62,8 @@ const LOOSE := {
 	"bath": [Rect2(8, -3, 3, 2), [[2, 8.55, 0.9]], []],
 }
 
-## Luzes: nome -> [x, y, alcance]. As de papel no teto. Os nomes são os da casa antiga;
-## Hall-1 e Hall1 são as passagens, que ela tinha na varanda.
+## Luzes: nome -> [x, y, alcance]. As de papel no teto. Hall-1 é a sala
+## de receber, e Hall1, o vestiário.
 const LAMPS := {
 	"Genkan": [3.0, -5.0, 3.5], "Hall-1": [3.0, -2.4, 4.0], "Study": [0.5, -4.5, 4.5], "Parents": [0.0, -1.5, 5.0],
 	"Family": [5.5, -1.5, 4.5], "Kitchen": [6.0, -4.4, 5.0], "Sewing": [9.5, -4.5, 4.5], "Store": [12.0, -4.5, 3.5],
@@ -71,7 +71,7 @@ const LAMPS := {
 	"Kids": [10.0, 2.0, 5.5], "Laundry": [13.0, 1.25, 3.0], "ToiletEast": [14.8, 2.5, 2.0], "ToiletWest": [-1.75, 5.7, 2.5],
 }
 
-## Lugares com nome, os mesmos de PLACES em build_scenes.gd: nome -> [x, y, giro, altura].
+## Lugares com nome (ver at() em scripts/changing_house.gd): nome -> [x, y, giro, altura].
 ## O giro é o do móvel: +z sai dele para dentro do cômodo; o das portas aponta para o
 ## cômodo que a porta tem no nome.
 const PLACES := {
@@ -156,8 +156,6 @@ func build() -> Node3D:
 	for furnish: Callable in [_genkan, _hall, _study, _parents, _family, _kitchen, _sewing, _store, _bath, _guest, _altar, _kids, _laundry, _toilets]:
 		furnish.call()
 	_make_lights()
-	# O labirinto da casa antiga não existe aqui: quem muda são os cômodos.
-	_group("Maze")
 	_make_places()
 	_own(root)
 	return root

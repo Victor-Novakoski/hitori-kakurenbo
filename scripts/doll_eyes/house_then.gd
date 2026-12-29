@@ -1,8 +1,7 @@
 class_name HouseThen
 extends Node3D
-## A casa entre abril de 2007 e hoje, como ela a viu. Cada quina virada (na casa japonesa,
-## cada parte da casa em que ela entra) leva a casa um
-## tempo adiante, com turn_year(): uma mudança que se nota e outra que quase não.
+## A casa entre abril de 2007 e hoje, como ela a viu. Cada parte da casa em que ela entra leva a
+## casa um tempo adiante, com turn_year(): uma mudança que se nota e outra que quase não.
 ## Nada muda à vista: o que está sendo olhado espera em later().
 ## Tudo o que muda na casa e no jogo passa por change(), e restore() devolve como estava.
 ## O que só existe nestes anos é filho daqui.
@@ -13,6 +12,8 @@ const DOLL_EYES := 0.8
 const DOLL_SPEED := 1.55
 ## Meio e giro de cada desenho na parede, como em tools/blender/props.py.
 const DRAWINGS: Array[Vector3] = [Vector3(-0.50, 1.10, 0.04), Vector3(-0.17, 1.16, -0.05), Vector3(0.17, 1.09, 0.02), Vector3(0.50, 1.13, -0.09)]
+## Onde fica a caixa dos desenhos: a escrivaninha ocupa o lado esquerdo.
+const DRAWINGS_BOX := Vector3(0.4, 0.0, 0.265)
 ## O que ainda não estava na casa em abril de 2007.
 const NOT_YET: Array[String] = ["ShoesMan", "ShoesWoman", "Clothesline", "Knife", "ItemDoll", "ItemRice", "ItemThread", "AltarModel", "TvScreen", "ComputerScreen", "ComputerLight", "GuestFuton"]
 ## Peças que têm a colisão à parte.
@@ -24,21 +25,14 @@ const BODIES := {
 ## Vai de quente a fria, e cada vez com menos cômodos: a luz acesa é para onde ir.
 const LIGHTS := {
 	"night": [2.4, 0.95, Color(0.33, 0.38, 0.54), {"Kids": 0.9, "Genkan": 0.35, "Altar": 0.3}],
-	"home": [3.6, 0.95, Color(0.52, 0.42, 0.33), {"Kitchen": 1.0, "Bath": 1.0, "Kids": 1.0, "Parents": 1.0, "Store": 0.8, "Altar": 0.7, "Genkan": 1.3, "Study": 0.8, "Guest": 0.8, "Sewing": 1.0, "Laundry": 0.8}],
+	"home": [3.6, 0.95, Color(0.52, 0.42, 0.33), {"Kitchen": 1.0, "Bath": 1.0, "Kids": 1.0, "Parents": 1.0, "Store": 0.8, "Altar": 0.7, "AltarRoom": 0.7, "Family": 1.0, "Genkan": 1.3, "Study": 0.8, "Guest": 0.8, "Sewing": 1.0, "Laundry": 0.8}],
 	"summer": [3.2, 0.9, Color(0.46, 0.42, 0.36), {"Sewing": 1.5, "Genkan": 0.8, "Kitchen": 0.7, "Parents": 1.0, "Altar": 0.5, "Bath": 0.4}],
 	"autumn": [2.8, 0.85, Color(0.38, 0.40, 0.42), {"Kitchen": 1.3, "Laundry": 1.1, "Parents": 1.0, "Altar": 0.4, "Bath": 0.35}],
 	"winter": [2.5, 0.9, Color(0.36, 0.41, 0.52), {"Kids": 1.0, "Parents": 1.0, "Kitchen": 0.3, "Bath": 0.35}],
-	"years": [2.0, 0.85, Color(0.34, 0.38, 0.47), {"Altar": 1.3, "Genkan": 0.35}],
-	"empty": [1.5, 1.0, Color(0.29, 0.34, 0.46), {"Guest": 0.35}],
+	"years": [2.0, 0.85, Color(0.34, 0.38, 0.47), {"Altar": 1.3, "AltarRoom": 0.8, "Genkan": 0.35}],
+	"empty": [1.5, 1.0, Color(0.29, 0.34, 0.46), {"Family": 0.35}],
 	"nobody": [1.1, 0.95, Color(0.25, 0.31, 0.44), {}],
 	"today": [0.7, 1.0, Color(0.27, 0.34, 0.48), {"Altar": 0.5}],
-}
-## O que muda nas luzes da casa japonesa: nela a sala e o altar têm lâmpada própria, e o
-## armário das visitas fica na sala.
-const NEW_HOUSE_LAMPS := {
-	"home": {"Family": 1.0, "AltarRoom": 0.7},
-	"years": {"AltarRoom": 0.8},
-	"empty": {"Guest": 0.0, "Family": 0.35},
 }
 
 var game: Game
@@ -75,10 +69,6 @@ func _process(_delta: float) -> void:
 
 
 # --- Mudar e devolver ----------------------------------------------------------
-
-func is_new_house() -> bool:
-	return not game.house.rooms.is_empty()
-
 
 ## Muda [param property] de [param object], guardando o valor para restore().
 func change(object: Object, property: StringName, value: Variant, list := _kept) -> void:
@@ -124,9 +114,8 @@ func is_seen(point: Vector3) -> bool:
 	return game.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
-## Espera (await) o jogador chegar a outra parte da casa: uma quina depois, pela varanda
-## ou pelos cômodos. Na japonesa as partes são frente, fundos, banho, salas do sul e
-## varanda.
+## Espera (await) o jogador chegar a outra parte da casa: frente, fundos, banho, salas do sul
+## ou varanda.
 func next_corner() -> void:
 	var start := _wing()
 	while _wing() in [-1, start]:
@@ -155,9 +144,6 @@ func stage() -> void:
 	_show_item("KidsFuton")
 	put("futon", "futon", _second_futon(0.0, -0.05), game.house.facing("kids_futon", -0.06))
 	_put_door("door_kids", "door_kids_parents", -1.0)
-	# Na casa japonesa é a única porta do quarto deles: só se fecha quando eles chegam.
-	if not is_new_house():
-		_put_door("door_hall", "door_parents", -1.0)
 	_own_lamps()
 	_outside.unit_size = 6.0
 	_outside.bus = Game.WORLD_BUS
@@ -173,15 +159,14 @@ func stage() -> void:
 ## Eles chegaram. Tudo se acende, e a porta do quarto deles se fecha.
 func parents_home() -> void:
 	set_lights("home", 0.0)
-	if is_new_house():
-		_put_door("door_hall", "door_parents", -1.0)
+	_put_door("door_hall", "door_parents", -1.0)
 	_light_under("door_kids", true)
 	_light_under("door_hall", true)
 	put("man", "shoes_man", game.house.at("step", Vector3(-0.58, 0.0, 0.48)), game.house.facing("step", 1.15 - PI))
 	put("woman", "shoes_woman", game.house.at("step", Vector3(0.45, 0.0, 0.62)), game.house.facing("step", PI - 0.5))
 
 
-## Uma quina virada: [param year] é a chave de LIGHTS.
+## Outra parte da casa: [param year] é a chave de LIGHTS.
 func turn_year(year: String) -> void:
 	set_lights(year, 5.0)
 	match year:
@@ -248,7 +233,7 @@ func set_lights(year: String, seconds: float) -> void:
 		_light_tween.tween_property(game, "ambient_light", look[1], seconds)
 		_light_tween.tween_property(_environment(), "ambient_light_color", look[2], seconds)
 	arms.dim(0.05 + 0.13 * look[1])
-	var powers: Dictionary = look[3].merged(NEW_HOUSE_LAMPS.get(year, {}), true) if is_new_house() else look[3]
+	var powers: Dictionary = look[3]
 	for lamp: String in _lamps:
 		var power: float = powers.get(lamp, 0.0)
 		if seconds <= 0.0:
@@ -410,7 +395,7 @@ func drawing_sheet(number: int) -> MeshInstance3D:
 
 
 func _drawing_points() -> Array[Vector3]:
-	var points: Array[Vector3] = [game.house.at("drawings", _drawings_box() + Vector3(0.0, 0.3, 0.02))]
+	var points: Array[Vector3] = [game.house.at("drawings", DRAWINGS_BOX + Vector3(0.0, 0.3, 0.02))]
 	for spot in DRAWINGS:
 		points.append(game.house.at("drawings", Vector3(spot.x, spot.y, 0.03)))
 	return points
@@ -424,7 +409,7 @@ func _take_drawings_down() -> void:
 	wall.position = game.house.at("drawings")
 	wall.rotation.y = game.house.facing("drawings")
 	_things.drawings = wall
-	var box := put("drawings_box", "carton", game.house.at("drawings", _drawings_box()), game.house.facing("drawings", 0.2 - PI / 2.0), 0.75)
+	var box := put("drawings_box", "carton", game.house.at("drawings", DRAWINGS_BOX), game.house.facing("drawings", 0.2 - PI / 2.0), 0.75)
 	_sheets.clear()
 	for i in DRAWINGS.size():
 		var sheet := drawing_sheet(i)
@@ -437,11 +422,6 @@ func _take_drawings_down() -> void:
 	box.add_child(loose)
 	loose.position = Vector3(0.02, 0.515, 0.03)
 	loose.rotation = Vector3(-PI / 2.0 + 0.03, 0.0, 0.5)
-
-
-## Onde fica a caixa dos desenhos. Na japonesa, a escrivaninha ocupa o lado esquerdo.
-func _drawings_box() -> Vector3:
-	return Vector3(0.4, 0.0, 0.265) if is_new_house() else Vector3(-0.77, 0.0, 0.265)
 
 
 ## O pai entra no altar. O outro retrato fica deitado na almofada.
@@ -460,10 +440,8 @@ func _put_boxes() -> void:
 	var group := Node3D.new()
 	add_child(group)
 	_things.boxes = group
-	# Na casa japonesa o quarto é menor: empilhadas no canto, fora da passagem.
-	var spots: Array[Vector3] = [Vector3(1.05, 0.0, 1.75), Vector3(1.58, 0.0, 1.7), Vector3(1.3, 0.5, 1.73)]
-	if is_new_house():
-		spots = [Vector3(0.4, 0.0, 1.32), Vector3(0.4, 0.0, 0.8), Vector3(0.4, 0.5, 1.06)]
+	# Empilhadas no canto, fora da passagem.
+	var spots: Array[Vector3] = [Vector3(0.4, 0.0, 1.32), Vector3(0.4, 0.0, 0.8), Vector3(0.4, 0.5, 1.06)]
 	for entry: Array in [["carton", spots[0], 0.1], ["carton", spots[1], -0.12], ["crate", spots[2], 0.3]]:
 		var box: Node3D = load("res://assets/furniture/%s.glb" % entry[0]).instantiate()
 		group.add_child(box)
@@ -473,14 +451,12 @@ func _put_boxes() -> void:
 
 
 func _box_points() -> Array[Vector3]:
-	if is_new_house():
-		return [game.house.at("guest_room", Vector3(0.4, 0.3, 1.3)), game.house.at("guest_room", Vector3(0.4, 0.7, 0.8))]
-	return [game.house.at("guest_room", Vector3(1.1, 0.3, 1.7)), game.house.at("guest_room", Vector3(1.5, 0.7, 1.4))]
+	return [game.house.at("guest_room", Vector3(0.4, 0.3, 1.3)), game.house.at("guest_room", Vector3(0.4, 0.7, 0.8))]
 
 
-## O futon do outro filho, ao lado do dela. Na japonesa, do lado esquerdo não há armário.
+## O futon do outro filho, ao lado do dela, do lado em que não há armário.
 func _second_futon(height: float, along: float) -> Vector3:
-	return game.house.at("kids_futon", Vector3(-1.15 if is_new_house() else 1.15, height, along))
+	return game.house.at("kids_futon", Vector3(-1.15, height, along))
 
 
 func _turn_tv_off() -> void:
@@ -568,17 +544,12 @@ func _become_the_doll() -> void:
 	player.camera.add_child(arms)
 
 
-## Tira da casa o que os capítulos puseram: o corredor sem fim, o arroz, os escritos.
+## Tira da casa o que os capítulos puseram: o arroz, os escritos.
 func _undo_tonight() -> void:
-	var maze: Node3D = _house.get_node("Maze")
 	change(_house, "changed", false)
-	change(maze, "visible", false)
-	for wall in maze.get_children():
-		change(wall.get_node("Body"), "collision_layer", 0)
 	for holder: Node in [game, _house]:
 		for node in holder.get_children():
-			# A casa japonesa também é posta em tempo de jogo: ela fica.
-			if node is Node3D and node.owner == null and node not in [self, _house] and node is not AudioStreamPlayer3D:
+			if node is Node3D and node.owner == null and node != self and node is not AudioStreamPlayer3D:
 				change(node, "visible", false)
 
 

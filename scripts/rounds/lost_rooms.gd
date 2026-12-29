@@ -1,6 +1,6 @@
 class_name LostRooms
 extends Round
-## Entre a primeira e a segunda rodada, na casa japonesa: os cômodos trocam de lugar.
+## Entre a primeira e a segunda rodada, os cômodos trocam de lugar.
 ## Oito portas, e a última dá no banho, onde tudo começou. Cresce a cada porta: passos
 ## atrás, pegadas, o nome de quem joga, arroz, o boneco parado, nenhum som. Quem para
 ## ouve batidas atrás de uma porta. O mecanismo é ShuffledRooms.
@@ -37,7 +37,7 @@ func play() -> void:
 	add_child(rooms)
 	await game.blackout(0.2)
 	change_scroll(game)
-	game.house.set_changed(true)
+	game.house.changed = true
 	game.suspend_spots()
 	game.tv_sound.stop()
 	game.drone.play()
@@ -256,7 +256,7 @@ func _at_the_bath() -> void:
 	await game.blackout(0.7)
 	game.echo_steps = false
 	rooms.finish()
-	game.house.set_changed(false)
+	game.house.changed = false
 	game.resume_spots()
 	if not game.flags.swapped and game.doll._arm_left.visible:
 		game.doll.lose_arm().free()

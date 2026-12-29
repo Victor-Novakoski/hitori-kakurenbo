@@ -54,7 +54,7 @@ const HIDEOUT_NAMES := {
 	"KidsWardrobeSpot": "no guarda-roupa do nosso quarto",
 	"ParentsWardrobeSpot": "no guarda-roupa da mamãe",
 	"StoreWardrobeSpot": "no armário das caixas",
-	"GuestWardrobeSpot": "no armário das visitas",
+	"GuestWardrobeSpot": "no armário da sala",
 	"LaundryWardrobeSpot": "atrás dos lençóis",
 }
 ## Luz de cada momento: [cômodos, luz ambiente]. Depois da contagem, sem a
@@ -77,8 +77,6 @@ const REMIND_AFTER := 32.0
 const CLOCK_END := 120.0
 const TEST_MEMORY := "user://memory_test.json"
 const MENU := "res://scenes/menu.tscn"
-## A casa japonesa, com --house=new, até todos os capítulos passarem para ela.
-const NEW_HOUSE := "res://scenes/new_house.tscn"
 
 ## Como a próxima cena começa; vazio lê a linha de comando. O menu e os testes
 ## preenchem antes de abrir a cena: {"chapter": 3, "flags": {"swapped": true}}
@@ -172,11 +170,6 @@ var _base_energy := {}
 @onready var _center: Label = $Ui/Ending
 
 
-func _enter_tree() -> void:
-	if "--house=new" in OS.get_cmdline_user_args() and $House.scene_file_path != NEW_HOUSE:
-		_use_new_house()
-
-
 func _ready() -> void:
 	randomize()
 	get_tree().auto_accept_quit = false
@@ -195,7 +188,6 @@ func _ready() -> void:
 		_base_energy[light] = light.light_energy
 	doll.player = player
 	doll.vanish()
-	house.player = player
 	terminal.hour = clock_text
 	terminal.looked_back.connect(_look_back)
 	terminal.left_chair.connect(stand_up)
@@ -255,29 +247,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			leave_to_menu()
 		else:
 			pause_menu.open()
-
-
-## Troca a casa da cena pela japonesa, e leva junto o que game.tscn põe perto do
-## computador e da porta. Sai com a casa antiga.
-func _use_new_house() -> void:
-	var old: ChangingHouse = $House
-	var new: ChangingHouse = (load(NEW_HOUSE) as PackedScene).instantiate()
-	var move := func(item: Node3D, place: String) -> void:
-		var from: Node3D = old.get_node("Places/" + place)
-		var to: Node3D = new.get_node("Places/" + place)
-		item.transform = to.transform * from.transform.affine_inverse() * item.transform
-	for item: Node3D in [$Reflection/Camera, $Reflection/You, $Reflection/FaceLight, $Ping]:
-		move.call(item, "computer")
-	for item: Node3D in [$Player, $Start]:
-		move.call(item, "front_door")
-	var index := old.get_index()
-	remove_child(old)
-	old.free()
-	add_child(new)
-	move_child(new, index)
-	# A lua do céu fica de onde vem a luz.
-	var sky: ShaderMaterial = $WorldEnvironment.environment.sky.sky_material
-	sky.set_shader_parameter("moon_direction", (new.get_node("Lights/Moon") as Node3D).basis.z)
 
 
 # --- Capítulos e salvamento -------------------------------------------------
@@ -581,15 +550,13 @@ func hideout_in_reach() -> Marker3D:
 
 ## O nome do esconderijo como ela o diz.
 func hideout_name(spot: String) -> String:
-	if spot == "GuestWardrobeSpot" and not house.rooms.is_empty():
-		return "no armário da sala"
 	return HIDEOUT_NAMES[spot]
 
 
-## Se o ponto é de outro cômodo e há parede no meio. Na casa japonesa os cômodos se
+## Se o ponto é de outro cômodo e há parede no meio. Os cômodos se
 ## encostam, e um armário estaria ao alcance do outro lado.
 func _is_behind_wall(point: Vector3) -> bool:
-	if house.rooms.is_empty() or house.room_at(point) == house.room_at(player.global_position):
+	if house.room_at(point) == house.room_at(player.global_position):
 		return false
 	var query := PhysicsRayQueryParameters3D.create(player.camera.global_position, point, Doll.SIGHT_MASK, [player.get_rid()])
 	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()

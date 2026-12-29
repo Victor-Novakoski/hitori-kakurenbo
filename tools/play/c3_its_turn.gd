@@ -1,5 +1,5 @@
 ## Plano: hide (se esconde ou é achado), outcome (0 a 2) e watch_doll (olha o
-## boneco do outro lado do jardim). Nas rodadas 2 e 3, style diz como se joga:
+## boneco na sala de visitas). Nas rodadas 2 e 3, style diz como se joga:
 ## moves (troca de lugar e usa a água), dry (fica no mesmo lugar, sem água), salt
 ## (cospe nela), early (solta a água cedo) ou open (nunca se esconde). tub fica
 ## na banheira com água de sobra. blind: procura de armário em armário, sem saber
@@ -26,7 +26,6 @@ const BRANCHES := {
 	"r3_trocado": {"flags": {"round": 3, "swapped": true}, "blind": true, "found": true},
 	"r3_trocado_sal": {"flags": {"round": 3, "swapped": true}, "style": "salt", "found": true},
 }
-const RING_CORNERS: Array[Vector3] = [Vector3(-3.6, 0, -3.6), Vector3(3.6, 0, -3.6), Vector3(3.6, 0, 3.6), Vector3(-3.6, 0, 3.6)]
 
 
 ## Passos por que esta rodada passou.
@@ -92,7 +91,7 @@ func _first_round() -> void:
 	check("se esconder" in game._notes.text, "o objetivo aparece: " + game._notes.text)
 	await secs(0.2)
 	if plan.get("watch_doll", false):
-		await route(game.house.at("door_guest", Vector3(1.4, 0.0, -0.7)) if game.house.rooms.is_empty() else game.house.at("hall"))
+		await route(game.house.at("hall"))
 		await aim(game.doll.global_position)
 		await shot("do_outro_lado")
 		await secs(0.3)
@@ -127,33 +126,11 @@ func _changing_house() -> void:
 	if game.player.is_hidden:
 		await tap(KEY_E)
 		await secs(0.3)
-	if not game.house.rooms.is_empty():
-		await secs(0.3)
-		if game.step == "mudar":
-			await route(game.house.at("tv_room"))
-		await through_rooms()
-		check(game.doll._arm_left.visible == game.flags.swapped, "o braço só fica para quem se escondeu")
-		return
-	await route(game.house.at("door_guest", Vector3(0.0, 0.0, 0.6)))
-	await walk(game.house.at("door_guest", Vector3(0.0, 0.0, -0.7)))
-	await secs(1.0)
-	check(game.house.changed, "a casa mudou")
-	await check_light("corredor")
-	await shot("corredor")
-	var corner := 0
-	while game.step == "labirinto" and corner < 14:
-		if not await walk(RING_CORNERS[corner % 4], 0.3):
-			check(false, "preso no corredor")
-			return
-		await aim(RING_CORNERS[(corner + 1) % 4] + Vector3.UP)
-		await secs(0.3)
-		await shot("quina%d" % game.house.corridors)
-		corner += 1
-	check(game.house.corridors == 8, "as portas abrem no oitavo corredor")
+	await secs(0.3)
+	if game.step == "mudar":
+		await route(game.house.at("tv_room"))
+	await through_rooms()
 	check(game.doll._arm_left.visible == game.flags.swapped, "o braço só fica para quem se escondeu")
-	await check_light("volta")
-	await aim(Vector3(game.player.global_position.x * 0.3, 1.2, game.player.global_position.z))
-	await shot("volta")
 
 
 # --- Rodadas 2 e 3 ----------------------------------------------------------

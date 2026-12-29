@@ -18,23 +18,14 @@ func play() -> void:
 			check(path[0] == from.position and path[-1] == to.position, "caminho de %s a %s" % [from.name, to.name])
 			for i in range(2, path.size() - 1):
 				check(house.on_way(path[i]).distance_to(path[i]) < 0.01, "fora do caminho entre %s e %s" % [from.name, to.name])
-	await _check_new_house()
+	await _check_ways()
 	var steps := house.steps_between(house.at("kitchen"), house.at("parents_room"), 6)
 	check(steps.size() == 6 and steps[-1].is_equal_approx(house.at("parents_room")), "os passos chegam ao fim")
 
 
-## Na casa japonesa: os nomes são os da antiga, todo lugar alcança os caminhos sem
-## atravessar parede, e o corpo dela passa em todos eles.
-func _check_new_house() -> void:
+## Todo cômodo alcança os caminhos sem atravessar parede, e o corpo dela passa em todos.
+func _check_ways() -> void:
 	var house := game.house
-	if house.rooms.is_empty():
-		return
-	var old: Node = (load("res://scenes/house.tscn") as PackedScene).instantiate()
-	for spot in old.get_node("Places").get_children():
-		check(house.has_node("Places/" + spot.name), "a casa nova não tem o lugar " + spot.name)
-	for item in old.get_children():
-		check(house.has_node(String(item.name)) or DROPPED.any(func(start: String) -> bool: return item.name.begins_with(start)), "a casa nova não tem o nó " + item.name)
-	old.free()
 	await tree.physics_frame
 	var body := CapsuleShape3D.new()
 	body.radius = 0.24
@@ -160,13 +151,6 @@ func _watch(action: Callable, radar: Radar, what: String) -> void:
 				check(false, "%s atravessa %s em %s" % [what, game.house.get_path_to(hit.collider), _plan(now)])
 				return
 		last = now
-
-
-## O que a casa nova tem de outro jeito: paredes, vigas, vidros e o anel.
-const DROPPED: Array[String] = [
-	"Floor", "Engawa", "Bath", "Kitchen", "Laundry", "Store", "Garden", "Ceil", "Out", "Line", "Split", "Shoji",
-	"Glass", "Beam", "Frame", "Rafter", "PaperLamp", "LampFrame",
-]
 
 
 ## Em que o corpo bate entre dois pontos, ou "".

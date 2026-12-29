@@ -21,7 +21,7 @@ func play() -> void:
 	var then: HouseThen = chapter.then
 	check(game.player.eye_height < 1.0, "câmera baixa")
 	check(game.house.visible, "a casa está à vista")
-	check(not game.house.changed and not game.house.get_node("Maze").visible, "o jardim voltou")
+	check(not game.house.changed, "a casa está no lugar")
 	check(_seen("Drawings") and not _seen("CrateModel0") and not _seen("ShoesMan"), "a casa é a de 2007")
 	await secs(1.8)
 	await shot("banheiro")
@@ -30,7 +30,7 @@ func play() -> void:
 		await use("espiar_ParentsWardrobe")
 		await until(func() -> bool: return not game.busy, 10.0, "espiar fora de hora")
 		check(game.step == "olhos_criancas", "o tempo só anda na hora")
-	# Diante do armário: na japonesa, um ponto contado do cômodo cairia na escrivaninha.
+	# Diante do armário: um ponto contado do cômodo cairia na escrivaninha.
 	await route(game.house.at("kids_wardrobe", Vector3(-0.1, 0.0, 1.65)))
 	await aim(game.house.at("kids_wardrobe", Vector3(0.0, 0.8, 0.05)))
 	await shot("chamado")
@@ -122,9 +122,6 @@ func play() -> void:
 	check(then.has("boxes") and game.room_light < 2.0, "casa vazia e escura")
 	await aim(game.house.at("guest_room", Vector3(1.4, 0.4, 1.6)))
 	await shot("vazia")
-	# Na japonesa, quem joga vai direto da sala à TV, sem sair do cômodo.
-	if game.house.rooms.is_empty():
-		await route(game.house.at("veranda", Vector3(-3.6, 0.0, -7.2)))
 	await use("contar")
 	check(not _seen("LowTableModel"), "a sala ficou vazia")
 	await secs(1.0)
@@ -140,11 +137,9 @@ func play() -> void:
 	check(plan.get("last", last) == last, "o armário do fim: " + last)
 	var ward: Node3D = game.house.get_node(last)
 	await until(func() -> bool: return then.has("you"), 5.0, "alguém no armário")
-	# Na japonesa, o ponto de frente passa da mesa baixa, na sala, e da porta, nos lençóis:
+	# O ponto de frente passa da mesa baixa, na sala, e da porta, nos lençóis:
 	# chega-se pelo lado, sem cruzar a frente do armário.
-	var far := Vector3(0.1, 0, 2.1)
-	if not game.house.rooms.is_empty():
-		far = {"GuestWardrobe": Vector3(0.75, 0, 1.9), "LaundryWardrobe": Vector3(-0.98, 0, 0.93)}.get(last, far)
+	var far: Vector3 = {"GuestWardrobe": Vector3(0.75, 0, 1.9), "LaundryWardrobe": Vector3(-0.98, 0, 0.93)}.get(last, Vector3(0.1, 0, 2.1))
 	await route(ward.to_global(far))
 	check(game.step == "olhos_armario", "de longe, ela ainda anda")
 	await aim(ward.to_global(Vector3(0, 1.0, 0.3)))
@@ -197,7 +192,7 @@ func _snapshot() -> Dictionary:
 	found["jogo"] = [game.has_phone, game.phone.visible, game.can_hide, game.must_stay_hidden, game.echo_steps, game.hideout]
 	found["pontos"] = game._spots.map(func(s: Dictionary) -> String: return s.id)
 	found["tv"] = game.tv_sound.volume_db
-	found["labirinto"] = game.house.changed
+	found["mudada"] = game.house.changed
 	for node: Node in game.house.find_children("*", "", true, false):
 		var state := []
 		for property: String in ["visible", "transform", "collision_layer", "light_color", "material_override"]:

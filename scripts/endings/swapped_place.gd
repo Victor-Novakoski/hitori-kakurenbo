@@ -10,9 +10,8 @@ var _water := ColorRect.new()
 var _hum := AudioStreamPlayer.new()
 var _her: Node3D
 
-@onready var _japanese := not game.house.rooms.is_empty()
 ## O ofurô é fundo: debaixo da água, mas alto o bastante para ver por cima da borda.
-@onready var _under := game.house.at("tub", Vector3(0.0, 0.36, -0.3) if _japanese else Vector3(0.0, 0.17, -0.09))
+@onready var _under := game.house.at("tub", Vector3(0.0, 0.36, -0.3))
 @onready var _at_table := game.house.at("computer", Vector3(0.0, 0.0, 0.85))
 
 
@@ -89,8 +88,8 @@ func _see_her_write() -> void:
 	_her.visible = true
 	_place_her(_at_table, game.house.at("computer", Vector3(-0.02, 0.0, -0.15)))
 	_camera.fov = 44.0
-	# O escritório da casa japonesa é menor: a câmera chega perto para não atravessar a parede.
-	_camera.position = game.house.at("computer", Vector3(-1.1, 1.32, 2.0) if _japanese else Vector3(-1.25, 1.32, 2.8))
+	# Mais longe, a câmera atravessaria a parede.
+	_camera.position = game.house.at("computer", Vector3(-1.1, 1.32, 2.0))
 	_camera.look_at(game.house.at("computer", Vector3(-0.08, 0.98, 0.35)))
 	await game.wait(0.8)
 	game.open_eyes(2.2)
@@ -121,12 +120,12 @@ func _entrance() -> void:
 	game.house.get_node("ShoesChild").visible = false
 	_hum.stop()
 	_camera.fov = 46.0
-	_camera.position = game.house.at("step", Vector3(-0.25, 0.75, 1.05) if _japanese else Vector3(-0.25, 0.75, 1.45))
+	_camera.position = game.house.at("step", Vector3(-0.25, 0.75, 1.05))
 	_camera.look_at(game.house.at("step", Vector3(0.22, 0.12, -0.15)))
-	# A entrada da casa japonesa é mais funda e escura.
-	game.set_light(2.4 if _japanese else 1.3, 0.5 if _japanese else 0.35)
+	# A entrada é funda e escura.
+	game.set_light(2.4, 0.5)
 	for i in 5:
-		_step(game.house.at("step", Vector3(0.4 if _japanese else 1.6, 0.0, 1.6)).lerp(game.house.at("step", Vector3(0.0, 0.0, 0.0)), i / 4.0), -6.0)
+		_step(game.house.at("step", Vector3(0.4, 0.0, 1.6)).lerp(game.house.at("step", Vector3(0.0, 0.0, 0.0)), i / 4.0), -6.0)
 		await game.wait(0.3)
 	game.play_at(Past.sliding_door(1.2, false), game.house.at("front_door", Vector3(-0.4, 1.0, 0.07)), -3.0)
 	await game.wait(1.5)

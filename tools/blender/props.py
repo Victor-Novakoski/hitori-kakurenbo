@@ -80,62 +80,6 @@ def pad(kit, material, center, size, corner, puff=1.0, turn=0.0):
 
 # --- Lavanderia ----------------------------------------------------------------
 
-def clothesline(kit):
-    """Dois varais de parede a parede. Origem no varal do fundo, 1,97 m para cada lado."""
-    def rope(x, y):
-        return 2.03 - .075 * (1 - (x / 1.97) ** 2)
-
-    def peg(x, y):
-        z = rope(x, y)
-        for s in (-1, 1):
-            kit.box("PaleWood", (x, y + s * .008, z - .012), (.011, .007, .078), .002, (s * .10, 0, kit.rng.uniform(-.1, .1)))
-        kit.tube("Steel", [(x - .007, y, z + .004), (x + .007, y, z + .004)], .006, 6)
-
-    for y in (0, -1.3):
-        kit.tube("Linen", [(x / 10 * 1.97, y, rope(x / 10 * 1.97, y)) for x in range(-10, 11)], .0045, 6)
-        for s in (-1, 1):
-            kit.lathe("Iron", (s * 1.965, y, 2.03), [(.022, -.006), (.022, .002), (.006, .004), (.006, .02), (.002, .02)], "X", 12)
-
-    def sheet(cx, y, width, low, seed):
-        pins = [cx - width / 2 + width * t for t in (.03, .27, .5, .74, .97)]
-        total = .34 + rope(cx, y) - low
-
-        def place(u, v):
-            x = cx + (u - .5) * width
-            sag = min(abs(x - p) for p in pins) / width
-            top = rope(x, y) + .005 - sag * .20
-            run = v * total - .34  # atrás do varal, por cima e na frente
-            drop = abs(run)
-            fold = .5 + .5 * math.sin(u * 23 + seed + .8 * math.sin(u * 7 + seed) + drop * .5)
-            fine = .5 + .5 * math.sin(u * 51 + seed * 3)
-            out = min(drop / .10, 1) * .007 + min(drop, 1.3) * (.062 * fold + .012 * fine)
-            side = 1 if run < 0 else -1
-            uneven = .03 * math.sin(u * 5 + seed) * v
-            swing = .02 * math.sin(u * 3 + drop * 2 + seed) * drop
-            return Vector((x - (u - .5) * .10 * drop, y + side * out + (swing if side < 0 else 0), top - drop + uneven))
-        cloth(kit, "Linen", place, 90, 26)
-        for p in pins:
-            peg(p, y)
-
-    sheet(-.98, 0, 1.50, .42, 1.0)
-    sheet(-1.02, -1.3, 1.42, .52, 4.0)
-
-    # Vestido de criança, ao lado do guarda-roupa.
-    x, top = .06, rope(.06, 0)
-    loops = [ring(rx, ry, top - down, wave, 9, 48, x) for down, rx, ry, wave in ((.02, .125, .012, 0), (.06, .135, .020, 0), (.17, .122, .032, .02), (.30, .112, .034, .03), (.33, .116, .038, .05), (.45, .155, .050, .10), (.60, .195, .060, .14), (.72, .225, .070, .16))]
-    shell(kit, "FadedRed", loops)
-    for s in (-1, 1):
-        shell(kit, "FadedRed", [[Vector((x + s * (.112 + t * .085), math.cos(k * TAU / 14) * (.020 + .012 * t), top - .062 - t * .085 + math.sin(k * TAU / 14) * (.045 + .014 * t))) for k in range(14)] for t in (0, .35, .7, 1)], .003)
-        kit.tube("Linen", [(x + s * .02, -.040, top - .32), (x + s * .055, -.047, top - .30), (x + s * .05, -.047, top - .34), (x + s * .012, -.042, top - .325), (x + s * .03, -.056, top - .45)], .005, 6)
-        peg(x + s * .095, 0)
-    kit.tube("Linen", [(x + math.cos(a / 10 * math.pi) * .062, -.022, top - .020 - math.sin(a / 10 * math.pi) * .045) for a in range(11)], .008, 7)
-    # Meias de criança: um par e uma sozinha.
-    for sx, length in ((.36, .15), (.44, .15), (1.25, .16)):
-        z = rope(sx, -1.3)
-        kit.tube("Linen", [(sx, -1.3, z), (sx + .002, -1.302, z - length * .6), (sx + .004, -1.306, z - length), (sx + .01, -1.33, z - length - .025), (sx + .012, -1.375, z - length - .035), (sx + .012, -1.39, z - length - .035)], [.021, .020, .020, .021, .017, .008], 10)
-        peg(sx, -1.3)
-
-
 def washer(kit):
     """Máquina antiga de lavar, com rolos de torcer e manivela."""
     kit.loft("Enamel", [slab(0, 0, w, d, .07, z) for w, d, z in ((.235, .225, .13), (.250, .240, .145), (.255, .245, .30), (.250, .240, .74), (.240, .230, .765))])
@@ -447,22 +391,6 @@ def futon_folded(kit):
     for i, material in enumerate(("Linen", "Linen", "Indigo", "Indigo")):
         pad(kit, material, (kit.rng.uniform(-.008, .008), kit.rng.uniform(-.008, .008), i * .062), (.90 - i * .01, .58 - i * .008, .075), .06)
     pad(kit, "Linen", (0, .02, .25), (.42, .25, .085), .06)
-
-
-def futon_double(kit):
-    """Futon de casal arrumado, com dois travesseiros."""
-    pad(kit, "Linen", (0, 0, 0), (1.42, 1.72, .08), .08, .4)
-
-    def place(u, v):
-        x, y = -.735 + u * 1.47, .42 - v * 1.33
-        edge = max(0, abs(x) - .66) + max(0, -.80 - y)
-        bump = noise.noise(Vector((x * 3, y * 3, 1))) * .025 + noise.noise(Vector((x * 9, y * 7, 5))) * .008
-        quilted = .006 * abs(math.sin(x * 11)) * abs(math.sin(y * 9))
-        roll = .035 * math.exp(-(v / .05) ** 2)
-        return Vector((x, y, max(.012, .100 + bump + quilted + roll - edge * .85)))
-    cloth(kit, "Indigo", place, 46, 44, .025)
-    for s in (-1, 1):
-        pad(kit, "Linen", (s * .33, .63, .070), (.46, .27, .09), .06, 1, s * .05)
 
 
 # --- Sala, altar, escritório e depósito ----------------------------------------
@@ -957,7 +885,7 @@ def pictures():
 
 
 if __name__ == "__main__":
-    main([clothesline, washer, washtub, laundry_basket, mannequin, counter, fridge, kids_desk, wall_drawings, futon, futon_folded, futon_double,
+    main([None, washer, washtub, laundry_basket, mannequin, counter, fridge, kids_desk, wall_drawings, futon, futon_folded, None,
           low_table, cushion, bookshelf, crate, carton, shoes_man, shoes_woman, shoes_child, front_door, lamp_frame, calendar, knife,
           garden, tree, stone_lantern, arm_end, wet_foot_right, wet_foot_left],
          {"mannequin": (1.6, .65), "washer": (1.6, .6), "fridge": (2.2, .85), "shoes_child": (.5, .02), "shoes_man": (.6, .03), "arm_end": (.5, .0), "tree": (5, 1.4), "knife": (.4, 0)},

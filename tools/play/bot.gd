@@ -11,14 +11,6 @@ const NEAR := {
 	"furar": ["tub", Vector3(0.18, 0, 1.03)], "tv": ["tv", Vector3(-0.57, 0, 0.86)], "porta": ["front_door", Vector3(0, 0, 1.17)],
 	"relogio": ["wall_clock", Vector3(0, 0, 0.885)],
 }
-## Pontos de passagem de um lado da casa antiga; o outro é espelhado. Na japonesa, o robô
-## anda pelos caminhos dela, de porta em porta.
-const WAY := [
-	[6.3, -2.2], [6.3, 2.2], [2.2, -6.1], [2.2, 6.1], [6.1, -6.1], [6.1, 6.1], [3.6, -3.6], [3.6, 3.6],
-	[3.6, -2.2], [3.6, 2.2], [2.2, -3.6], [2.2, 3.6], [4.9, -2.2], [4.9, 2.2], [2.2, -4.9], [2.2, 4.9],
-	[4.9, -6.3], [4.9, 6.3], [3.7, -6.3], [3.7, 6.3], [6.3, -4.9], [6.3, 4.9], [6.3, -3.7], [6.3, 3.7],
-	[0.7, -7.2], [0.7, 7.2], [7.2, -0.7], [7.2, 0.7], [7.2, -1.6], [3.6, 0.0],
-]
 
 var tree: SceneTree
 var game: Game
@@ -216,17 +208,12 @@ func near(id: String) -> Vector3:
 	return game.house.at(NEAR[id][0], NEAR[id][1])
 
 
-## Anda desviando de paredes e móveis.
+## Anda pelos caminhos dela, de porta em porta, desviando de paredes e móveis.
 func route(target: Vector3, stop := 0.25) -> bool:
 	var points: Array[Vector3] = []
-	if not game.house.rooms.is_empty():
-		points.assign(game.house.way_points)
-		# Ao pé das pedras, por onde se sai para o jardim, e o meio dele.
-		points.append_array([game.house.at("veranda", Vector3(0.0, 0.0, -1.65)), game.house.at("garden")] as Array[Vector3])
-	for side: float in [-1.0, 1.0] if points.is_empty() else []:
-		for point: Array in WAY:
-			points.append(Vector3(side * point[0], 0.0, point[1]))
-		points.append(Vector3(0.0, 0.0, side * 3.6))
+	points.assign(game.house.way_points)
+	# Ao pé das pedras, por onde se sai para o jardim, e o meio dele.
+	points.append_array([game.house.at("veranda", Vector3(0.0, 0.0, -1.65)), game.house.at("garden")] as Array[Vector3])
 	points.append(game.player.global_position)
 	points.append(target)
 	var graph := AStar3D.new()
@@ -319,8 +306,8 @@ func check_light(where: String) -> void:
 
 
 func _is_clear(from: Vector3, to: Vector3) -> bool:
-	# Na casa japonesa há degrau e tina baixos.
-	for height: float in [0.3] if game.house.rooms.is_empty() else [0.3, 0.08]:
+	# Há degrau e tina baixos.
+	for height: float in [0.3, 0.08]:
 		if not _is_clear_at(from, to, height):
 			return false
 	return true

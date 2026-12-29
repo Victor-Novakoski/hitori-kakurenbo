@@ -1,5 +1,5 @@
 ## Os cômodos que trocam de lugar, sem o resto do capítulo: o sorteio, cada cômodo avulso
-## fechado por todos os lados, e passagens inteiras, com idas e voltas. Só na casa japonesa.
+## fechado por todos os lados, e passagens inteiras, com idas e voltas.
 extends "res://tools/play/bot.gd"
 
 const BRANCHES := {
@@ -15,8 +15,6 @@ const BRANCHES := {
 
 
 func play() -> void:
-	if game.house.rooms.is_empty():
-		return
 	if plan.has("draws"):
 		_draws()
 	elif plan.has("sealed"):

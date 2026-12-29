@@ -7,7 +7,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_13sgg"]
 shader = ExtResource("2_4ytvr")
-shader_parameter/moon_direction = Vector3(0.3050776, 0.84147096, 0.44593072)
+shader_parameter/moon_direction = Vector3(0.30710027, 0.36852032, 0.87742937)
 shader_parameter/low_color = null
 shader_parameter/high_color = null
 
@@ -40,34 +40,34 @@ shader = ExtResource("4_v86rl")
 shader_parameter/grain = null
 shader_parameter/vignette = null
 
-[node name="Menu" type="Node3D" unique_id=1459764907]
+[node name="Menu" type="Node3D" unique_id=1552245679]
 script = ExtResource("1_mhnvy")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=924119995]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=308371584]
 environment = SubResource("Environment_70i5f")
 
-[node name="House" parent="." unique_id=748051690 instance=ExtResource("3_g3eks")]
+[node name="House" parent="." unique_id=704839137 instance=ExtResource("3_g3eks")]
 
-[node name="Camera" type="Camera3D" parent="." unique_id=550542830]
-transform = Transform3D(0.47206777, 0.04121431, 0.88059825, 0, 0.9989065, -0.046751447, -0.88156223, 0.022069855, 0.4715516, 2.9, 0.95, 2.75)
+[node name="Camera" type="Camera3D" parent="." unique_id=473352624]
+transform = Transform3D(0.74520975, 0, 0.6668302, 0, 1.0000001, 0, -0.6668302, 0, 0.74520975, 6.005, 1.25, 11.281)
 cull_mask = 1
 current = true
 fov = 52.0
 near = 0.03
 
-[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=254948045]
+[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=1390704112]
 volume_db = -50.0
 
-[node name="Ui" type="CanvasLayer" parent="." unique_id=2069304153]
+[node name="Ui" type="CanvasLayer" parent="." unique_id=497361444]
 
-[node name="Film" type="ColorRect" parent="Ui" unique_id=799040955]
+[node name="Film" type="ColorRect" parent="Ui" unique_id=1066152592]
 material = SubResource("ShaderMaterial_mj5lg")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Black" type="ColorRect" parent="Ui" unique_id=50828128]
+[node name="Black" type="ColorRect" parent="Ui" unique_id=852752503]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

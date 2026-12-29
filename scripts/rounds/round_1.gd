@@ -4,8 +4,9 @@ extends Round
 
 
 func play() -> void:
-	# Some quando o jogador desvia o olhar.
-	game.doll.appear(_far_side(), 1.0)
+	# No fim da sala de receber, para quem sai do computador. Some quando o jogador desvia
+	# o olhar.
+	game.doll.appear(game.house.at("guest_room"), 1.0)
 	forget_when_unseen()
 	await count_down(12.0 if game.flags.said_come else 24.0)
 	game.doll.vanish()
@@ -22,14 +23,6 @@ func play() -> void:
 	release()
 	game.tv_sound.volume_db = -12.0
 	game.set_mood(Game.Mood.RITUAL)
-
-
-## Na casa antiga, do outro lado do jardim. Na japonesa, na sala de visitas: é o que se vê
-## no fim da sala de receber, para quem sai do computador.
-func _far_side() -> Vector3:
-	if game.house.rooms.is_empty():
-		return game.house.at("door_kids", Vector3(-1.0, 0.0, -0.68))
-	return game.house.at("guest_room")
 
 
 ## Ela vem do outro lado da casa até o lado do armário. Só o som.

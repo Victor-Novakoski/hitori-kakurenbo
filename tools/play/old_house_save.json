@@ -1,0 +1,33 @@
+{
+	"chapter": 4,
+	"outcome": 2,
+	"round_2": 3,
+	"round_3": 0,
+	"saves": {
+		"4": {
+			"clock": 41.700277777693,
+			"flags": {
+				"doll_name": "Momo",
+				"door_locked": false,
+				"ending": "",
+				"gulps": 1,
+				"hideouts": [
+					"GuestWardrobeSpot",
+					"LaundryWardrobeSpot",
+					"ParentsWardrobeSpot"
+				],
+				"lies": [],
+				"looked_back": 0,
+				"outcome": 2,
+				"pages": [],
+				"round": 3,
+				"said_come": true,
+				"salt_used_on_her": false,
+				"stabs": 3,
+				"swapped": false,
+				"used_own_nail": false,
+				"your_name": "Haru"
+			}
+		}
+	}
+}
