@@ -59,6 +59,9 @@ func _initialize() -> void:
 	if wanted.is_empty():
 		wanted.assign(["core", "places", "rooms", "diary", "menu", "sound"] + CHAPTERS + ["full", "continue"])
 	OS.add_logger(_catcher)
+	# Sem foco, a janela não recebe o teclado de quem está usando o computador: um [Esc] de
+	# verdade já pausou uma partida do robô no meio.
+	root.unfocusable = true
 	# Só as fotos precisam da casa desenhada: ver shot() em bot.gd.
 	root.disable_3d = true
 	Memory.path = "%s/hitori_test_%d.json" % [OS.get_temp_dir(), OS.get_process_id()]

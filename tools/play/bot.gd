@@ -77,14 +77,19 @@ func shot(name: String) -> void:
 	tree.root.scaling_3d_scale = clampf(1080.0 / tree.root.size.y, 0.25, 2.0)
 	var view := tree.root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view, true)
-	var cost := 0.0
-	var warm := 90 if measures else 6
-	for i in warm + 6:
+	var costs: Array[float] = []
+	# Os primeiros quadros ainda montam sombras e materiais.
+	var warm := 60 if measures else 6
+	# Quase parado, mas não parado: a cena não perde o tempo, e as sombras continuam mudando.
+	if measures:
+		Engine.time_scale = 0.05
+	for i in warm + (40 if measures else 6):
 		await RenderingServer.frame_post_draw
-		# Os primeiros quadros ainda montam sombras e materiais.
 		if i >= warm:
-			cost += RenderingServer.viewport_get_measured_render_time_gpu(view) / 6.0
-	print("quadro %5.1f ms  %02d_%s" % [cost, shot_count, name])
+			costs.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
+	costs.sort()
+	Engine.time_scale = 1.0
+	print("quadro %5.1f ms  %02d_%s" % [costs[costs.size() / 2], shot_count, name])
 	tree.root.get_texture().get_image().save_png("%s/%02d_%s.png" % [shots, shot_count, name])
 	tree.root.disable_3d = true
 	shot_count += 1
