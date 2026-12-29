@@ -22,7 +22,8 @@ func play() -> void:
 	elif plan.has("sealed"):
 		await _sealed()
 	else:
-		seed(plan.seed)
+		# Com --seed= diferente, outra passagem.
+		seed(plan.seed + randi() % 100000)
 		await _pass_through()
 
 
@@ -69,8 +70,10 @@ func _sealed() -> void:
 					break
 			for door in room.doors:
 				check(rooms.fits(room, rooms.inside(door, 0.45), 0.24, 1.5), "%s: móvel na frente de uma porta em %s" % [name, door.frame.origin])
-				var path := rooms.path_in(room, middle, rooms.inside(door, 0.5))
-				check(path.size() > 2 or door == room.doors[0] or path[0].distance_to(path[-1]) < 1.6, "%s: sem caminho entre as portas" % name)
+				# Com a largura de quem joga. O caminho que não chega para longe do fim.
+				var end := rooms.inside(door, 0.5)
+				var path := rooms.path_in(room, middle, end, 0.25)
+				check(path[-2].distance_to(end) < 1.2 or door == room.doors[0], "%s: sem caminho entre as portas" % name)
 			check(rooms.far_spot(room).distance_to(rooms.inside(room.entry)) > 0.8, "%s: sem lugar para ele parar" % name)
 			if name in ShuffledRooms.WIDE:
 				for door in room.doors:

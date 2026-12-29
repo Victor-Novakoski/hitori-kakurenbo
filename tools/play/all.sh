@@ -9,6 +9,6 @@ for part in "core places rooms diary menu sound c1_return c2_your_turn" "c3_its_
 	pids+=($!)
 done
 failed=0; for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
-grep -hE "^FALH|SCRIPT ERROR|travou" "$out"/*.txt
+grep -hE -A4 "^FALHA |SCRIPT ERROR|travou" "$out"/*.txt
 echo "ok: $(cat "$out"/*.txt | grep -c '^ok')  falhou: $failed"
 exit $failed

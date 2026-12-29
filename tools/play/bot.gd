@@ -159,7 +159,7 @@ func through_rooms(photos := true) -> void:
 		if rooms.beyond == null and here.entry in doors and randf() < 0.3:
 			door = here.entry
 		if not await walk_in(rooms, rooms.inside(door, 0.6)):
-			check(false, "não chega à porta em %s, cômodo %d" % [here.name, here.number])
+			check(false, "não chega à porta em %s, cômodo %d: parou em %s, a porta em %s" % [here.name, here.number, here.node.transform.affine_inverse() * game.player.global_position, door.frame.origin])
 			return
 		await aim(here.to_world(door) * Vector3(0.0, 1.05, 0.0))
 		# A de trás pode estar se fechando agora.
@@ -178,7 +178,7 @@ func through_rooms(photos := true) -> void:
 		if photos:
 			await shot("porta%d_%s" % [rooms.count, next.name])
 		if rooms.count == 6 and not game.flags.swapped:
-			check(game.doll.is_seen(), "ele está à vista pela porta aberta de %s" % next.name)
+			check(game.doll.is_seen(), "ele está à vista pela porta aberta de %s: ele em %s, a porta em %s, quem joga em %s" % [next.name, next.node.transform.affine_inverse() * game.doll.global_position, next.entry.frame.origin, next.node.transform.affine_inverse() * game.player.global_position])
 		if rooms.count == 6:
 			check(game.doll.visible != game.flags.swapped, "o boneco espera no sexto cômodo")
 		if not await walk(here.to_world(door) * Vector3(0.0, 0.0, 0.75), 0.15, 5.0):
@@ -205,7 +205,7 @@ func through_rooms(photos := true) -> void:
 func walk_in(rooms: ShuffledRooms, target: Vector3) -> bool:
 	var room := rooms._room_of_player()
 	var here := room.node.transform.affine_inverse() * game.player.global_position
-	for point in rooms.path_in(room, here, target):
+	for point in rooms.path_in(room, here, target, 0.23):
 		if not await walk(room.node.transform * point, 0.2, 6.0):
 			return false
 	return true

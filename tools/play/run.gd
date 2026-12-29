@@ -1,6 +1,6 @@
 ## Joga com teclas simuladas e sai com erro se algo falhar. A memória é um
 ## arquivo temporário, nunca a do jogador.
-## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>] [--half=0|1] [--house=new]
+## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>] [--half=0|1] [--seed=1] [--house=new]
 ## O que jogar: core, places, rooms, diary, menu, sound, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
 ## full (partida inteira, um plano por final, 0 a 4), full:1, continue. Sem nada, joga tudo.
 ## Com janela e --shots, tira fotos (--disable-vsync --audio-driver Dummy): olhe as
@@ -34,6 +34,8 @@ var _shots := ""
 ## Só os ramos pares (0) ou ímpares (1), para dividir em dois processos; -1 joga todos.
 var _half := -1
 var _failed := 0
+## Outro número sorteia outro jogo: serve para caçar falha rara.
+var _seed := 1
 
 
 func _initialize() -> void:
@@ -43,6 +45,8 @@ func _initialize() -> void:
 			_shots = arg.trim_prefix("--shots=")
 		elif arg.begins_with("--half="):
 			_half = int(arg.trim_prefix("--half="))
+		elif arg.begins_with("--seed="):
+			_seed = int(arg.trim_prefix("--seed="))
 		elif arg == "--house=new":
 			pass  # Quem lê é Game._enter_tree().
 		else:
@@ -82,7 +86,7 @@ func _run(wanted: Array[String]) -> void:
 
 func _play(what: String, branch: String, plan: Dictionary) -> void:
 	var clock := Time.get_ticks_msec()
-	seed(1)
+	seed(_seed)
 	_catcher.errors.clear()
 	Memory.save_all(plan.get("memory", {}))
 	var failures: Array[String] = []

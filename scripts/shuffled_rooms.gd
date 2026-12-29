@@ -560,7 +560,8 @@ func far_spot(room: Room) -> Vector3:
 		var at := Vector3(spot.x, 0.0, spot.y)
 		var away := Vector2(eye.x, eye.z).distance_to(spot)
 		var seen := room.entry.frame.affine_inverse() * at
-		if absf(seen.x) * 0.6 / (0.6 - seen.z) > room.entry.width / 2.0 - 0.14:
+		# Mesmo de quem não para bem no meio da porta.
+		if [-0.22, 0.22].any(func(eye_x: float) -> bool: return absf(lerpf(eye_x, seen.x, 0.6 / (0.6 - seen.z))) > room.entry.width / 2.0 - 0.1):
 			continue
 		if away <= farthest or is_soft(at) or not fits(room, at, 0.24):
 			continue
@@ -577,7 +578,8 @@ func is_soft(at: Vector3) -> bool:
 
 
 ## Por onde se anda dentro do cômodo de um ponto a outro, desviando dos móveis.
-func path_in(room: Room, from: Vector3, to: Vector3) -> Array[Vector3]:
+## [param radius] é a largura de quem anda: fina para as pegadas dela.
+func path_in(room: Room, from: Vector3, to: Vector3, radius := 0.14) -> Array[Vector3]:
 	const CELL := 0.18
 	var grid := AStarGrid2D.new()
 	grid.region = Rect2i(Vector2i.ZERO, Vector2i((room.area.size / CELL).ceil()))
@@ -589,15 +591,17 @@ func path_in(room: Room, from: Vector3, to: Vector3) -> Array[Vector3]:
 		for y in grid.region.size.y:
 			var at := grid.get_point_position(Vector2i(x, y))
 			var spot := Vector3(at.x, 0.0, at.y)
-			grid.set_point_solid(Vector2i(x, y), is_soft(spot) or not fits(room, spot, 0.14, 0.5))
+			grid.set_point_solid(Vector2i(x, y), (radius < 0.2 and is_soft(spot)) or not fits(room, spot, radius, 0.5))
 	var cell := func(point: Vector3) -> Vector2i:
 		return Vector2i(((_flat(point) - room.area.position) / CELL).floor()).clamp(Vector2i.ZERO, grid.region.size - Vector2i.ONE)
 	for end: Vector3 in [from, to]:
 		grid.set_point_solid(cell.call(end), false)
 	var points := grid.get_point_path(cell.call(from), cell.call(to), true)
 	var path: Array[Vector3] = [from]
-	# De três em três quadrados: menos quina, e a pegada segue uma linha de gente.
-	for i in range(3, points.size() - 2, 3):
+	# De três em três quadrados, a pegada segue uma linha de gente. Um corpo largo não pode
+	# cortar a quina da mesa: segue todos.
+	var stride := 3 if radius < 0.2 else 1
+	for i in range(stride, points.size() - stride + 1, stride):
 		path.append(Vector3(points[i].x, 0.0, points[i].y))
 	path.append(to)
 	return path
