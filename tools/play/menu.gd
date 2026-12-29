@@ -133,6 +133,7 @@ func _part(file: String) -> Chapter:
 
 ## Vai ao computador e espera a conversa chegar em [param done].
 func _hear_her(done: Callable) -> void:
+	await until(func() -> bool: return game.step != "antes", 40.0, "chegar à casa")
 	await use("pc")
 	await until(done, 40.0, "a conversa começar")
 

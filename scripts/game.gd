@@ -521,6 +521,7 @@ func _build_spots() -> void:
 	add_note("manequim", house.at("mannequin", Vector3(0.0, 1.1, 0.0)), "Olhar", "A mamãe costurava as nossas roupas nele.\nParou no tamanho 10.")
 	add_note("tv", house.at("tv", Vector3(0.0, 0.7, 0.2)), "Olhar", "Desligada. Desde que acabou o sinal antigo, ela só chiaria.")
 	add_note("geladeira", house.at("fridge", Vector3(0.0, 1.0, 0.0)), "Olhar", "Vazia. Na porta, um desenho: duas crianças e um boneco.\nAs três figuras de mãos dadas.")
+	add_note("rolo", house.get_node("ScrollInk").global_position, "Olhar", "O rolo da vovó, com uma palavra só.\nEla dizia que era \"esperar\".")
 	add_note("banheira", house.at("tub", Vector3(0.08, 0.5, 0.13)), "Olhar", "Cheia até a borda. A água está limpa.\nA casa está fechada há anos.")
 
 

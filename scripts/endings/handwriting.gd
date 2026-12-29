@@ -15,13 +15,8 @@ const LETTERS := {
 	"i": [[[Vector2(0.16, 1), Vector2(0.17, 0)], [Vector2(0.16, 1.4), Vector2(0.19, 1.5)]], 0.5],
 	" ": [[], 0.75],
 }
-## 私の勝ち, "eu venci", na ordem certa dos traços e na letra dela.
-const HERS := [
-	[[[Vector2(0.42, 0.95), Vector2(0.12, 0.8)], [Vector2(0.05, 0.64), Vector2(0.5, 0.69)], [Vector2(0.28, 0.86), Vector2(0.27, 0.02)], [Vector2(0.27, 0.62), Vector2(0.18, 0.4), Vector2(0.03, 0.24)], [Vector2(0.3, 0.58), Vector2(0.46, 0.4)], [Vector2(0.72, 0.9), Vector2(0.62, 0.5), Vector2(0.52, 0.14), Vector2(0.9, 0.2)], [Vector2(0.8, 0.4), Vector2(0.96, 0.06)]], 1.2],
-	[[[Vector2(0.55, 0.8), Vector2(0.45, 0.35), Vector2(0.25, 0.12), Vector2(0.1, 0.35), Vector2(0.22, 0.7), Vector2(0.55, 0.85), Vector2(0.88, 0.65), Vector2(0.88, 0.3), Vector2(0.6, 0.06)]], 1.15],
-	[[[Vector2(0.1, 0.92), Vector2(0.1, 0.35), Vector2(0.02, 0.05)], [Vector2(0.1, 0.92), Vector2(0.33, 0.93)], [Vector2(0.33, 0.93), Vector2(0.34, 0.08), Vector2(0.26, 0.12)], [Vector2(0.11, 0.66), Vector2(0.33, 0.67)], [Vector2(0.11, 0.42), Vector2(0.33, 0.43)], [Vector2(0.52, 0.97), Vector2(0.58, 0.84)], [Vector2(0.88, 0.98), Vector2(0.79, 0.84)], [Vector2(0.46, 0.78), Vector2(0.96, 0.81)], [Vector2(0.42, 0.6), Vector2(1.0, 0.63)], [Vector2(0.7, 0.95), Vector2(0.64, 0.62), Vector2(0.42, 0.38)], [Vector2(0.74, 0.6), Vector2(0.99, 0.4)], [Vector2(0.5, 0.34), Vector2(0.88, 0.37)], [Vector2(0.88, 0.37), Vector2(0.84, 0.06), Vector2(0.74, 0.1)], [Vector2(0.7, 0.48), Vector2(0.66, 0.22), Vector2(0.48, 0.0)]], 1.25],
-	[[[Vector2(0.12, 0.72), Vector2(0.88, 0.77)], [Vector2(0.5, 0.98), Vector2(0.4, 0.58), Vector2(0.27, 0.32), Vector2(0.52, 0.48), Vector2(0.82, 0.38), Vector2(0.78, 0.12), Vector2(0.4, 0.02)]], 1.0],
-]
+## A letra dela é de criança: cada uma sai torta de um jeito. [giro, subida, tamanho]
+const CROOKED: Array[Array] = [[-0.10, 0.05, 1.08], [0.12, -0.10, 0.92], [0.0, 0.0, 1.0], [-0.14, 0.10, 1.12], [0.09, -0.06, 0.95], [-0.07, 0.08, 1.05], [0.15, -0.08, 0.9], [-0.05, 0.04, 1.15]]
 
 ## Onde está o dedo, no espaço deste nó.
 var tip := Vector3.ZERO
@@ -40,8 +35,8 @@ func _ready() -> void:
 	add_child(_voice)
 
 
-## Prepara uma frase com letras de LETTERS, ou a dela quando [param text] é vazio.
-func compose(text: String, color: Color) -> void:
+## Prepara uma frase com letras de LETTERS; [param is_hers] usa a letra dela.
+func compose(text: String, color: Color, is_hers := false) -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -49,12 +44,14 @@ func compose(text: String, color: Color) -> void:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material_override = material
 	var at := 0.0
-	var source: Array = HERS if text.is_empty() else Array(text.split("")).map(func(letter: String) -> Array: return LETTERS[letter])
 	_glyphs.clear()
-	for glyph: Array in source:
+	for i in text.length():
+		var glyph: Array = LETTERS[text[i]]
+		var bend: Array = CROOKED[i % CROOKED.size()] if is_hers else [0.0, 0.0, 1.0]
 		var strokes: Array[PackedVector2Array] = []
 		for stroke: Array in glyph[0]:
-			strokes.append(_smooth(stroke, Vector2(at, 0.0)))
+			var bent := stroke.map(func(point: Vector2) -> Vector2: return point.rotated(bend[0]) * bend[2] + Vector2(0.0, bend[1]))
+			strokes.append(_smooth(bent, Vector2(at, 0.0)))
 		_glyphs.append(strokes)
 		at += glyph[1]
 	show_letters(0.0)

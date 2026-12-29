@@ -21,6 +21,7 @@ func play() -> void:
 	for item: String in ITEMS:
 		game.add_spot(item, game.house.at(ITEMS[item][1], ITEMS[item][2]), ITEMS[item][3], _take.bind(item))
 	_note_missing()
+	_say_why()
 	while not _missing.is_empty():
 		await game.spot_used
 	await game.wait_for_spot("costura", game.house.at("sewing", Vector3(-0.1, 0.8, 0.1)), "Costurar")
@@ -30,6 +31,14 @@ func play() -> void:
 	await _stab_and_leave()
 	await game.call_to_computer(3.0)
 	await _second_talk()
+
+
+## Por que fazer o que ela diz, assim que você levanta do computador.
+func _say_why() -> void:
+	if game.seated:
+		await game.terminal.left_chair
+	await game.wait(0.8)
+	game.think("Ela sumiu no meio da brincadeira.\nSe você brincar de novo, ela tem de aparecer.", 6.5)
 
 
 func fake_flags() -> Dictionary:

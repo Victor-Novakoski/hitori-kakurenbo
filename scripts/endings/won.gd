@@ -15,7 +15,7 @@ const ABOVE_RIM := Vector3(0.0, 0.0012, 0.012)
 ## O ofurô é mais estreito: as três frases encolhem para caber na borda.
 const NARROW := 0.85
 ## Onde cada frase começa ao longo da borda.
-const STARTS: Array[float] = [-0.62, -0.15, 0.32]
+const STARTS: Array[float] = [-0.70, -0.27, 0.16]
 const SIZE := 0.047
 ## De que altura se olha a borda enquanto se escreve.
 const EYES := 1.14
@@ -197,13 +197,15 @@ func _third() -> void:
 	await _grab()
 	await game.wait(3.6)
 	game.step = "letra_dela"
-	var hers := _new_line(2, "")
+	var hers := _new_line(2, PHRASE, true)
 	# Ao lado da sua mão, que ficou onde estava.
 	hers.position.x += 0.165 * NARROW
-	hers.scale = Vector3.ONE * SIZE * 1.15 * NARROW
-	await hers.write_to(hers.count(), 1.45)
+	# A vista acompanha a escrita, que vai até a ponta da borda.
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(game.player, "global_position", game.player.global_position + _tub.global_basis.x * 0.13, 5.0)
+	await hers.write_to(hers.count(), 0.75)
 	await game.wait(1.0)
-	game.say("[font_size=24]eu venci[/font_size]")
+	# Quem acha é quem vence: é o que o tópico dizia.
+	game.say("[font_size=24]eu achei você.[/font_size]")
 	await game.wait(3.6)
 	game.say("")
 
@@ -284,10 +286,10 @@ func _tone(limb: Node3D, tint: Color, roughness: float) -> void:
 
 # --- A borda e o braço --------------------------------------------------------------
 
-func _new_line(turn: int, text: String) -> Handwriting:
+func _new_line(turn: int, text: String, is_hers := false) -> Handwriting:
 	var line := Handwriting.new()
 	_tub.add_child(line)
-	line.compose(text, HERS if text.is_empty() else YOURS)
+	line.compose(text, HERS if is_hers else YOURS, is_hers)
 	line.basis = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * SIZE * NARROW)
 	line.position = _rim + Vector3(STARTS[turn] * NARROW, 0.0, 0.0)
 	return line
