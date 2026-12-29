@@ -35,7 +35,7 @@ func _last_talk() -> void:
 		await terminal.her("dessa vez você me procurou.", 2.2)
 		await terminal.her("eu esperei.", 2.4)
 	else:
-		await terminal.her("você se escondeu %s." % Game.HIDEOUT_NAMES[flags.hideouts[-1]], 1.5)
+		await terminal.her("você se escondeu %s." % game.hideout_name(flags.hideouts[-1]), 1.5)
 		await terminal.her("eu sempre soube onde você estava.", 2.0)
 	var looked: int = flags.looked_back
 	if looked > 0:

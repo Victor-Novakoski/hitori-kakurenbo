@@ -50,6 +50,40 @@ func _check_new_house() -> void:
 		var hit := _hit_between(spot.position, house.on_way(spot.position), body)
 		check(hit.is_empty(), "de %s ao caminho bate em %s" % [room[1], hit])
 	_check_tub()
+	await _check_hideouts(body)
+
+
+## Em cada esconderijo: alcança-se do cômodo dele e não do vizinho, e de dentro ela
+## aparece diante das ripas e some nas duas pontas do caminho. Da banheira, ela para mais
+## longe do que o braço de quem joga alcança.
+func _check_hideouts(body: Shape3D) -> void:
+	var player := game.player
+	var round_part := game.make_part("res://scripts/rounds/round_1.gd") as Round
+	player.set_physics_process(false)
+	for spot: Marker3D in game.hideouts.get_children():
+		var front: Vector3 = spot.get_node("Front").global_position
+		for i in 12:
+			var here := spot.global_position + Vector3(1.2, 0.0, 0.0).rotated(Vector3.UP, i * TAU / 12.0)
+			here.y = 0.0
+			player.place_at(here, 0.0)
+			player.rotation.y = atan2(here.x - spot.global_position.x, here.z - spot.global_position.z)
+			var room := game.house.room_at(here)
+			if room != "" and room != game.house.room_at(front) and _hit_between(here, here, body).is_empty():
+				check(game.hideout_in_reach() != spot, "%s está ao alcance de quem está em %s" % [spot.name, room])
+		player.place_at(front, spot.global_rotation.y + PI)
+		check(game.hideout_in_reach() == spot or spot.name == "TubSpot", "%s não está ao alcance de quem está na frente" % spot.name)
+		game.hide_in(spot)
+		await tree.physics_frame
+		game.doll.appear(front, Round.AT_SLATS)
+		check(game.doll.is_seen(), "%s: de dentro não se vê quem para na frente" % spot.name)
+		for end in round_part.sides_of(front, spot):
+			game.doll.appear(end, Round.AT_SLATS)
+			check(not game.doll.is_seen(), "%s: ela aparece e some à vista, em %s" % [spot.name, _plan(end)])
+		game.doll.vanish()
+		game.leave_hideout()
+		check(player.global_position.is_equal_approx(front), "%s: quem sai volta para onde estava" % spot.name)
+	player.set_physics_process(true)
+	game.drop_part(round_part)
 
 
 ## Boiando no ofurô, o boneco aparece para quem chega perto: a borda não o esconde.

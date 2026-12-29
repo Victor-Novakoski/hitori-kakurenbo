@@ -75,9 +75,16 @@ func release() -> void:
 # --- Ela diante do esconderijo ----------------------------------------------
 
 ## De um lado de [param front] ao outro, até onde o chão é livre: [de onde ela vem,
-## para onde vai]. Vem do lado com mais espaço. As pontas ficam fora das ripas.
+## para onde vai]. Vem do lado com mais espaço. As pontas ficam fora das ripas. Na casa
+## japonesa elas já vêm marcadas, de uma porta à outra.
 func sides_of(front: Vector3, spot: Marker3D) -> Array[Vector3]:
 	var ends: Array[Vector3] = []
+	if spot.has_node("From"):
+		# [param front] já desconta a mudança de um esconderijo fechado.
+		var moved: Vector3 = front - spot.get_node("Front").global_position
+		for end: String in ["From", "To"]:
+			ends.append(spot.get_node(end).global_position + moved)
+		return ends
 	for side: float in [-1.0, 1.0]:
 		var way := spot.global_basis.x * side
 		var from := front + Vector3.UP * 0.5

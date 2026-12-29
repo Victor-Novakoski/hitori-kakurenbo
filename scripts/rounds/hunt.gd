@@ -214,7 +214,7 @@ func _at_empty_place(spot: Marker3D) -> void:
 	await game.wait(randf_range(1.5, 3.0))
 	if not _told_old_place and String(spot.name) in game.flags.hideouts:
 		_told_old_place = true
-		game.say("você não está mais %s." % Game.HIDEOUT_NAMES[String(spot.name)])
+		game.say("você não está mais %s." % game.hideout_name(String(spot.name)))
 	else:
 		game.say("está frio.")
 	await game.wait(3.2)

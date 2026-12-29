@@ -282,7 +282,8 @@ func _make_walls() -> void:
 	# Sala da família e cozinha: papel entre as duas, armário embutido a leste.
 	_fusuma(true, -3, 4, 7, [1])
 	_wall_at(true, -3, 7, 8)
-	_fusuma(false, 7, -3, -1, [])
+	_slats("guest_wardrobe", -HALF_KEN)
+	_beam(false, 7, -3, -1)
 	_wall_at(true, -1, 7, 8)
 	_wall_at(false, 7, -1, 0, [[-0.9, -0.1]])
 	_wall_at(false, 8, -6, -1, [[-4.4, -3.5]])
@@ -307,7 +308,8 @@ func _make_walls() -> void:
 	_shoji(true, 4, 8, 12, [3])
 	# Leste: quartinho da roupa, armário das crianças e o braço da varanda.
 	_wall_at(false, 12, 0, 2, [[1.0, 1.9]])
-	_fusuma(false, 12, 2, 4, [])
+	_slats("kids_wardrobe", HALF_KEN)
+	_beam(false, 12, 2, 4)
 	_wall_at(false, 13, 2, 4)
 	_wall_at(true, 4, 12, 13)
 	_wall_at(true, 2, 12, 14, [[13.1, 13.9]])
@@ -554,6 +556,15 @@ func _cupboard(at: Vector3, yaw: float) -> void:
 
 # --- Esconderijos -------------------------------------------------------------
 
+## Por onde ela passa diante de cada um: [de onde vem, para onde vai], em meio ken. Os
+## dois pontos ficam fora da vista de quem está dentro, atrás de uma parede ou folha.
+const PASSES := {
+	"GuestWardrobeSpot": [[5.65, -3.7], [5.65, 0.7]], "KidsWardrobeSpot": [[11.3, 4.67], [11.3, 0.4]],
+	"ParentsWardrobeSpot": [[2.8, -1.6], [-1.4, -1.6]], "StoreWardrobeSpot": [[10.0, -4.5], [10.0, -4.5]],
+	"LaundryWardrobeSpot": [[11.5, 1.4], [11.5, 1.4]], "TubSpot": [[8.55, -0.22], [8.55, -0.22]],
+}
+
+
 ## Armário solto, de ripas, com quem joga dentro.
 func _wardrobe(name: String, place: String) -> void:
 	var holder := _holder(name, _spot(place), _yaw(place))
@@ -567,13 +578,24 @@ func _wardrobe(name: String, place: String) -> void:
 
 ## Armário embutido na parede: o lugar é o de quem se esconde, 35 cm atrás da folha.
 func _built_in(name: String, place: String) -> void:
-	_holder(name, _spot(place), _yaw(place))
-	_hideout(name + "Spot", _spot(place, Vector3(0.0, 1.02, 0.0)), _yaw(place, PI), _spot(place, Vector3(0.0, 0.0, 1.05)), _spot(place))
+	var holder := _holder(name, _spot(place), _yaw(place))
+	_solid("Front", Vector3(0.0, 0.9, 0.35), Vector3(HALF_KEN, DOOR_TOP, 0.04), 2, holder)
+	_hideout(name + "Spot", _spot(place, Vector3(0.0, 1.02, 0.0)), _yaw(place, PI), _spot(place, Vector3(0.0, 0.0, 1.0)), _spot(place))
+
+
+## As duas folhas de ripas de um armário embutido. A que fica a [param beside] do lugar
+## tem uma tábua atrás: só se vê pela folha de quem se esconde.
+func _slats(place: String, beside: float) -> void:
+	_model("SlatDoor", "slat_door", _spot(place, Vector3(0.0, 0.01, 0.352)), _yaw(place))
+	_model("SlatDoor", "slat_door", _spot(place, Vector3(beside, 0.01, 0.318)), _yaw(place))
+	var board := _box(_spot(place, Vector3(beside, 0.9, 0.294)), Vector3(HALF_KEN, DOOR_TOP, 0.012), _boards)
+	board.rotation.y = _yaw(place)
 
 
 func _hideout(name: String, at: Vector3, yaw: float, front: Vector3, seat: Vector3) -> Marker3D:
 	var marker := _mark(_hideouts, name, at, yaw)
-	for part: Array in [["Front", front], ["Seat", seat]]:
+	var ends: Array = PASSES[name]
+	for part: Array in [["Front", front], ["Seat", seat], ["From", _at(ends[0][0], ends[0][1])], ["To", _at(ends[1][0], ends[1][1])]]:
 		_mark(marker, part[0], (part[1] - at).rotated(Vector3.UP, -yaw), 0.0)
 	return marker
 

@@ -482,7 +482,7 @@ func spot_in_reach() -> Dictionary:
 	var best_facing := 0.8
 	for spot in _spots:
 		var offset: Vector3 = spot.at - player.camera.global_position
-		if Vector2(offset.x, offset.z).length() > REACH:
+		if Vector2(offset.x, offset.z).length() > REACH or _is_behind_wall(spot.at):
 			continue
 		var facing := (-player.camera.global_basis.z).dot(offset.normalized())
 		if facing > best_facing:
@@ -574,8 +574,25 @@ func hideout_in_reach() -> Marker3D:
 		var offset := spot.global_position - player.global_position
 		offset.y = 0.0
 		if offset.length() < 1.6 and (offset.length() < 0.7 or (-player.global_basis.z).dot(offset.normalized()) > 0.55):
-			return spot
+			if not _is_behind_wall(spot.global_position):
+				return spot
 	return null
+
+
+## O nome do esconderijo como ela o diz.
+func hideout_name(spot: String) -> String:
+	if spot == "GuestWardrobeSpot" and not house.rooms.is_empty():
+		return "no armário da sala"
+	return HIDEOUT_NAMES[spot]
+
+
+## Se o ponto é de outro cômodo e há parede no meio. Na casa japonesa os cômodos se
+## encostam, e um armário estaria ao alcance do outro lado.
+func _is_behind_wall(point: Vector3) -> bool:
+	if house.rooms.is_empty() or house.room_at(point) == house.room_at(player.global_position):
+		return false
+	var query := PhysicsRayQueryParameters3D.create(player.camera.global_position, point, Doll.SIGHT_MASK, [player.get_rid()])
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 ## Esconde o jogador em [param spot], filho de hideouts (com um filho "Front").

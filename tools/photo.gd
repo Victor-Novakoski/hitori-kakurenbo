@@ -5,6 +5,7 @@
 ## Sem vistas, fotografa todas. Cenas montadas: braco, fileira, arroz, pegadas,
 ## reflexo e reflexo_trocado.
 ## "varanda" tem o boneco a um metro. Para medir, abra uma cópia só de cada vez.
+## "dentro_KidsWardrobe" é de dentro do esconderijo, com ela passando.
 ## "nome:ritual" usa a luz de depois da contagem, com lanterna.
 extends SceneTree
 
@@ -104,6 +105,9 @@ func _run(folder: String, names: PackedStringArray) -> void:
 		if entry == "planta":
 			await _shoot_plan(game, folder)
 			continue
+		if entry.begins_with("dentro_"):
+			await _shoot_inside(game, folder, entry)
+			continue
 		var parts := entry.split(":")
 		var dark := parts.size() > 1
 		game.set_mood(game.Mood.RITUAL if dark else game.Mood.SAFE)
@@ -125,6 +129,39 @@ func _run(folder: String, names: PackedStringArray) -> void:
 		root.get_texture().get_image().save_png("%s/%s.png" % [folder, entry.replace(":", "_")])
 		print("%s %.1f ms" % [entry, times[75]])
 	quit()
+
+
+## De dentro de um esconderijo, com ela a caminho, parada diante das ripas e encostada
+## nelas: dentro_KidsWardrobe, dentro_Tub.
+func _shoot_inside(game: Game, folder: String, entry: String) -> void:
+	var round_part := game.make_part("res://scripts/rounds/round_1.gd") as Round
+	game.set_mood(game.Mood.DARK)
+	game.phone.visible = false
+	game.player.camera.transform = Transform3D.IDENTITY
+	game.hide_in(game.hideouts.get_node(entry.trim_prefix("dentro_") + "Spot"))
+	var front := game.hideout_front()
+	var sides := round_part.sides_of(front, game.hideout)
+	var doll := game.doll
+	for end in sides:
+		doll.appear(end, Round.AT_SLATS)
+		await create_timer(0.05).timeout
+		print("%s: ponta %s %s" % [entry, end, "À VISTA" if doll.is_seen() else "fora da vista"])
+	var against := front.lerp(game.player.global_position, 0.42) + Vector3.DOWN * 0.1
+	for shot: Array in [["vem", sides[0].lerp(front, 0.7)], ["para", front], ["encosta", against], ["vai", sides[1].lerp(front, 0.7)]]:
+		doll.appear(shot[1], Round.AT_SLATS)
+		if shot[0] in ["vem", "vai"]:
+			var way: Vector3 = (front - shot[1]) * (1.0 if shot[0] == "vem" else -1.0)
+			doll.watching = false
+			doll.rotation.y = atan2(way.x, way.z)
+		else:
+			doll.lit = true
+			doll.look_at(game.player.global_position + Vector3.UP * doll.global_position.y, Vector3.UP, true)
+		await create_timer(0.5).timeout
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/%s_%s.png" % [folder, entry, shot[0]])
+	doll.vanish()
+	game.player.leave_hideout()
+	game.drop_part(round_part)
 
 
 ## A planta: de cima, sem o que cobre a casa.
