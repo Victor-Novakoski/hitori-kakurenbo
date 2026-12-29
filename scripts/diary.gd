@@ -8,25 +8,27 @@ extends Node
 ## As folhas são desenhadas em tools/blender/diary.py.
 
 const TOTAL := 6
-## id: [capítulo em que aparece, onde, giro]. As de rodada só chegam com rest().
+## id: [capítulo em que aparece, lugar, desvio, giro]. O giro em y é em relação ao
+## lugar. As de rodada só chegam com rest().
 const PAGES := {
 	# Em pé na beira da estante do escritório.
-	"ultima": [1, Vector3(-7.945, 1.045, 5.72), Vector3(1.36, PI / 2.0, 0.0)],
+	"ultima": [1, "bookshelf", Vector3(-0.12, 1.045, 0.155), Vector3(1.36, 0.0, 0.0)],
 	# Na almofada diante do altar.
-	"luz": [1, Vector3(2.86, 0.112, 6.88), Vector3(0.0, 2.85, 0.0)],
+	"luz": [1, "cushion", Vector3(-0.04, 0.112, -0.02), Vector3(0.0, 2.85, 0.0)],
 	# No balcão da cozinha, ao lado do arroz.
-	"cabana": [2, Vector3(2.36, 0.843, -7.82), Vector3(0.0, 0.25, 0.0)],
+	"cabana": [2, "counter", Vector3(-0.34, 0.843, 0.16), Vector3(0.0, 0.25, 0.0)],
 	# No futon das visitas.
-	"lenco": [3, Vector3(-5.05, 0.15, 0.95), Vector3(0.0, 2.2, 0.0)],
+	"lenco": [3, "guest_futon", Vector3(-0.25, 0.15, 0.15), Vector3(0.0, 2.2 - PI, 0.0)],
 	# Na mesa baixa da sala da TV.
-	"achou": [3, Vector3(-3.42, 0.402, -5.12), Vector3(0.0, 0.35, 0.0)],
+	"achou": [3, "low_table", Vector3(0.08, 0.402, 0.18), Vector3(0.0, 0.35, 0.0)],
 	# No tatame, diante da TV.
-	"convite": [3, Vector3(-2.62, 0.004, -6.75), Vector3(0.0, -0.2, 0.0)],
+	"convite": [3, "tv", Vector3(-0.02, 0.004, 1.25), Vector3(0.0, -0.2, 0.0)],
 }
 ## A folha que cada respiro traz.
 const REST_PAGES: Array[String] = ["achou", "convite"]
-const BOOK_AT := Vector3(5.4, 0.002, -2.0)
-const LAMP_AT := Vector3(-3.2, 0.4, -5.48)
+## [lugar, desvio, giro]
+const BOOK_AT := ["kids_room", Vector3(-0.9, 0.002, 0.2), Vector3(0.0, 0.35, 0.0)]
+const LAMP_AT := ["low_table", Vector3(0.3, 0.4, -0.18), Vector3(0.0, 0.3, 0.0)]
 
 var game: Game
 
@@ -66,7 +68,7 @@ func rest(after_round: int) -> void:
 	for i in clampi(after_round, 0, REST_PAGES.size()):
 		_put_page(REST_PAGES[i])
 	if _lamp == null:
-		_lamp = _put_model("night_lamp", LAMP_AT, Vector3(0.0, 0.3, 0.0))
+		_lamp = _put_model("night_lamp", LAMP_AT[0], LAMP_AT[1], LAMP_AT[2])
 	var part := game.make_part("res://scripts/diary/rest.gd") as DiaryRest
 	part.lamp = _lamp
 	part.after_round = after_round
@@ -82,15 +84,15 @@ func found() -> int:
 func _put_book() -> void:
 	if _book != null:
 		return
-	_book = _put_model("diary_book", BOOK_AT, Vector3(0.0, 0.35, 0.0), "diary")
-	game.add_spot("diario", BOOK_AT + Vector3.UP * 0.02, "Ler", _read_book)
+	_book = _put_model("diary_book", BOOK_AT[0], BOOK_AT[1], BOOK_AT[2], "diary")
+	game.add_spot("diario", _book.global_position + Vector3.UP * 0.02, "Ler", _read_book)
 
 
 func _put_page(id: String) -> void:
 	if _sheets.has(id) or id in game.flags.pages:
 		return
-	_sheets[id] = _put_model("diary_page", PAGES[id][1], PAGES[id][2], id)
-	game.add_spot("pagina_" + id, PAGES[id][1], "Olhar", _take_page.bind(id))
+	_sheets[id] = _put_model("diary_page", PAGES[id][1], PAGES[id][2], PAGES[id][3], id)
+	game.add_spot("pagina_" + id, _sheets[id].global_position, "Olhar", _take_page.bind(id))
 
 
 func _take_page(id: String) -> void:
@@ -148,11 +150,11 @@ func _texture(id: String) -> Texture2D:
 	return load("res://assets/diary/%s.webp" % id)
 
 
-func _put_model(file: String, at: Vector3, turn: Vector3, page := "") -> Node3D:
+func _put_model(file: String, place: String, offset: Vector3, turn: Vector3, page := "") -> Node3D:
 	var item: Node3D = load("res://assets/furniture/%s.glb" % file).instantiate()
 	game.house.add_child(item)
-	item.position = at
-	item.rotation = turn
+	item.global_position = game.house.at(place, offset)
+	item.rotation = Vector3(turn.x, game.house.facing(place, turn.y), turn.z)
 	for part: MeshInstance3D in item.find_children("*", "MeshInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in part.mesh.get_surface_count():

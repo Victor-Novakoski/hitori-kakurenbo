@@ -91,7 +91,7 @@ func _first_round() -> void:
 	await until(func() -> bool: return game.step == "esconder", 5.0, "a rodada começou")
 	await secs(0.2)
 	if plan.get("watch_doll", false):
-		await route(Vector3(-3.6, 0, 3.6))
+		await route(game.house.at("door_guest", Vector3(1.4, 0.0, -0.7)))
 		await aim(game.doll.global_position)
 		await shot("do_outro_lado")
 		await secs(0.3)
@@ -126,8 +126,8 @@ func _changing_house() -> void:
 	if game.player.is_hidden:
 		await tap(KEY_E)
 		await secs(0.3)
-	await route(Vector3(-4.9, 0, 2.2))
-	await walk(Vector3(-3.6, 0, 2.2))
+	await route(game.house.at("door_guest", Vector3(0.0, 0.0, 0.6)))
+	await walk(game.house.at("door_guest", Vector3(0.0, 0.0, -0.7)))
 	await secs(1.0)
 	check(game.house.changed, "a casa mudou")
 	await check_light("corredor")
@@ -220,8 +220,8 @@ func _react(hunt: Hunt) -> void:
 		"copo":
 			if not game.find_spot("copo").is_empty() and game.room_light > 0.0:
 				await secs(0.5)
-				await route(_stand_near(hunt.TABLE))
-				await aim(hunt.TABLE)
+				await route(_stand_near(hunt.table))
+				await aim(hunt.table)
 				await shot("copo")
 				await use("copo")
 				await secs(0.6)

@@ -511,18 +511,18 @@ func _interact() -> void:
 
 ## O que sempre está na casa. Os capítulos trocam pelo id.
 func _build_spots() -> void:
-	add_spot("pc", Vector3(-7.0, 0.95, 7.6), "Usar o computador", _use_computer)
+	add_spot("pc", house.at("computer", Vector3(0.0, 0.95, 0.35)), "Usar o computador", _use_computer)
 	if flags.door_locked:
 		_add_locked_door()
 	else:
-		add_spot("porta", Vector3(-2.6, 1.0, 8.2), "Trancar a porta", _lock_door)
-	add_note("sapatos", Vector3(-2.9, 0.1, 7.6), "Olhar", "Três pares. O menor nunca saiu daqui.")
-	add_note("altar", Vector3(2.9, 0.9, 7.7), "Olhar", "Os avós. O papai.\nEla não está aqui. Ninguém teve coragem de pôr a foto.")
-	add_note("futon", Vector3(5.2, 0.1, -0.9), "Olhar", "Eram dois futons. Este ninguém dobrou desde aquela noite.")
-	add_note("manequim", Vector3(-4.9, 1.1, -3.7), "Olhar", "A mamãe costurava as nossas roupas nele.\nParou no tamanho 10.")
-	add_note("tv", Vector3(-2.6, 0.7, -7.8), "Olhar", "Desligada. Desde que acabou o sinal antigo, ela só chiaria.")
-	add_note("geladeira", Vector3(3.95, 1.0, -5.0), "Olhar", "Vazia. Na porta, um desenho: duas crianças e um boneco.\nAs três figuras de mãos dadas.")
-	add_note("banheira", Vector3(7.5, 0.5, -7.3), "Olhar", "Cheia até a borda. A água está limpa.\nA casa está fechada há anos.")
+		add_spot("porta", house.at("front_door", Vector3(0.0, 1.0, 0.07)), "Trancar a porta", _lock_door)
+	add_note("sapatos", house.at("step", Vector3(0.3, 0.1, 0.0)), "Olhar", "Três pares. O menor nunca saiu daqui.")
+	add_note("altar", house.at("altar", Vector3(0.0, 0.9, 0.3)), "Olhar", "Os avós. O papai.\nEla não está aqui. Ninguém teve coragem de pôr a foto.")
+	add_note("futon", house.at("kids_futon", Vector3(0.0, 0.1, 0.0)), "Olhar", "Eram dois futons. Este ninguém dobrou desde aquela noite.")
+	add_note("manequim", house.at("mannequin", Vector3(0.0, 1.1, 0.0)), "Olhar", "A mamãe costurava as nossas roupas nele.\nParou no tamanho 10.")
+	add_note("tv", house.at("tv", Vector3(0.0, 0.7, 0.2)), "Olhar", "Desligada. Desde que acabou o sinal antigo, ela só chiaria.")
+	add_note("geladeira", house.at("fridge", Vector3(0.0, 1.0, 0.0)), "Olhar", "Vazia. Na porta, um desenho: duas crianças e um boneco.\nAs três figuras de mãos dadas.")
+	add_note("banheira", house.at("tub", Vector3(0.08, 0.5, 0.13)), "Olhar", "Cheia até a borda. A água está limpa.\nA casa está fechada há anos.")
 
 
 func _lock_door() -> void:
@@ -533,7 +533,7 @@ func _lock_door() -> void:
 
 
 func _add_locked_door() -> void:
-	add_note("porta", Vector3(-2.6, 1.0, 8.2), "Olhar", "Trancada. Por dentro.")
+	add_note("porta", house.at("front_door", Vector3(0.0, 1.0, 0.07)), "Olhar", "Trancada. Por dentro.")
 
 
 # --- Esconderijos -----------------------------------------------------------
@@ -594,10 +594,15 @@ func sit_down() -> void:
 
 func stand_up() -> void:
 	terminal.close()
-	player.place_at(Vector3(-6.6, 0.02, 6.7), 0.6)
+	stand_by_computer()
 	player.can_walk = true
 	player.can_look = true
 	seated = false
+
+
+## Põe o jogador de pé diante do computador.
+func stand_by_computer() -> void:
+	player.place_at(house.at("beside_computer", Vector3(0.0, 0.02, 0.0)), house.facing("beside_computer"))
 
 
 func _use_computer() -> void:
@@ -895,7 +900,7 @@ func knock(at: Vector3, count := 3, gap := 0.55) -> void:
 
 ## Um passo dela em [param at].
 func footstep(at: Vector3, lowest_pitch := 0.9) -> void:
-	_echo.stream = StepSounds.step(StepSounds.floor_at(at), true)
+	_echo.stream = StepSounds.step(house.floor_at(at), true)
 	_echo.global_position = at
 	_echo.pitch_scale = randf_range(lowest_pitch, 1.05)
 	_echo.play()
@@ -903,8 +908,16 @@ func footstep(at: Vector3, lowest_pitch := 0.9) -> void:
 
 ## Passos dela de um ponto a outro (await até o último).
 func walk_sound(from: Vector3, to: Vector3, count: int) -> void:
+	var points: Array[Vector3] = []
 	for i in count:
-		footstep(from.lerp(to, float(i + 1) / count) + Vector3.UP * 0.1)
+		points.append(from.lerp(to, float(i + 1) / count))
+	await walk_steps(points)
+
+
+## Passos dela por esses pontos, um de cada vez (await até o último).
+func walk_steps(points: Array[Vector3]) -> void:
+	for point in points:
+		footstep(point + Vector3.UP * 0.1)
 		await wait(0.62)
 
 

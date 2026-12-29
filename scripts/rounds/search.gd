@@ -78,9 +78,10 @@ func _count() -> void:
 	game.step = "contar"
 	game.set_mood(Game.Mood.DARK)
 	game.think("Agora quem conta é você.\nNa frente da TV, de olhos fechados.", 6.0)
-	game.call_from(Vector3(-2.6, 0.7, -7.8), EndingSounds.finger, "Quem procura conta primeiro, na frente da TV.", 6.0)
+	var tv := game.house.at("tv", Vector3(0.0, 0.7, 0.2))
+	game.call_from(tv, EndingSounds.finger, "Quem procura conta primeiro, na frente da TV.", 6.0)
 	radar.source = Vector3.INF
-	await game.wait_for_spot("contar", Vector3(-2.6, 0.7, -7.8), "Fechar os olhos e contar")
+	await game.wait_for_spot("contar", tv, "Fechar os olhos e contar")
 	await _close_eyes_and_count(Game.COUNT_WORDS.size())
 
 

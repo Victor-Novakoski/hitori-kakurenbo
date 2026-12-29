@@ -1,28 +1,29 @@
 extends Chapter
 ## 2. A sua vez: itens, costura, banheira, contagem, facadas e segunda conversa.
 
-const TUB := Vector3(7.5, 0.5, -7.3)
-const DOLL_IN_TUB := Vector3(7.4, 0.55, -7.35)
-const FUTON := Vector3(5.2, 0.1, -0.9)
-## id: [nó na casa, onde, rótulo, pensamento, o que falta]
+## id: [nó na casa, lugar, desvio, rótulo, pensamento, o que falta]
 const ITEMS := {
-	"boneco": ["ItemDoll", Vector3(-7.85, 0.8, -2.75), "Pegar o boneco", "Um boneco sem enchimento.\nVocê achava que tinham jogado fora.", "o boneco, onde foi costurado"],
-	"arroz": ["ItemRice", Vector3(2.0, 0.95, -7.9), "Pegar o arroz", "Um saco de arroz. Pela data, comprado este mês.", "arroz, na cozinha"],
-	"linha": ["ItemThread", Vector3(5.0, 0.75, -3.95), "Pegar a linha", "Linha vermelha. A agulha já está com o fio passado.", "linha vermelha, no quarto das crianças"],
+	"boneco": ["ItemDoll", "sewing", Vector3(-0.45, 0.8, 0.1), "Pegar o boneco", "Um boneco sem enchimento.\nVocê achava que tinham jogado fora.", "o boneco, onde foi costurado"],
+	"arroz": ["ItemRice", "counter", Vector3(-0.7, 0.95, 0.08), "Pegar o arroz", "Um saco de arroz. Pela data, comprado este mês.", "arroz, na cozinha"],
+	"linha": ["ItemThread", "kids_desk", Vector3(0.0, 0.75, 0.0), "Pegar a linha", "Linha vermelha. A agulha já está com o fio passado.", "linha vermelha, no quarto das crianças"],
 }
 
 var _missing: Array = ITEMS.keys()
+
+@onready var _tub := game.house.at("tub", Vector3(0.08, 0.5, 0.13))
+@onready var _doll_in_tub := game.house.at("tub", Vector3(0.03, 0.55, 0.23))
+@onready var _futon := game.house.at("kids_futon", Vector3(0.0, 0.1, 0.0))
 
 
 func play() -> void:
 	game.advance_clock_to(10.0)
 	game.step = "itens"
 	for item: String in ITEMS:
-		game.add_spot(item, ITEMS[item][1], ITEMS[item][2], _take.bind(item))
+		game.add_spot(item, game.house.at(ITEMS[item][1], ITEMS[item][2]), ITEMS[item][3], _take.bind(item))
 	_note_missing()
 	while not _missing.is_empty():
 		await game.spot_used
-	await game.wait_for_spot("costura", Vector3(-7.85, 0.8, -3.1), "Costurar")
+	await game.wait_for_spot("costura", game.house.at("sewing", Vector3(-0.1, 0.8, 0.1)), "Costurar")
 	await run_part("res://scripts/ritual/sewing.gd")
 	await _drown()
 	await _count_to_ten()
@@ -44,14 +45,14 @@ func settle() -> void:
 	game.set_mood(Game.Mood.RITUAL)
 	game.give_phone()
 	_empty_tub()
-	game.player.place_at(Vector3(-6.6, 0.02, 6.7), 0.6)
+	game.stand_by_computer()
 
 
 func _take(item: String) -> void:
 	_missing.erase(item)
 	game.remove_spot(item)
 	_hide_item(item)
-	game.think(ITEMS[item][3], 5.0)
+	game.think(ITEMS[item][4], 5.0)
 	_note_missing()
 	if _missing.is_empty():
 		_fold_futon()
@@ -64,12 +65,12 @@ func _hide_item(item: String) -> void:
 func _note_missing() -> void:
 	var lines: Array[String] = []
 	for item: String in _missing:
-		lines.append("- " + ITEMS[item][4])
+		lines.append("- " + ITEMS[item][5])
 	game.set_notes("\n".join(lines) if not lines.is_empty() else "- costurar o boneco")
 
 
 func _fold_futon() -> void:
-	game.add_note("futon", FUTON, "Olhar", "Está dobrado.\nVocê não dobrou.")
+	game.add_note("futon", _futon, "Olhar", "Está dobrado.\nVocê não dobrou.")
 	game.house.get_node("KidsFuton").visible = false
 	game.house.get_node("KidsFutonFolded").visible = true
 
@@ -78,11 +79,11 @@ func _drown() -> void:
 	var doll_name: String = game.flags.doll_name
 	game.step = "banheira"
 	game.set_notes("- pôr %s na banheira" % doll_name)
-	await game.wait_for_spot("banheira", TUB, "Pôr %s na água" % doll_name)
+	await game.wait_for_spot("banheira", _tub, "Pôr %s na água" % doll_name)
 	game.play(Sfx.stab(), -14.0)
-	game.doll.appear(Vector3(7.75, 0.36, -7.35), 0.6)
-	game.doll.rotation = Vector3(-PI / 2.0, PI / 2.0, 0.0)
-	game.add_note("banheira", TUB, "Olhar", "%s não afunda." % doll_name)
+	game.doll.appear(game.house.at("tub", Vector3(0.03, 0.36, -0.12)), 0.6)
+	game.doll.rotation = Vector3(-PI / 2.0, game.house.facing("tub", PI), 0.0)
+	game.add_note("banheira", _tub, "Olhar", "%s não afunda." % doll_name)
 	game.think("%s fica olhando para o teto." % doll_name, 4.0)
 
 
@@ -90,7 +91,7 @@ func _drown() -> void:
 func _count_to_ten() -> void:
 	game.step = "tv"
 	game.set_notes("- ligar a TV e apagar as luzes")
-	await game.wait_for_spot("tv", Vector3(-2.6, 0.7, -7.8), "Ligar a TV e apagar as luzes")
+	await game.wait_for_spot("tv", game.house.at("tv", Vector3(0.0, 0.7, 0.2)), "Ligar a TV e apagar as luzes")
 	game.step = "contando"
 	game.begin_scene(true)
 	game.set_notes("")
@@ -128,16 +129,16 @@ func _stab_and_leave() -> void:
 	game.think("Só a luz do celular.  [F] liga e desliga", 6.0)
 	game.house.get_node("Knife").visible = true
 	game.remove_spot("banheira")
-	game.call_from(DOLL_IN_TUB, RoundSounds.splash, "Alguma coisa se mexeu na água do banheiro.", 8.0, -8.0)
-	await game.wait_for_spot("furar", DOLL_IN_TUB, "Achei você, %s" % doll_name)
+	game.call_from(_doll_in_tub, RoundSounds.splash, "Alguma coisa se mexeu na água do banheiro.", 8.0, -8.0)
+	await game.wait_for_spot("furar", _doll_in_tub, "Achei você, %s" % doll_name)
 	game.step = "furando"
-	game.call_from(DOLL_IN_TUB, Callable(), "A faca está na borda da banheira.")
+	game.call_from(_doll_in_tub, Callable(), "A faca está na borda da banheira.")
 	game.think("A faca já estava na borda. Você não a trouxe.", 5.0)
-	game.add_spot("furar", DOLL_IN_TUB, "Furar", _stab)
+	game.add_spot("furar", _doll_in_tub, "Furar", _stab)
 	while game.flags.stabs == 0:
 		await game.next_frame()
 	# O chão range fora do banheiro: quem vai ver dá as costas a ele.
-	game.call_from(Vector3(3.0, 0.1, -4.8), RoundSounds.creak, "Já chega.\nMelhor não ficar aqui.")
+	game.call_from(game.house.at("door_kitchen", Vector3(-0.8, 0.1, 0.5)), RoundSounds.creak, "Já chega.\nMelhor não ficar aqui.")
 	# Basta virar as costas. Quem volta para conferir não o encontra mais.
 	while game.player.global_position.distance_to(game.doll.global_position) < 3.4 or game.doll.is_seen():
 		await game.next_frame()
@@ -158,7 +159,7 @@ func _empty_tub() -> void:
 	game.doll.vanish()
 	game.house.get_node("Knife").visible = false
 	game.remove_spot("furar")
-	game.add_note("banheira", TUB, "Olhar", "Só água.")
+	game.add_note("banheira", _tub, "Olhar", "Só água.")
 
 
 func _second_talk() -> void:

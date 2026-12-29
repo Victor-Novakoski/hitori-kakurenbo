@@ -5,15 +5,18 @@ extends Hunt
 ## Deixa a casa normal de novo (o jardim volta), luz RITUAL, TV chiando baixo,
 ## zumbido tocando e o jogador livre. Flags: gulps, salt_used_on_her, swapped, hideouts.
 
-const TABLE := Vector3(-3.62, 0.4, -5.06)
 ## Portas de onde se vê a mesa da TV. O boneco aparece numa, por acaso.
-const DOORWAYS: Array[Vector3] = [Vector3(0.55, 0.0, -7.2), Vector3(-2.2, 0.0, -3.7), Vector3(-4.95, 0.0, -6.3)]
+## [lugar, desvio]
+const DOORWAYS := [["kitchen", Vector3(-1.65, 0.0, -0.9)], ["door_tv_room", Vector3(0.0, 0.0, -0.6)], ["laundry", Vector3(1.35, 0.0, 0.0)]]
 const VISITS: Array[Array] = [
 	[Visit.OLD_PLACE, Visit.YOUR_PLACE, Visit.TURNS_BACK, Visit.LINGERS, Visit.OLD_PLACE],
 	[Visit.OLD_PLACE, Visit.LINGERS, Visit.YOUR_PLACE, Visit.OLD_PLACE, Visit.TURNS_BACK],
 	[Visit.OLD_PLACE, Visit.TURNS_BACK, Visit.OLD_PLACE, Visit.YOUR_PLACE, Visit.LINGERS],
 	[Visit.LINGERS, Visit.OLD_PLACE, Visit.TURNS_BACK, Visit.YOUR_PLACE, Visit.OLD_PLACE],
 ]
+
+## Onde o copo espera, na mesa da sala da TV.
+@onready var table := game.house.at("low_table", Vector3(-0.12, 0.4, 0.24))
 
 
 func play() -> void:
@@ -52,9 +55,9 @@ func _house_returns() -> void:
 
 
 func _take_cup() -> void:
-	water.put_down(TABLE)
-	game.call_from(TABLE, RoundSounds.glass, "Um copo tilintou na sala da TV.", 6.0)
-	await game.wait_for_spot("copo", TABLE + Vector3.UP * 0.05, "Pegar o copo")
+	water.put_down(table)
+	game.call_from(table, RoundSounds.glass, "Um copo tilintou na sala da TV.", 6.0)
+	await game.wait_for_spot("copo", table + Vector3.UP * 0.05, "Pegar o copo")
 	game.set_notes("")
 	water.take()
 	if game.flags.swapped:
@@ -67,7 +70,7 @@ func _take_cup() -> void:
 func _teach_radar() -> void:
 	game.step = "porta"
 	await game.wait(3.5)
-	var doorways := DOORWAYS.filter(func(spot: Vector3) -> bool: return not can_see(spot + Vector3.UP * 0.6) and spot.distance_to(game.player.global_position) > 1.8)
+	var doorways := DOORWAYS.map(func(d: Array) -> Vector3: return game.house.at(d[0], d[1])).filter(func(spot: Vector3) -> bool: return not can_see(spot + Vector3.UP * 0.6) and spot.distance_to(game.player.global_position) > 1.8)
 	if doorways.is_empty():
 		return
 	at = doorways.pick_random()

@@ -12,7 +12,7 @@ func play() -> void:
 
 
 func settle() -> void:
-	game.player.place_at(Vector3(-6.6, 0.02, 6.7), 0.6)
+	game.stand_by_computer()
 
 
 func _first_talk() -> void:

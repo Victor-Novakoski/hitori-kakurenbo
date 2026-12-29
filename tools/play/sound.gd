@@ -72,14 +72,15 @@ func _pauses() -> void:
 
 func _floors() -> void:
 	const WHERE := {
-		StepSounds.Floor.TATAMI: [Vector3(-2.6, 0, -6.0), Vector3(6.0, 0, -2.0), Vector3(-7.0, 0, 6.9)],
-		StepSounds.Floor.WOOD: [Vector3(3.6, 0, 0), Vector3(2.0, 0, -7.2), Vector3(6.6, 0, 6.8)],
-		StepSounds.Floor.TILE: [Vector3(6.6, 0, -7.2), Vector3(-6.3, 0, -6.3)],
-		StepSounds.Floor.EARTH: [Vector3(0, 0, 1.0)],
+		StepSounds.Floor.TATAMI: [["tv_room", Vector3(-0.4, 0, 0.3)], ["kids_room", Vector3(-0.3, 0, 0.2)], ["study", Vector3(-0.7, 0, 0.6)]],
+		StepSounds.Floor.WOOD: [["door_kids", Vector3(-2.2, 0, -0.7)], ["kitchen", Vector3(-0.2, 0, -0.9)], ["store", Vector3(0.3, 0, 0.5)]],
+		StepSounds.Floor.TILE: [["bath", Vector3(0.3, 0, -0.9)], ["laundry", Vector3.ZERO]],
+		StepSounds.Floor.EARTH: [["garden", Vector3(0, 0, 1.0)]],
 	}
 	for ground: StepSounds.Floor in WHERE:
-		for at: Vector3 in WHERE[ground]:
-			check(StepSounds.floor_at(at) == ground, "o chão em %s" % at)
+		for spot: Array in WHERE[ground]:
+			var at := game.house.at(spot[0], spot[1])
+			check(game.house.floor_at(at) == ground, "o chão em %s" % at)
 	var steps: AudioStreamPlayer = game.player.get_node("Steps")
 	check(steps.stream is AudioStreamRandomizer and steps.bus == Game.WORLD_BUS, "os passos do jogador seguem o chão")
 

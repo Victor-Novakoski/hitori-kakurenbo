@@ -7,20 +7,6 @@ enum Floor { TATAMI, WOOD, TILE, EARTH }
 const VERSIONS := 4
 
 
-## O chão da casa em [param at], como em tools/build_scenes.gd.
-static func floor_at(at: Vector3) -> Floor:
-	var far := maxf(absf(at.x), absf(at.z))
-	if far < 3.0:
-		return Floor.EARTH
-	if far < 4.3:
-		return Floor.WOOD
-	if at.z < -4.3 and absf(at.x) > 4.3:
-		return Floor.TILE
-	if (at.z < -4.3 and at.x > 0.0) or (at.z > 4.3 and at.x > 4.3):
-		return Floor.WOOD
-	return Floor.TATAMI
-
-
 static func step(ground: Floor, is_hers := false) -> AudioStreamWAV:
 	return Sfx.one_of("step_%d_%s" % [ground, is_hers], VERSIONS, _hers.bind(ground) if is_hers else _yours.bind(ground))
 

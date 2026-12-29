@@ -3,7 +3,8 @@
 extends "res://tools/play/bot.gd"
 
 const BRANCHES := {"acha_as_seis": {}, "nao_procura": {"skip": true}}
-const SHELF_VIEW := Vector3(-6.7, 0, 5.72)
+## [lugar, desvio] de onde olhar a estante.
+const SHELF_VIEW := ["bookshelf", Vector3(-0.12, 0.0, 1.4)]
 
 var _first: Game
 
@@ -23,11 +24,11 @@ func play() -> void:
 func _chapter_one() -> void:
 	await secs(3.0)
 	check(_spots() == ["diario", "pagina_luz", "pagina_ultima"], "folhas do capítulo 1: %s" % [_spots()])
-	await _look_from(Vector3(6.2, 0, -1.7), "diario")
+	await _look_from(game.house.at("kids_room", Vector3(-0.1, 0.0, 0.5)), "diario")
 	await use("diario")
 	await _leaf_through("diario", 1)
-	await _find("luz", Vector3(2.2, 0, 5.6))
-	await _find("ultima", SHELF_VIEW)
+	await _find("luz", game.house.at("cushion", Vector3(-0.7, 0.0, -1.3)))
+	await _find("ultima", game.house.at(SHELF_VIEW[0], SHELF_VIEW[1]))
 	# Fechar agora e continuar: as duas continuam achadas.
 	check(Memory.load_all().saves["1"].flags.pages == ["luz", "ultima"], "folha achada é salva na hora")
 	await _open({"resume": 0})
@@ -39,14 +40,14 @@ func _first_rest() -> void:
 	await _open({"chapter": 3, "flags": {"round": 2, "pages": game.flags.pages}})
 	check(game.step == "respiro", "o respiro veio antes da rodada 2")
 	check(_spots() == ["diario", "pagina_achou", "pagina_cabana", "pagina_lenco"], "folhas do capítulo 3: %s" % [_spots()])
-	await route(Vector3(-2.2, 0, -4.9))
-	await aim(Diary.LAMP_AT)
+	await route(game.house.at("tv_room", Vector3(0.0, 0.0, 1.4)))
+	await aim(game.house.at(Diary.LAMP_AT[0], Diary.LAMP_AT[1]))
 	await secs(4.5)
 	await shot("respiro1")
 	check(game.tv_sound.playing, "a TV chia baixo no respiro")
-	await _find("achou", Vector3(-2.7, 0, -4.8))
-	await _find("lenco", Vector3(-6.4, 0, 1.6))
-	await _find("cabana", Vector3(2.2, 0, -6.6))
+	await _find("achou", game.house.at("low_table", Vector3(0.8, 0.0, 0.5)))
+	await _find("lenco", game.house.at("guest_futon", Vector3(1.1, 0.0, -0.5)))
+	await _find("cabana", game.house.at("counter", Vector3(-0.5, 0.0, 1.38)))
 	await secs(30.0)
 	check(game.step == "respiro", "a rodada espera o jogador")
 	var before := game.clock
@@ -61,7 +62,7 @@ func _second_rest() -> void:
 	var pages: Array = game.flags.pages.duplicate()
 	await _open({"chapter": 3, "flags": {"round": 3, "pages": pages}})
 	check(_spots() == ["diario", "pagina_convite"], "folhas do segundo respiro: %s" % [_spots()])
-	await _find("convite", Vector3(-2.2, 0, -4.9))
+	await _find("convite", game.house.at("tv_room", Vector3(0.0, 0.0, 1.4)))
 	await use("respiro")
 	await until(func() -> bool: return game.step != "respiro" or game.chapter > 3, 6.0, "acabar o respiro")
 

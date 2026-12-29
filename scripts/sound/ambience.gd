@@ -8,11 +8,11 @@ extends Node
 ## (game.drone). Depois do capítulo 3 não volta mais.
 
 const LAST_CHAPTER := 3
-## [som em HouseSounds, lugar, volume, tamanho].
+## [som em HouseSounds, [lugar, desvio], volume, tamanho].
 const LOOPS := [
-	["wind", Vector3(0.0, 3.0, 0.0), -40.0, 6.0],
-	["clock", Vector3(-0.4, 1.7, -5.0), -23.0, 2.5],
-	["fridge", Vector3(3.95, 0.4, -5.0), -23.0, 2.0],
+	["wind", ["garden", Vector3(0.0, 3.0, 0.0)], -40.0, 6.0],
+	["clock", ["wall_clock", Vector3(0.6, 1.7, 0.285)], -23.0, 2.5],
+	["fridge", ["fridge", Vector3(0.0, 0.4, 0.0)], -23.0, 2.0],
 ]
 const SETTLE_DB := -25.0
 const CRICKET_DB := -32.0
@@ -48,7 +48,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	Sfx.is_warming = true
 	_making = WorkerThreadPool.add_task(_warm, false, "sons")
-	_step.add_stream(0, StepSounds.step(StepSounds.floor_at(game.player.global_position)))
+	_step.add_stream(0, StepSounds.step(game.house.floor_at(game.player.global_position)))
 	_step.random_volume_offset_db = 1.5
 	var steps: AudioStreamPlayer = game.player.get_node("Steps")
 	steps.stream = _step
@@ -117,21 +117,23 @@ func _sing(delta: float) -> void:
 		# Do forro, a alguns metros: passo e batida vêm de baixo.
 		var away := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(3.0, 6.0)
 		var at := game.player.global_position + away
-		game.play_at(HouseSounds.settle(), Vector3(clampf(at.x, -8.0, 8.0), 2.4, clampf(at.z, -8.0, 8.0)), SETTLE_DB, 3.0)
+		var house := game.house.bounds
+		game.play_at(HouseSounds.settle(), Vector3(clampf(at.x, house.position.x, house.end.x), 2.4, clampf(at.z, house.position.y, house.end.y)), SETTLE_DB, 3.0)
 	if _until_cricket <= 0.0:
 		_until_cricket = randf_range(7.0, 30.0)
 		# Com gente no jardim, ele se cala.
 		if _floor != StepSounds.Floor.EARTH:
-			game.play_at(HouseSounds.cricket(), Vector3(randf_range(-2.5, 2.5), 0.1, randf_range(-2.5, 2.5)), CRICKET_DB, 4.0)
+			var yard := game.house.garden.grow(-0.3)
+			game.play_at(HouseSounds.cricket(), Vector3(randf_range(yard.position.x, yard.end.x), 0.1, randf_range(yard.position.y, yard.end.y)), CRICKET_DB, 4.0)
 
 
 ## Trocar o sorteio, e não o som do Player, não corta o passo que está tocando.
 func _next_step() -> void:
-	_step.set_stream(0, StepSounds.step(StepSounds.floor_at(game.player.global_position)))
+	_step.set_stream(0, StepSounds.step(game.house.floor_at(game.player.global_position)))
 
 
 func _follow_floor(delta: float) -> void:
-	var here := StepSounds.floor_at(game.player.global_position)
+	var here := game.house.floor_at(game.player.global_position)
 	if here != _floor:
 		_floor = here
 		_next_step()
@@ -165,7 +167,7 @@ func _start_loops() -> void:
 		source.unit_size = loop[3]
 		source.bus = Game.WORLD_BUS
 		add_child(source)
-		source.global_position = loop[1]
+		source.global_position = game.house.at(loop[1][0], loop[1][1])
 		source.play()
 		_loops.append(source)
 

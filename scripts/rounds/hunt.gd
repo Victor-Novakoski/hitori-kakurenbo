@@ -17,7 +17,6 @@ const WORDS := "mou ii kai?\n[font_size=22]já posso ir?[/font_size]"
 const PACE := 0.62
 ## Tempo para pôr a água na boca depois da primeira batida, em segundos.
 const GRACE := 4.6
-const RING := ChangingHouse.RING
 ## Longe do alcance da mão: um esconderijo fechado fica aqui.
 const AWAY := Vector3(0.0, 0.0, 500.0)
 
@@ -106,8 +105,7 @@ func stay_far(seconds: float) -> void:
 
 ## O canto da varanda mais longe do jogador.
 func far_point() -> Vector3:
-	var here := game.player.global_position
-	return Vector3(-RING if here.x > 0.0 else RING, 0.0, -RING if here.z > 0.0 else RING)
+	return game.house.far_from(game.player.global_position)
 
 
 ## Os esconderijos que ainda aceitam alguém.
@@ -168,12 +166,12 @@ func _visit(kind: Visit) -> bool:
 	game.step = "vindo"
 	match kind:
 		Visit.TURNS_BACK:
-			await _walk(_on_ring(front_of(haunt)), 8.0, 0.6)
+			await _walk(game.house.on_way(front_of(haunt)), 8.0, 0.6)
 			await game.wait(1.5)
 			await _walk(far_point(), 7.0, 0.8)
 			await game.wait(randf_range(2.0, 5.0))
 		Visit.LINGERS:
-			await _walk(_on_ring(game.player.global_position), 11.0, 0.9)
+			await _walk(game.house.on_way(game.player.global_position), 11.0, 0.9)
 			game.say("está quente.")
 			await game.wait(3.0)
 			game.say("")
@@ -245,7 +243,7 @@ func _pretends_to_leave(sides: Array[Vector3]) -> void:
 	await she_walks(sides[0], sides[1], 0.8)
 	game.doll.vanish()
 	for i in 4:
-		at = sides[1].lerp(_on_ring(sides[1]), i / 4.0)
+		at = sides[1].lerp(game.house.on_way(sides[1]), i / 4.0)
 		game.footstep(at + Vector3.UP * 0.1)
 		await game.wait(PACE)
 	await game.wait(randf_range(2.5, 4.5))
@@ -297,7 +295,7 @@ func _driven_off() -> void:
 	await game.blackout(0.4)
 	game.doll.vanish()
 	game.set_mood(Game.Mood.DARK)
-	at = _on_ring(at)
+	at = game.house.on_way(at)
 	for i in 5:
 		game.footstep(at.lerp(far_point(), i / 5.0))
 		await game.wait(0.26)
@@ -346,7 +344,7 @@ func caught() -> bool:
 	game.set_mood(Game.Mood.DARK)
 	game.say("mais uma vez.")
 	game.think("O copo virou. Não sobrou água.", 4.5)
-	at = _on_ring(game.player.global_position)
+	at = game.house.on_way(game.player.global_position)
 	await game.wait(3.0)
 	game.say("")
 	game.player.can_walk = true
@@ -394,73 +392,18 @@ func _seal_after_leaving(spot: Marker3D) -> void:
 ## Ela anda pela varanda até [param target] em [param seconds], ou só
 ## [param part] do caminho. Só o som.
 func _walk(target: Vector3, seconds: float, part := 1.0) -> void:
-	var path := _path(at, target)
-	var total := 0.0
-	for i in path.size() - 1:
-		total += path[i].distance_to(path[i + 1])
+	var path := game.house.way(at, target)
+	var total := ChangingHouse.length_of(path)
 	var time := 0.0
 	var next_step := 0.0
 	while time < seconds:
-		at = _along(path, total * part * time / seconds)
+		at = ChangingHouse.along(path, total * part * time / seconds)
 		if time >= next_step:
 			game.footstep(at + Vector3.UP * 0.1)
 			next_step += PACE
 		time += get_process_delta_time()
 		await game.next_frame()
-	at = _along(path, total * part)
-
-
-func _along(path: Array[Vector3], distance: float) -> Vector3:
-	for i in path.size() - 1:
-		var length := path[i].distance_to(path[i + 1])
-		if distance <= length and length > 0.0:
-			return path[i].lerp(path[i + 1], distance / length)
-		distance -= length
-	return path[-1]
-
-
-## Contorna o jardim pelo lado mais curto.
-func _path(from: Vector3, to: Vector3) -> Array[Vector3]:
-	var enter := _on_ring(from)
-	var leave := _on_ring(to)
-	var start := _turn(enter)
-	var end := _turn(leave)
-	var ahead := fposmod(end - start, 4.0)
-	var step := 1 if ahead <= 2.0 else -1
-	var path: Array[Vector3] = [from, enter]
-	var corner := (floorf(start) + 1.0) if step > 0 else (ceilf(start) - 1.0)
-	while (corner - start) * step < (ahead if step > 0 else 4.0 - ahead):
-		path.append(_corner(int(corner)))
-		corner += step
-	path.append_array([leave, to] as Array[Vector3])
-	return path
-
-
-func _on_ring(point: Vector3) -> Vector3:
-	var flat := Vector3(clampf(point.x, -RING, RING), 0.0, clampf(point.z, -RING, RING))
-	if absf(flat.x) < RING and absf(flat.z) < RING:
-		if absf(flat.x) > absf(flat.z):
-			flat.x = RING if flat.x > 0.0 else -RING
-		else:
-			flat.z = RING if flat.z > 0.0 else -RING
-	return flat
-
-
-## A volta da varanda de 0 a 4, um número inteiro em cada quina.
-func _turn(point: Vector3) -> float:
-	var x := (point.x / RING + 1.0) / 2.0
-	var z := (point.z / RING + 1.0) / 2.0
-	if z <= 0.001:
-		return x
-	if x >= 0.999:
-		return 1.0 + z
-	if z >= 0.999:
-		return 3.0 - x
-	return fposmod(4.0 - z, 4.0)
-
-
-func _corner(number: int) -> Vector3:
-	return [Vector3(-RING, 0, -RING), Vector3(RING, 0, -RING), Vector3(RING, 0, RING), Vector3(-RING, 0, RING)][posmod(number, 4)]
+	at = ChangingHouse.along(path, total * part)
 
 
 # --- Entre as visitas -------------------------------------------------------

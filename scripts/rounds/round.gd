@@ -3,12 +3,6 @@ extends Chapter
 ## O que as rodadas do capítulo 3 têm em comum. Cada rodada é um Chapter: play()
 ## conta a rodada, settle() deixa a casa como ela termina.
 
-## Futons, almofada e lago: não barram o passo, mas esconderiam as pegadas.
-const SOFT_FLOOR: Array[Rect2] = [
-	Rect2(4.6, -1.8, 1.2, 1.8), Rect2(4.5, 0.1, 1.6, 2.0), Rect2(-6.1, 0.1, 1.6, 2.0),
-	Rect2(2.55, 6.55, 0.7, 0.7), Rect2(-2.5, 0.0, 2.0, 1.8),
-]
-
 ## O tamanho dela diante do armário: o olho cai na fresta, e não atrás da ripa.
 const AT_SLATS := 1.41
 
@@ -202,7 +196,7 @@ func clear_distance(direction: Vector3) -> float:
 	var clear := 3.0 if hit.is_empty() else from.distance_to(hit.position)
 	for i in 30:
 		var spot := from + direction * i * 0.1
-		if SOFT_FLOOR.any(func(area: Rect2) -> bool: return area.has_point(Vector2(spot.x, spot.z))):
+		if game.house.soft_floor.any(func(area: Rect2) -> bool: return area.has_point(Vector2(spot.x, spot.z))):
 			return minf(clear, i * 0.1)
 	return clear
 

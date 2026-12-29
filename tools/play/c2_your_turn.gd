@@ -36,9 +36,9 @@ func play() -> void:
 		await secs(0.2)
 	await check_light("banheiro")
 	await shot("furou")
-	await route(Vector3(2.2, 0, -6.1))
+	await route(game.house.at("kitchen", Vector3(0.0, 0.0, 0.2)))
 	await secs(0.5)
-	await route(Vector3(-2.2, 0, 6.1))
+	await route(game.house.at("genkan", Vector3(0.0, 0.0, -0.2)))
 	check(game.step == "furou" and not game.doll.visible, "o boneco saiu da banheira")
 	check(game.flags.stabs == plan.get("stabs", 1), "facadas contadas")
 	var looked: int = game.flags.looked_back
