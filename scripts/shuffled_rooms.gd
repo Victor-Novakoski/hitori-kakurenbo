@@ -548,7 +548,8 @@ func inside(door: Door, depth := 0.45) -> Vector3:
 	return door.frame * Vector3(0.0, 0.0, -depth)
 
 
-## O ponto livre mais longe da entrada que se vê de lá, nas medidas da casa.
+## O ponto livre mais longe da entrada, nas medidas da casa, entre os que se veem do outro
+## cômodo por quem para diante da porta.
 func far_spot(room: Room) -> Vector3:
 	var eye := inside(room.entry, 0.1) + Vector3.UP * 0.9
 	var best := room.area.get_center()
@@ -558,6 +559,9 @@ func far_spot(room: Room) -> Vector3:
 		var spot := inner.position + inner.size * Vector2(i % 10, i / 10) / 9.0
 		var at := Vector3(spot.x, 0.0, spot.y)
 		var away := Vector2(eye.x, eye.z).distance_to(spot)
+		var seen := room.entry.frame.affine_inverse() * at
+		if absf(seen.x) * 0.6 / (0.6 - seen.z) > room.entry.width / 2.0 - 0.14:
+			continue
 		if away <= farthest or is_soft(at) or not fits(room, at, 0.24):
 			continue
 		var query := PhysicsRayQueryParameters3D.create(room.node.transform * eye, room.node.transform * (at + Vector3.UP * 0.9), 1, [game.player.get_rid()])

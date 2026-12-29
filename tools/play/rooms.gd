@@ -83,7 +83,7 @@ func _sealed() -> void:
 
 func _pass_through() -> void:
 	game.flags.merge({"your_name": "Bia", "doll_name": "Momo", "swapped": plan.get("swapped", false)}, true)
-	game.has_phone = true
+	game.give_phone()
 	game.player.place_at(game.house.at(plan.from, Vector3.UP * 0.02), 0.0)
 	var part := game.make_part("res://scripts/rounds/lost_rooms.gd")
 	var state := {"done": false}

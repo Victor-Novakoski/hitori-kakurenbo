@@ -177,6 +177,8 @@ func through_rooms(photos := true) -> void:
 		await secs(0.2)
 		if photos:
 			await shot("porta%d_%s" % [rooms.count, next.name])
+		if rooms.count == 6 and not game.flags.swapped:
+			check(game.doll.is_seen(), "ele está à vista pela porta aberta de %s" % next.name)
 		if rooms.count == 6:
 			check(game.doll.visible != game.flags.swapped, "o boneco espera no sexto cômodo")
 		if not await walk(here.to_world(door) * Vector3(0.0, 0.0, 0.75), 0.15, 5.0):

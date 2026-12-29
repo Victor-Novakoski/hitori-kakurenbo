@@ -6,7 +6,7 @@ extends Round
 ## ouve batidas atrás de uma porta. O mecanismo é ShuffledRooms.
 
 ## A luz de cada cômodo, do começo ao banho.
-const BRIGHTNESS: Array[float] = [1.0, 1.0, 1.0, 0.8, 0.7, 0.6, 0.65, 0.4, 0.8]
+const BRIGHTNESS: Array[float] = [1.7, 1.7, 1.7, 1.5, 1.4, 1.3, 1.4, 0.9, 1.6]
 const INK := Color(0.16, 0.02, 0.015, 0.95)
 ## Segundos parado até baterem numa porta.
 const PATIENCE := 14.0
@@ -173,13 +173,17 @@ func _write(room: ShuffledRooms.Room, text: String, times: int, size: float) -> 
 		if written == times:
 			return
 		var side := randi() % 4
+		# Uma frase inteira não se lê por cima da grade do papel da varanda.
+		if times == 1 and side == 2 and room.name in ShuffledRooms.WIDE:
+			continue
 		var reach := (room.area.size.x if side in [0, 2] else room.area.size.y) / 2.0
 		# Meia largura do texto, a 4 mm por ponto da letra.
 		var half := text.length() * size * 0.004 * 0.27
 		if reach - 0.12 < half:
 			continue
 		var center := room.area.get_center().x if side in [0, 2] else room.area.get_center().y
-		var height := randf_range(0.35, 1.62) if times > 1 else 1.25
+		# A frase fica acima do azulejo da cozinha, que cobriria metade dela.
+		var height := randf_range(0.35, 1.62) if times > 1 else 1.5
 		var frame := rooms._side_frame(room.area, side, center + randf_range(-1.0, 1.0) * (reach - 0.12 - half))
 		var is_clear := true
 		var spot := Vector3.ZERO
