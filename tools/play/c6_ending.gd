@@ -210,12 +210,14 @@ func _swap() -> void:
 	await shot("fechando")
 	await until(func() -> bool: return game.step == "debaixo_da_agua" and game.black.color.a < 0.05, 20.0, "a água")
 	await shot("debaixo_da_agua")
+	_check_sight(game.house.at("tub", Vector3(0.08, 1.0, 1.08)), "de dentro da água, ela")
 	await until(func() -> bool: return game.step == "debaixo_da_agua" and game.black.color.a > 0.95, 12.0, "ela sair")
 	await until(func() -> bool: return game.black.color.a < 0.05, 8.0, "a água de novo")
 	await shot("sozinho")
 	await until(func() -> bool: return game.step == "ela_escreve" and game.black.color.a < 0.05, 15.0, "ela no computador")
 	await secs(1.0)
 	await shot("ela_escreve")
+	_check_sight(game.house.at("computer", Vector3(0.0, 0.9, 0.85)), "ela escrevendo")
 	await until(func() -> bool: return game.terminal._input_line.visible, 15.0, "a sua vez de escrever")
 	for i in 24:
 		await tap(KEY_K)
@@ -224,6 +226,31 @@ func _swap() -> void:
 	await until(func() -> bool: return game.step == "sapatos" and game.black.color.a < 0.05, 15.0, "a entrada")
 	await secs(1.0)
 	await shot("sapatos")
+	_check_sight(game.house.at("step", Vector3(0.2, 0.15, -0.1)), "os sapatos")
+
+
+## Nenhuma luz pequena dentro de parede ou de móvel.
+func _check_lamps() -> void:
+	var shape := SphereShape3D.new()
+	shape.radius = 0.08
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = Doll.SIGHT_MASK
+	query.exclude = [game.player.get_rid()]
+	var lamps := game.find_children("Light", "OmniLight3D", true, false).map(func(light: Node) -> Node: return light.get_parent())
+	check(lamps.size() == 7, "as sete luzes pequenas: %d" % lamps.size())
+	for lamp: Node3D in lamps:
+		query.transform = Transform3D(Basis.IDENTITY, lamp.global_position + Vector3.UP * 0.2)
+		var hits := game.get_world_3d().direct_space_state.intersect_shape(query)
+		check(hits.is_empty(), "luz dentro de %s, em %s" % [hits.map(func(hit: Dictionary) -> String: return str(hit.collider.get_parent().name)), lamp.global_position])
+
+
+## Da câmera que está valendo até [param target] não há parede nem móvel.
+func _check_sight(target: Vector3, what: String) -> void:
+	var from := tree.root.get_camera_3d().global_position
+	var query := PhysicsRayQueryParameters3D.create(from, target, Doll.SIGHT_MASK, [game.player.get_rid()])
+	var hit := game.get_world_3d().direct_space_state.intersect_ray(query)
+	check(hit.is_empty(), "%s: %s no meio, de %s" % [what, "" if hit.is_empty() else str(hit.collider.get_parent().name), from])
 
 
 func _unplay() -> void:
@@ -257,14 +284,27 @@ func _unplay() -> void:
 	await shot("murcho")
 	await until(func() -> bool: return game.step == "luzes" and game.black.color.a < 0.05, 20.0, "as luzes")
 	await shot("luzes")
-	await route(game.house.at("door_sewing", Vector3(0.0, 0.0, 0.6)))
-	await route(game.house.at("veranda", Vector3(-3.6, 0.0, -3.6)))
-	await aim(game.house.at("veranda", Vector3(0.35, 0.9, -0.15)))
-	await shot("ela_de_longe")
-	await route(game.house.at("veranda", Vector3(-3.6, 0.0, 0.0)))
-	await aim(game.house.at("veranda", Vector3(0.35, 0.8, -0.15)))
-	await shot("ela_na_varanda")
-	await route(game.house.at("veranda", Vector3(-2.2, 0.0, 0.0)))
+	_check_lamps()
+	if game.house.rooms.is_empty():
+		await route(game.house.at("door_sewing", Vector3(0.0, 0.0, 0.6)))
+		await route(game.house.at("veranda", Vector3(-3.6, 0.0, -3.6)))
+		await aim(game.house.at("veranda", Vector3(0.35, 0.9, -0.15)))
+		await shot("ela_de_longe")
+		await route(game.house.at("veranda", Vector3(-3.6, 0.0, 0.0)))
+		await aim(game.house.at("veranda", Vector3(0.35, 0.8, -0.15)))
+		await shot("ela_na_varanda")
+		await route(game.house.at("veranda", Vector3(-2.2, 0.0, 0.0)))
+	else:
+		var her := game.house.at("veranda", Vector3(4.73, 0.8, -0.09))
+		await route(game.house.at("door_altar", Vector3(0.0, 0.0, 1.5)))
+		await aim(game.house.at("veranda", Vector3(0.0, 0.8, 0.0)))
+		await shot("ela_de_longe")
+		await route(game.house.at("veranda"))
+		await aim(her)
+		await shot("ela_na_varanda")
+		check(game.step == "luzes", "da porta do altar, ela ainda está lá")
+		_check_sight(her, "ela na varanda")
+		await route(game.house.at("veranda", Vector3(2.4, 0.0, 0.0)))
 	await until(func() -> bool: return not game.find_spot("luz").is_empty(), 12.0, "a luz que sobrou")
 	await shot("so_a_luz")
 	await use("luz")

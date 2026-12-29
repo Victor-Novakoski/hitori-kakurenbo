@@ -11,14 +11,21 @@ const PATH := [
 	["sewing_room", Vector3(0.1, 0.0, 0.5)], ["door_sewing", Vector3(0.65, 0.0, 0.45)], ["door_sewing", Vector3(1.6, 0.0, -0.35)],
 	["door_guest", Vector3(-0.7, 0.0, -0.35)], ["veranda", Vector3(-3.85, 0.0, 0.15)], ["veranda", Vector3(-1.7, 0.0, 0.4)],
 ]
+## O mesmo na casa japonesa: pela cozinha, pela sala e pelo altar até a varanda, onde
+## ela está na ponta oeste, para ser vista de longe.
+const NEW_PATH := [
+	["door_sewing", Vector3(0.32, 0.0, 0.73)], ["door_sewing", Vector3(-0.27, 0.0, -1.0)], ["counting_wall", Vector3(-0.18, 0.0, 1.64)],
+	["door_altar", Vector3(0.45, 0.0, 2.37)], ["veranda", Vector3(0.82, 0.0, -0.23)], ["veranda", Vector3(2.82, 0.0, 0.09)],
+]
 
 var _lights: Array[OmniLight3D] = []
 var _her: Node3D
 var _lamp: Node3D
 var _glow := StandardMaterial3D.new()
 
-@onready var _her_place := game.house.at("veranda", Vector3(0.35, 0.0, -0.15))
-@onready var _her_lamp := game.house.at("veranda", Vector3(0.85, 0.0, 0.02))
+@onready var _japanese := not game.house.rooms.is_empty()
+@onready var _her_place := game.house.at("veranda", Vector3(4.73 if _japanese else 0.35, 0.0, -0.09 if _japanese else -0.15))
+@onready var _her_lamp := game.house.at("veranda", Vector3(5.32 if _japanese else 0.85, 0.0, -0.06 if _japanese else 0.02))
 @onready var _altar_spot := game.house.at("altar", Vector3(0.0, 0.75, 0.25))
 ## O lugar ao lado do papai, onde nunca houve foto.
 @onready var _empty_place := game.house.at("altar", Vector3(0.095, 0.688, -0.015))
@@ -51,7 +58,7 @@ func _prepare_house() -> void:
 	_glow.emission_enabled = true
 	_glow.emission = LIT
 	_glow.emission_energy_multiplier = 1.5
-	for spot: Array in PATH:
+	for spot: Array in (NEW_PATH if _japanese else PATH):
 		_put_lamp(game.house.at(spot[0], spot[1]))
 	_lamp = _put_lamp(_her_lamp)
 	_her = load("res://assets/furniture/sister_stand.glb").instantiate()
@@ -69,13 +76,21 @@ func _prepare_house() -> void:
 ## Quem chega perto não a encontra. As luzes baixam, sem pressa, e voltam.
 func _she_was_here() -> void:
 	game.think("Alguém deixou luzes acesas.", 4.0)
-	while Vector2(game.player.global_position.x - _her_place.x, game.player.global_position.z - _her_place.z).length() > 2.9:
+	while not _is_near_her():
 		await game.next_frame()
 	game.step = "ela_estava"
 	await _dim(0.0, 2.2)
 	_her.visible = false
 	await game.wait(0.7)
 	await _dim(1.0, 2.2)
+
+
+## Na casa japonesa só conta quem já está na varanda: dos cômodos ao lado há parede.
+func _is_near_her() -> bool:
+	var at := game.player.global_position
+	if _japanese and game.house.room_at(at) != game.house.room_at(_her_place):
+		return false
+	return Vector2(at.x - _her_place.x, at.z - _her_place.z).length() <= 2.9
 
 
 func _take_the_light() -> void:
@@ -110,7 +125,9 @@ func _altar() -> void:
 	kneel.y = player.global_position.y
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(player, "global_position", kneel, 1.6)
 	await game.wait(0.4)
-	player.snap_look_at(game.house.at("altar", Vector3(0.0, 0.68, 0.0)), 1.6)
+	var aim := game.house.at("altar", Vector3(0.0, 0.68, 0.0))
+	# Na casa japonesa o olhar é medido de onde o passo vai acabar, e o altar fica no meio.
+	player.snap_look_at(aim + player.global_position - kneel if _japanese else aim, 1.6)
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(player.camera, "fov", 42.0, 5.0)
 	game.play_at(Sounds.altar_bell(), _altar_spot, -4.0, 7.0)
 	await game.wait(3.0)
