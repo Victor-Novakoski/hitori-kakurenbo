@@ -18,6 +18,8 @@ const YARD := -0.38
 const EAVES := 0.95
 ## O meio da porta dos fundos, que nunca se abre, na parede norte da cozinha. Em metros.
 const BACK_DOOR := 6.86
+## Os arbustos junto do muro, em metros: x, z e largura. Os mesmos de tools/blender/yard.py.
+const BUSHES := [[-6.9, 11.7, 1.3], [-4.6, 11.9, 1.0], [-1.4, 11.85, 1.2], [3.4, 11.95, 1.0], [5.3, 11.85, 1.25], [10.3, 11.8, 1.35], [11.7, 12.0, 0.9], [15.6, 11.8, 1.3], [18.9, 11.4, 1.5], [19.2, 6.6, 1.1], [-7.2, 6.3, 1.1]]
 const MOON_WAY := Vector3(-0.35, -0.42, -1.0)
 const LAMP_COLOR := Color(1.0, 0.8, 0.55)
 ## A força de uma lâmpada; o jogo multiplica pela luz do momento (Game.LIGHT).
@@ -129,7 +131,9 @@ var _mat_edge := _surface(Color(0.07, 0.075, 0.06), 1.0, 6)
 var _boards := _surface(Color(0.24, 0.17, 0.11), 0.85, 3)
 var _tile := _surface(Color(0.4, 0.48, 0.48), 0.3, 4)
 var _stone := _surface(Color(0.34, 0.35, 0.35), 0.95, 5)
-var _soil := _surface(Color(0.12, 0.14, 0.09), 1.0, 5)
+var _soil := _ground(0.85)
+## Na frente o caminho é de pedra: sem cascalho.
+var _front_soil := _ground(0.0)
 var _door_paper := _surface(Color(0.42, 0.39, 0.32), 1.0, 6)
 
 
@@ -398,6 +402,11 @@ func _make_garden() -> void:
 	_box(_at(5.5, 5.33, -0.32), Vector3(0.84, 0.26, 0.4), _stone, false)
 	_box(_at(5.5, 5.8, -0.4), Vector3(0.7, 0.12, 0.4), _stone, false)
 	_ramp(_at(5.5, 5.02), _at(5.5, 6.05, GROUND), 0.84)
+	# O que prende a casa ao chão e o que se vê por cima do muro: tools/blender/yard.py.
+	for piece: String in ["yard_base", "yard_plants", "yard_beyond"]:
+		_model(piece.to_pascal_case(), piece, Vector3.ZERO)
+	for bush: Array in BUSHES:
+		_solid("Bush", Vector3(bush[0], GROUND + 0.5, bush[1]), Vector3(bush[2] * 0.8, 1.0, bush[2] * 0.8))
 	# Cercas curtas dos dois lados da casa: do jardim não se chega à frente.
 	_strip(true, 4.0, -8.0, -2.5 * HALF_KEN, GROUND, 1.35, 0.08, _boards)
 	_strip(true, 2.3, 15.6 * HALF_KEN, 20.0, GROUND, 1.35, 0.08, _boards)
@@ -408,7 +417,9 @@ func _make_front() -> void:
 	var door := _spot("front_door")
 	var wall := -6.055 * HALF_KEN
 	var fence := door.z - 5.8
-	_strip(false, 6.0, fence - 3.0, wall, GROUND - 0.1, YARD, 28.0, _soil).name = "Yard"
+	# A mesma rua do final e de 2007. O vidro é de changing_house.gd (street_glass).
+	_model("StreetModel", "ending_street", _spot("front_door", Vector3(-0.35, 0.0, -6.03)), _yaw("front_door"))
+	_strip(false, 6.0, fence - 3.0, wall, GROUND - 0.1, YARD, 28.0, _front_soil).name = "Yard"
 	for i in 6:
 		var shift := 0.09 * (i % 2) - 0.39
 		_box(Vector3(door.x + shift, YARD + 0.015, wall - 0.75 - i * 0.82), Vector3(0.74 - 0.08 * (i % 3), 0.07, 0.56), _stone, false)
@@ -437,7 +448,7 @@ func _make_front() -> void:
 	_strip(true, wall - 0.01, BACK_DOOR - 0.36, BACK_DOOR + 0.36, YARD, 0.0, 0.05, _boards, false)
 	_model("BackDoorOutside", "back_door", Vector3(BACK_DOOR, 0.0, wall), PI).scale.x = 0.94
 	_box(Vector3(BACK_DOOR, YARD + 0.1, wall - 0.27), Vector3(0.8, 0.2, 0.45), _stone, false)
-	for side: Array in [[false, -2.0, -6, 0], [false, 13.0, -6, 0], [false, 14.0, 0, 5], [true, 4.9, -1, 14], [false, -2.5, 4, 6.5], [true, 6.5, -2.5, -1], [false, -1.0, 5, 6.5], [false, 15.6, 2, 3], [true, 2.0, 14, 15.6], [true, 3.0, 14, 15.6]]:
+	for side: Array in [[false, -2.0, -6, 0], [false, 13.0, -6, 0], [false, 14.0, 0, 5], [true, 4.9, -1, 14], [false, -2.5, 4, 6.5], [true, 6.5, -2.5, -1], [false, -1.0, 5, 6.5], [false, 15.6, 2, 3], [true, 0.0, -2, -1], [true, 0.0, 13, 14], [true, 4.0, -2.5, -1], [true, 2.0, 14, 15.6], [true, 3.0, 14, 15.6]]:
 		_strip(side[0], side[1] * HALF_KEN, side[2] * HALF_KEN, side[3] * HALF_KEN, GROUND, -0.02, 0.08, _boards, false)
 
 
@@ -727,6 +738,13 @@ func _light(parent: Node3D, name: String, at: Vector3, color: Color, energy: flo
 
 
 # --- Peças ----------------------------------------------------------------------
+
+func _ground(gravel: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load("res://shaders/ground.gdshader")
+	material.set_shader_parameter("gravel_width", gravel)
+	return material
+
 
 func _surface(color: Color, roughness: float, kind: int) -> ShaderMaterial:
 	var material := ShaderMaterial.new()

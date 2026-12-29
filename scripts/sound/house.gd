@@ -54,19 +54,7 @@ static func fridge() -> AudioStreamWAV:
 		return Sfx.loop(samples, 0.4))
 
 
-## Um grilo só: alguns trinados e silêncio.
-static func cricket() -> AudioStreamWAV:
-	return Sfx.one_of("cricket", 4, func() -> AudioStreamWAV:
-		var samples := Sfx._buffer(2.4)
-		var pitch := Sfx.vary(4350.0, 0.04)
-		var at := 0.02
-		while at < 1.9:
-			for pulse in 3:
-				_chirp(samples, at + pulse * 0.032, pitch, 0.6 + 0.2 * pulse)
-			at += Sfx.vary(0.33, 0.12)
-		return Sfx.finish(samples, 0.25, 0.002, 0.1))
-
-
+## Um pulso de grilo. Quem usa é DollEyesSound.
 static func _chirp(samples: PackedFloat32Array, at: float, pitch: float, gain: float) -> void:
 	var start := int(at * Sfx.RATE)
 	const LENGTH := 420

@@ -13,6 +13,8 @@ const HIDDEN_YAW_LIMIT := deg_to_rad(110.0)
 ## Altura dos olhos e passo: mudam quando o jogador é outra pessoa.
 var eye_height := EYE_HEIGHT
 var speed := SPEED
+## Quanto o tom do passo varia, do mais grave ao mais agudo.
+var step_pitch := Vector2(0.95, 1.05)
 var can_walk := true
 var can_look := true
 var is_hidden := false
@@ -102,7 +104,7 @@ func _update_bob(delta: float) -> void:
 		var before := _bob
 		_bob += pace * delta * 4.2
 		if floorf(before / PI) != floorf(_bob / PI):
-			_steps.pitch_scale = randf_range(1.15, 1.35)
+			_steps.pitch_scale = randf_range(step_pitch.x, step_pitch.y)
 			_steps.play()
 			stepped.emit()
 	camera.position.y = eye_height + (0.0 if Settings.values.less_bob else sin(_bob * 2.0) * 0.012)

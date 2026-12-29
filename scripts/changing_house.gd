@@ -33,10 +33,26 @@ var props_parent: Node3D
 ## Se os cômodos estão fora do lugar agora.
 var changed := false
 
+## O vidro das janelas da rua. De madrugada, apagadas; o final em que amanhece troca.
+var street_glass: Material:
+	set(value):
+		street_glass = value
+		for part: MeshInstance3D in $StreetModel.find_children("*", "MeshInstance3D", true, false):
+			for i in part.mesh.get_surface_count():
+				if part.mesh.surface_get_material(i).resource_name == "Window":
+					part.set_surface_override_material(i, value)
+
 var _props: Array[Node3D] = []
 var _graph: AStar3D
 
 @onready var _places: Node3D = $Places
+
+
+func _ready() -> void:
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.012, 0.016, 0.026)
+	dark.roughness = 0.4
+	street_glass = dark
 
 
 func put_model(file: String, spot: Vector3, yaw := 0.0) -> Node3D:
@@ -98,7 +114,7 @@ func put_wet_steps(feet: Vector3, from: Vector3, clear: float) -> void:
 	while away < clear - 0.12:
 		# As duas últimas ficam lado a lado: ela parou ali.
 		var spot := feet + from * away + across * (0.07 if foot % 2 == 0 else -0.07)
-		spot.y = 0.005
+		spot.y = ground_under(spot) + 0.005
 		put_model("wet_foot_right" if foot % 2 == 0 else "wet_foot_left", spot, atan2(-from.x, -from.z) + randf_range(-0.08, 0.08))
 		away += 0.02 if foot == 0 else 0.27
 		foot += 1
@@ -133,6 +149,21 @@ func facing(place: String, turn := 0.0) -> float:
 
 func _place(place: String) -> Node3D:
 	return _places.get_node(place)
+
+
+## A altura do chão que se vê em [param point]: o jardim e a entrada são mais baixos que
+## a casa. A rampa da varanda não conta, porque é invisível.
+func ground_under(point: Vector3) -> float:
+	var skip: Array[RID] = []
+	for i in 6:
+		var query := PhysicsRayQueryParameters3D.create(Vector3(point.x, 0.2, point.z), Vector3(point.x, -1.0, point.z), 1, skip)
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			break
+		if hit.collider is StaticBody3D and not String(hit.collider.name).begins_with("Ramp"):
+			return hit.position.y
+		skip.append(hit.rid)
+	return 0.0
 
 
 func floor_at(point: Vector3) -> StepSounds.Floor:

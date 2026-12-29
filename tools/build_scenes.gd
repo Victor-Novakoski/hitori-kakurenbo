@@ -81,7 +81,7 @@ func game() -> void:
 	var c := Camera3D.new(); c.fov = 70; c.cull_mask = 1; c.near = .03; add(p,c,"Camera",Vector3(0,1.45,0)); c.current = true
 	var pl := SpotLight3D.new(); pl.light_color = Color(.85,.92,1); pl.light_energy = 1.6; pl.spot_range = 8; pl.spot_angle = 34; pl.spot_attenuation = 1.1; pl.shadow_enabled = true; pl.visible = false; add(c,pl,"PhoneLight",Vector3(.12,-.16,0))
 	var cs := CollisionShape3D.new(); var cap := CapsuleShape3D.new(); cap.radius = .24; cap.height = 1.6; cs.shape = cap; add(p,cs,"Shape",Vector3(0,.8,0))
-	var ps := AudioStreamPlayer.new(); ps.volume_db = -16; add(p,ps,"Steps")
+	var ps := AudioStreamPlayer.new(); ps.volume_db = -13; add(p,ps,"Steps")
 	var v := AudioStreamPlayer3D.new(); v.unit_size = 5; v.volume_db = -4; add(r,v,"Knock")
 	var dr := AudioStreamPlayer.new(); dr.volume_db = -50; add(r,dr,"Drone")
 	var b := AudioStreamPlayer.new(); b.volume_db = -20; add(r,b,"Breath")

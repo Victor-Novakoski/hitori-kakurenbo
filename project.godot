@@ -240,6 +240,6 @@ light={
 
 [rendering]
 
-lights_and_shadows/positional_shadow/atlas_size=2048
 environment/volumetric_fog/volume_size=48
 environment/volumetric_fog/volume_depth=48
+lights_and_shadows/positional_shadow/atlas_size=2048

@@ -1,6 +1,7 @@
 class_name HouseAmbience
 extends Node
-## A casa viva: vento, relógio, geladeira, madeira e um grilo, cada um no seu lugar;
+## A casa viva: vento, relógio, geladeira e madeira, cada um no seu lugar;
+## as vozes da madrugada, do outro lado do muro (NightSounds);
 ## o som dos passos do jogador conforme o chão; e o eco de cada cômodo.
 ##
 ## Ela se cala antes da tensão, e o silêncio é o aviso: escondido, com a casa que
@@ -15,7 +16,18 @@ const LOOPS := [
 	["fridge", ["fridge", Vector3(0.0, 0.4, 0.0)], -23.0, 2.0],
 ]
 const SETTLE_DB := -25.0
-const CRICKET_DB := -32.0
+## A madrugada: [volume, tamanho].
+const VOICES := {
+	"mole_cricket": [-24.0, 4.0],
+	"night_bird": [-29.0, 12.0],
+	"owl": [-26.0, 12.0],
+	"train": [-19.0, 30.0],
+}
+## Quanto as vozes de longe crescem para quem sai no jardim.
+const OUTDOORS_DB := 5.0
+## Os cedros atrás do muro, em metros, como em tools/blender/yard.py; e a linha do trem.
+const TREES: Array[Vector3] = [Vector3(0.9, 3.0, 17.0), Vector3(12.0, 3.3, 16.6), Vector3(-10.5, 3.4, 14.5), Vector3(23.3, 3.5, 14.6)]
+const TRACKS := Vector3(-30.0, 2.0, -28.0)
 ## Volume no escuro das rodadas: só o vento e as máquinas, bem ao fundo.
 const DARK_LEVEL := 0.25
 ## A casa se cala com o boneco a esta distância.
@@ -37,7 +49,12 @@ var _loops: Array[AudioStreamPlayer3D] = []
 var _making := -1
 var _is_closing := false
 var _until_settle := randf_range(12.0, 25.0)
-var _until_cricket := randf_range(5.0, 12.0)
+var _until_mole := randf_range(5.0, 12.0)
+var _until_far := randf_range(12.0, 24.0)
+var _mole := AudioStreamPlayer3D.new()
+var _far := AudioStreamPlayer3D.new()
+var _last_far := ""
+var _outdoors := 0.0
 var _step := AudioStreamRandomizer.new()
 var _floor := -1
 var _reverb: AudioEffectReverb
@@ -55,6 +72,9 @@ func _ready() -> void:
 	steps.bus = Game.WORLD_BUS
 	game.player.stepped.connect(_next_step)
 	_reverb = _find_reverb()
+	for source: AudioStreamPlayer3D in [_mole, _far]:
+		source.bus = Game.WORLD_BUS
+		add_child(source)
 
 
 func _exit_tree() -> void:
@@ -71,6 +91,7 @@ func _process(delta: float) -> void:
 	for source in _loops:
 		source.stream_paused = is_paused or level <= 0.0
 	if get_tree().paused:
+		_follow_night(0.0, is_paused)
 		return
 	var wanted := wanted_level()
 	# Some depressa e volta devagar.
@@ -80,6 +101,7 @@ func _process(delta: float) -> void:
 	_follow_floor(delta)
 	if level > 0.9:
 		_sing(delta)
+	_follow_night(delta, false)
 
 
 func _finish_warming() -> void:
@@ -108,10 +130,11 @@ func wanted_level() -> float:
 	return wanted
 
 
-## Um estalo ou um grilo de vez em quando, nunca em ritmo.
+## Um estalo ou uma voz de vez em quando, nunca em ritmo.
 func _sing(delta: float) -> void:
 	_until_settle -= delta
-	_until_cricket -= delta
+	_until_mole -= delta
+	_until_far -= delta
 	if _until_settle <= 0.0:
 		_until_settle = randf_range(16.0, 55.0)
 		# Do forro, a alguns metros: passo e batida vêm de baixo.
@@ -119,12 +142,40 @@ func _sing(delta: float) -> void:
 		var at := game.player.global_position + away
 		var house := game.house.bounds
 		game.play_at(HouseSounds.settle(), Vector3(clampf(at.x, house.position.x, house.end.x), 2.4, clampf(at.z, house.position.y, house.end.y)), SETTLE_DB, 3.0)
-	if _until_cricket <= 0.0:
-		_until_cricket = randf_range(7.0, 30.0)
-		# Com gente no jardim, ele se cala.
+	if _until_mole <= 0.0:
+		_until_mole = randf_range(14.0, 34.0)
+		# Com gente no jardim, ela se cala.
 		if _floor != StepSounds.Floor.EARTH:
 			var yard := game.house.garden.grow(-0.3)
-			game.play_at(HouseSounds.cricket(), Vector3(randf_range(yard.position.x, yard.end.x), 0.1, randf_range(yard.position.y, yard.end.y)), CRICKET_DB, 4.0)
+			_call(_mole, "mole_cricket", Vector3(randf_range(yard.position.x, yard.end.x), -0.4, randf_range(yard.position.y, yard.end.y)))
+	if _until_far <= 0.0:
+		_until_far = randf_range(22.0, 60.0)
+		# O trem é raro, e nenhuma voz sai duas vezes seguidas.
+		var choices := ["night_bird", "night_bird", "owl", "owl", "train"].filter(func(voice: String) -> bool: return voice != _last_far)
+		_last_far = choices.pick_random()
+		_call(_far, _last_far, TRACKS if _last_far == "train" else TREES.pick_random())
+
+
+func _call(source: AudioStreamPlayer3D, voice: String, at: Vector3) -> void:
+	source.stream = Callable(NightSounds, voice).call()
+	source.unit_size = VOICES[voice][1]
+	source.set_meta("volume", VOICES[voice][0])
+	source.global_position = at
+	source.play()
+
+
+## As vozes de fora seguem a casa: somem antes da tensão, e no jardim se ouvem melhor.
+func _follow_night(delta: float, is_paused: bool) -> void:
+	_outdoors = move_toward(_outdoors, 1.0 if _floor == StepSounds.Floor.EARTH else 0.0, delta)
+	for source: AudioStreamPlayer3D in [_mole, _far]:
+		source.stream_paused = is_paused
+		if is_paused or not source.playing:
+			continue
+		if level <= 0.0 or (source == _mole and _outdoors >= 1.0):
+			source.stop()
+			continue
+		var near := 1.0 - _outdoors if source == _mole else 1.0
+		source.volume_db = source.get_meta("volume") + linear_to_db(maxf(level * near, 0.001)) + (OUTDOORS_DB * _outdoors if source == _far else 0.0)
 
 
 ## Trocar o sorteio, e não o som do Player, não corta o passo que está tocando.
@@ -179,11 +230,11 @@ func _warm() -> void:
 	var jobs: Array[Array] = []
 	for ground: StepSounds.Floor in StepSounds.Floor.values():
 		for is_hers: bool in [false, true]:
-			jobs.append([StepSounds.step.bind(ground, is_hers), StepSounds.VERSIONS])
+			jobs.append([StepSounds.step.bind(ground, is_hers), 1])
 	for loop: Array in LOOPS:
 		jobs.append([Callable(HouseSounds, loop[0]), 1])
 	jobs.append_array([
-		[Sfx.knock, 5], [HouseSounds.settle, 6], [HouseSounds.cricket, 4], [Sfx.key_click, 6], [Sfx.stab, 5], [Sfx.rice, 4],
+		[Sfx.knock, 5], [HouseSounds.settle, 6], [NightSounds.mole_cricket, 5], [NightSounds.night_bird, 5], [NightSounds.owl, 5], [NightSounds.train, 1], [Sfx.key_click, 6], [Sfx.stab, 5], [Sfx.rice, 4],
 		[RitualSfx.pour, 1], [RitualSfx.rustle.bind(0.6), 4], [RitualSfx.rustle.bind(1.2), 4], [RitualSfx.snip, 3], [RitualSfx.pierce, 5], [RitualSfx.thread.bind(2.2), 3],
 		[DiarySound.paper, 5], [DiarySound.lamp_switch, 2],
 		[RoundSounds.creak, 4], [RoundSounds.gulp, 4], [RoundSounds.splash, 4], [RoundSounds.glass, 3], [RoundSounds.heart, 1], [RoundSounds.beside_you, 1],

@@ -16,6 +16,9 @@ Siga também `~/projects/AGENTS.md`.
 - Móveis: igual, com `tools/blender/furniture.py`, que gera `assets/furniture/`.
   O resto da casa (lavanderia, cozinha, jardim, sapatos) sai de
   `tools/blender/props.py`, na mesma pasta e com as mesmas regras.
+  A base da casa, as plantas e os vizinhos por cima do muro saem de `yard.py`; o chão de
+  fora é `shaders/ground.gdshader`, que repete o contorno da casa.
+  O que se põe no chão pede a altura a `game.house.ground_under(ponto)`: o jardim é mais baixo.
   O que é de um capítulo só tem script próprio ali (`ritual.py`, `rounds.py`,
   `night_2007.py`, `diary.py`, `endings.py`). A rua sai de `street.py`. As pessoas (a irmã
   e quem joga) saem de `people.py`. Mãos: `Digit`, `skin` e `nails`, em `ritual.py`; a pele
@@ -35,7 +38,8 @@ Siga também `~/projects/AGENTS.md`.
   `--shots=<pasta>`, tira fotos: olhe as imagens, o teste não enxerga.
   Com janela, `--fixed-fps 60` também acelera as fotos.
   Tempo de quadro das cenas (até 10 ms): some `--measure`, um ramo e uma cópia por vez.
-- Sons são gerados por código (`scripts/sfx.gd` e `scripts/sound/`). Som novo entra no
+- Sons são gerados por código (`scripts/sfx.gd` e `scripts/sound/`), menos os passos, que são
+  gravações CC0 em `assets/steps/` (origem e licença em `origem.md`, ali). Som novo entra no
   catálogo de `tools/sound_report.gd` e em `_warm()` de `scripts/sound/ambience.gd`; confira com
   `godot --headless --path . --script tools/sound_report.gd -- <pasta>`.
 - Exportar: `mkdir -p build/linux && godot --headless --path . --export-release Linux`

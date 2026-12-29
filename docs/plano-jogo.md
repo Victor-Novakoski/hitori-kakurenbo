@@ -157,8 +157,9 @@ Encaixes já chamados pelo jogo, cada um terminado só no próprio arquivo:
   primeira vez na porta só avisa; a segunda decide. Quem não achou as folhas ainda as
   acha ali. Ter cuspido o sal nela fecha o final secreto. Ela conta até nove, e o dez
   vem na porta. O nome certo só é conferido por código, nunca mostrado.
-- *Sons:* a casa tem vento, relógio, geladeira e grilo, que se calam antes da tensão;
-  depois do capítulo 3 não voltam. O passo muda com o chão.
+- *Sons:* a casa tem vento, relógio e geladeira, e a madrugada de abril (primavera) tem
+  paquinha, tordo-dourado, coruja e um trem longe. Tudo se cala antes da tensão; depois
+  do capítulo 3 não volta. Os sapos ficam só para 2007. O passo muda com o chão.
 - *Menu:* o título fica em `MainMenu.TITLE`. O nome do projeto não muda, porque ele
   define a pasta da memória salva.
 

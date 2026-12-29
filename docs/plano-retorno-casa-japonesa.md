@@ -1,7 +1,7 @@
 # Retorno da casa japonesa e o que fazer
 
-De 29/12/2026, depois de o victor jogar até o fim. Contém spoilers. A parte 3
-está em sessão própria. Regras que continuam valendo: ela nunca mente e nunca pede para terminar o ritual
+De 29/12/2026, depois de o victor jogar até o fim. Contém spoilers. As três
+partes estão feitas. Regras que continuam valendo: ela nunca mente e nunca pede para terminar o ritual
 ([historia.md](historia.md)).
 
 | O que ele viu | Causa | Situação |
@@ -12,7 +12,7 @@ está em sessão própria. Regras que continuam valendo: ela nunca mente e nunca
 | Por que ela escreveu em japonês? | 私の勝ち aparece uma vez só, sem ter sido mostrada antes | Feito: agora é "eu venci" |
 | Mão e unha estranhas | Unhas claras demais e saltadas, dedos em gomos | Refeitas; o victor viu as fotos e aprovou |
 | Casas da rua pouco realistas | Paredes lisas, janelas coladas, nada em volta | Refeitas; o victor viu as fotos e aprovou |
-| Passos ainda não agradam | São sintetizados por código; já foram refeitos | Parte 3 |
+| Passos ainda não agradam | Eram sintetizados por código | Trocados por gravações que ele escolheu; falta ouvir no jogo |
 
 ## Parte 1. O motivo (feita)
 Ver "O motivo de estar ali" em [historia.md](historia.md). Mudou da proposta: em vez de dormir
@@ -30,3 +30,6 @@ na casa, você chega às 3h por causa da mensagem, porque o jogo começa na port
   meia no tatame, na madeira, no azulejo e na terra; e os dela, descalços e molhados. Outros
   sons que incomodarem seguem o mesmo caminho. `scripts/sound/steps.gd`, `assets/`.
 - Só o ouvido do victor aprova: mandar amostras antes de trocar tudo.
+- Feito em 29/12/2026, com a escolha dele: `assets/steps/`, fontes em `assets/steps/origem.md`. Não
+  achamos passo descalço em tatame nem meia em azulejo: o dela no tatame é carpete com molhado, e o
+  de quem joga no azulejo é chinelo.

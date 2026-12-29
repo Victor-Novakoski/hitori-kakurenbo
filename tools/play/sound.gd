@@ -18,6 +18,7 @@ func play() -> void:
 	await _rises("com a casa parada")
 	for source in house._loops:
 		check(source.playing and source.bus == Game.WORLD_BUS, "toca no canal da casa: %s" % source.global_position)
+	await _night()
 	await _hushes()
 	await _pauses()
 	_floors()
@@ -25,6 +26,23 @@ func play() -> void:
 	var echoes := range(AudioServer.get_bus_effect_count(bus)).filter(func(i: int) -> bool: return AudioServer.get_bus_effect(bus, i) is AudioEffectReverb)
 	check(AudioServer.get_bus_effect(bus, 0) is AudioEffectLowPassFilter and echoes.size() == 1, "um abafado e um eco no canal da casa")
 	_versions()
+
+
+## As vozes da madrugada tocam com a casa calma e param quando ela se cala.
+func _night() -> void:
+	var house := game.ambience
+	for voice: String in HouseAmbience.VOICES:
+		var source := house._mole if voice == "mole_cricket" else house._far
+		house._call(source, voice, HouseAmbience.TREES[0])
+		await secs(0.3)
+		check(source.playing and source.bus == Game.WORLD_BUS, "a noite toca: " + voice)
+		game.must_stay_hidden = true
+		await _falls("no meio de " + voice)
+		await secs(0.1)
+		check(not source.playing, "a noite se cala antes da tensão: " + voice)
+		game.must_stay_hidden = false
+		await _rises("depois de " + voice)
+	check(game.tv_sound.max_db <= Game.TV_CEILING, "a TV tem teto de perto")
 
 
 ## Cada motivo de silêncio, um por vez, e a volta.

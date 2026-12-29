@@ -313,8 +313,9 @@ func _make_room(name: String, number: int) -> Room:
 	room.node.visible = false
 	add_child(room.node, true)
 	for item: Node in house.get_children():
-		# Sem dono é o que o capítulo pôs: folhas, pegadas, linhas.
-		if item is Node3D and item.owner != null and not item.name.begins_with("Leaf") and not item.name.begins_with("Roof"):
+		# Sem dono é o que o capítulo pôs: folhas, pegadas, linhas. O telhado e o quintal
+		# nascem na origem da casa, que cai dentro de um cômodo.
+		if item is Node3D and item.owner != null and not item.name.begins_with("Leaf") and not item.name.begins_with("Roof") and not item.name.begins_with("Yard"):
 			_copy(item, room)
 	for light: Light3D in house.get_node("Lights").get_children():
 		if light is OmniLight3D and light.visible and room.area.has_point(_flat(light.position)):

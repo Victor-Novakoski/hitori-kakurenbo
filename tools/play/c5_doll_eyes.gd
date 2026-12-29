@@ -195,7 +195,7 @@ func _snapshot() -> Dictionary:
 	var environment: Environment = (game.get_node("WorldEnvironment") as WorldEnvironment).environment
 	found["ambiente"] = environment.ambient_light_color
 	found["olhos"] = [game.player.eye_height, game.player.speed, game.player.camera.fov, game.player.camera.get_child_count(), game.player.camera.position.x]
-	found["passo"] = [game.player.get_node("Steps").stream, game.player.get_node("Steps").volume_db]
+	found["passo"] = [game.player.get_node("Steps").stream, game.player.get_node("Steps").volume_db, game.player.step_pitch]
 	found["jogo"] = [game.has_phone, game.phone.visible, game.can_hide, game.must_stay_hidden, game.echo_steps, game.hideout]
 	found["pontos"] = game._spots.map(func(s: Dictionary) -> String: return s.id)
 	found["tv"] = game.tv_sound.volume_db
