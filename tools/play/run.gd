@@ -1,10 +1,10 @@
 ## Joga com teclas simuladas e sai com erro se algo falhar. A memória é um
 ## arquivo temporário, nunca a do jogador.
-## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>] [--half=0|1] [--seed=1] [--house=new]
+## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>] [--measure] [--half=0|1] [--seed=1]
 ## O que jogar: core, places, rooms, diary, menu, sound, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
 ## full (partida inteira, um plano por final, 0 a 4), full:1, continue. Sem nada, joga tudo.
 ## Com janela e --shots, tira fotos (--disable-vsync --audio-driver Dummy): olhe as
-## imagens, o teste não enxerga. Capítulo novo entra em CHAPTERS.
+## imagens, o teste não enxerga. O tempo de quadro que vale é o de --measure, uma cópia por vez. Capítulo novo entra em CHAPTERS.
 extends SceneTree
 
 const FOLDER := "res://tools/play/"
@@ -16,6 +16,10 @@ const FULL := {
 	"3": {"choice": 1, "stabs": 4, "outcome": 1, "ending": "too_late", "way": "relogio"},
 	"4": {"choice": 0, "stabs": 2, "outcome": 0, "ending": "unplayed", "gathers": true},
 }
+
+## "casa_antiga" continua de um salvamento feito antes da casa japonesa.
+const CONTINUE := {"": {}, "casa_antiga": {}}
+const OLD_SAVE := FOLDER + "old_house_save.json"
 
 
 ## Erro de script no meio da partida também é falha.
@@ -31,6 +35,7 @@ class ErrorCatcher extends Logger:
 
 var _catcher := ErrorCatcher.new()
 var _shots := ""
+var _measures := false
 ## Só os ramos pares (0) ou ímpares (1), para dividir em dois processos; -1 joga todos.
 var _half := -1
 var _failed := 0
@@ -41,19 +46,22 @@ var _seed := 1
 func _initialize() -> void:
 	var wanted: Array[String] = []
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--shots="):
+		if arg == "--measure":
+			_measures = true
+		elif arg.begins_with("--shots="):
 			_shots = arg.trim_prefix("--shots=")
 		elif arg.begins_with("--half="):
 			_half = int(arg.trim_prefix("--half="))
 		elif arg.begins_with("--seed="):
 			_seed = int(arg.trim_prefix("--seed="))
-		elif arg == "--house=new":
-			pass  # Quem lê é Game._enter_tree().
 		else:
 			wanted.append(arg)
 	if wanted.is_empty():
 		wanted.assign(["core", "places", "rooms", "diary", "menu", "sound"] + CHAPTERS + ["full", "continue"])
 	OS.add_logger(_catcher)
+	# Sem foco, a janela não recebe o teclado de quem está usando o computador: um [Esc] de
+	# verdade já pausou uma partida do robô no meio.
+	root.unfocusable = true
 	# Só as fotos precisam da casa desenhada: ver shot() em bot.gd.
 	root.disable_3d = true
 	Memory.path = "%s/hitori_test_%d.json" % [OS.get_temp_dir(), OS.get_process_id()]
@@ -70,7 +78,7 @@ func _run(wanted: Array[String]) -> void:
 		if bot == null and what not in ["continue", "full"]:
 			_failed += 1
 			continue
-		var branches: Dictionary = {"": {}} if what == "continue" else FULL if what == "full" else bot.BRANCHES
+		var branches: Dictionary = CONTINUE if what == "continue" else FULL if what == "full" else bot.BRANCHES
 		if not only.is_empty() and not branches.has(only):
 			printerr("ramo que não existe: ", entry)
 			_failed += 1
@@ -100,7 +108,10 @@ func _play(what: String, branch: String, plan: Dictionary) -> void:
 			await _play_chapters(CHAPTERS, branch, plan, failures)
 			_check_end(failures)
 		"continue":
-			await _play_and_continue(failures)
+			if branch == "casa_antiga":
+				await _continue_old_save(failures)
+			else:
+				await _play_and_continue(failures)
 		_:
 			Game.start = {"chapter": number, "flags": plan.get("flags", {})}
 			await _play_chapters([what], branch, plan, failures)
@@ -134,6 +145,7 @@ func _play_chapters(names: Array, branch: String, plan: Dictionary, failures: Ar
 		bot.game = game
 		bot.plan = plan
 		bot.shots = folder
+		bot.measures = _measures
 		bot.shot_count = shot_count
 		var number := CHAPTERS.find(name) + 1
 		if number > 0:
@@ -179,6 +191,25 @@ func _play_and_continue(failures: Array[String]) -> void:
 			failures.append("%s era %s e voltou %s" % [flag, before[flag], after[flag]])
 	Game.start = {"resume": 0}
 	await _play_chapters(CHAPTERS.slice(3), "fim", plan, failures)
+	_check_end(failures)
+
+
+## Um salvamento da casa antiga abre no capítulo 4 com o que guardou, e chega ao fim.
+func _continue_old_save(failures: Array[String]) -> void:
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OLD_SAVE))
+	Memory.save_all(old)
+	Game.start = {"resume": 0}
+	await _play_chapters(CHAPTERS.slice(3, 4), "casa_antiga", FULL["1"], failures)
+	var game: Game = current_scene
+	var saved: Dictionary = old.saves["4"].flags
+	for flag: String in ["your_name", "doll_name", "stabs", "outcome", "hideouts"]:
+		if str(game.flags[flag]) != str(Game._as_flag(flag, saved[flag])):
+			failures.append("%s era %s e voltou %s" % [flag, saved[flag], game.flags[flag]])
+	for spot: String in saved.hideouts:
+		if not game.hideouts.has_node(spot) or game.hideout_name(spot).is_empty():
+			failures.append("o esconderijo %s sumiu" % spot)
+	Game.start = {"resume": 0}
+	await _play_chapters(CHAPTERS.slice(4), "casa_antiga_fim", FULL["1"], failures)
 	_check_end(failures)
 
 

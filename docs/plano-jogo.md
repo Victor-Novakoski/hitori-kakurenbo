@@ -163,6 +163,9 @@ Encaixes já chamados pelo jogo, cada um terminado só no próprio arquivo:
   define a pasta da memória salva.
 
 ## Onde parou (28/12/2026)
+**Mais novo:** a casa japonesa, em "Onde parou" de
+[plano-casa-japonesa.md](plano-casa-japonesa.md). O que segue é de antes dela.
+
 **O jogo está completo e junto em `feat/casa-e-escolhas`**, só em git local; a `develop`
 continua em `f60d86b`. O victor jogou duas vezes, e o que ele apontou foi corrigido em
 `fix/primeira-partida-final` (ver "Segunda partida" em `docs/historia.md`). Falta ele

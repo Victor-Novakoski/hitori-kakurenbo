@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dvy1n26bv6a2s"
-path="res://.godot/imported/ofuro.glb-1afe3599112ba79702933df68183d7f9.scn"
+uid="uid://b01qr2s5dqj6n"
+path="res://.godot/imported/squat_toilet.glb-f838b96ac29d81930c8af0a599e9c34e.scn"
 
 [deps]
 
-source_file="res://assets/furniture/ofuro.glb"
-dest_files=["res://.godot/imported/ofuro.glb-1afe3599112ba79702933df68183d7f9.scn"]
+source_file="res://assets/furniture/squat_toilet.glb"
+dest_files=["res://.godot/imported/squat_toilet.glb-f838b96ac29d81930c8af0a599e9c34e.scn"]
 
 [params]
 

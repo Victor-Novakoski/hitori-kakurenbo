@@ -32,8 +32,8 @@ var water: SaltWater
 var clock: WallClock
 
 @onready var _tub_spot := game.house.at("tub", Vector3(0.08, 0.5, 0.13))
-## No ofurô o boneco vai 16 cm mais para o fundo, senão a cabeça entra na borda.
-@onready var _in_water := game.house.at("tub_water", Vector3(0.03, 0.025, -0.12 if game.house.rooms.is_empty() else -0.28))
+## Para o fundo do ofurô, senão a cabeça entra na borda.
+@onready var _in_water := game.house.at("tub_water", Vector3(0.03, 0.025, -0.28))
 @onready var _table := game.house.at("sewing", Vector3(-0.1, 0.8, 0.1))
 @onready var _door := game.house.at("front_door", Vector3(-0.2, 1.0, 0.07))
 @onready var _lantern := game.house.at("lantern", Vector3(0.0, 0.95, 0.0))
@@ -95,7 +95,7 @@ func _set_house() -> void:
 	game.player.camera.make_current()
 	game.apply_settings()
 	game.house.clear_props()
-	game.house.set_changed(false)
+	game.house.changed = false
 	game.can_hide = false
 	game.echo_steps = false
 	game.house.get_node("TvScreen").visible = true

@@ -11,14 +11,6 @@ const NEAR := {
 	"furar": ["tub", Vector3(0.18, 0, 1.03)], "tv": ["tv", Vector3(-0.57, 0, 0.86)], "porta": ["front_door", Vector3(0, 0, 1.17)],
 	"relogio": ["wall_clock", Vector3(0, 0, 0.885)],
 }
-## Pontos de passagem de um lado da casa antiga; o outro é espelhado. Na japonesa, o robô
-## anda pelos caminhos dela, de porta em porta.
-const WAY := [
-	[6.3, -2.2], [6.3, 2.2], [2.2, -6.1], [2.2, 6.1], [6.1, -6.1], [6.1, 6.1], [3.6, -3.6], [3.6, 3.6],
-	[3.6, -2.2], [3.6, 2.2], [2.2, -3.6], [2.2, 3.6], [4.9, -2.2], [4.9, 2.2], [2.2, -4.9], [2.2, 4.9],
-	[4.9, -6.3], [4.9, 6.3], [3.7, -6.3], [3.7, 6.3], [6.3, -4.9], [6.3, 4.9], [6.3, -3.7], [6.3, 3.7],
-	[0.7, -7.2], [0.7, 7.2], [7.2, -0.7], [7.2, 0.7], [7.2, -1.6], [3.6, 0.0],
-]
 
 var tree: SceneTree
 var game: Game
@@ -27,6 +19,9 @@ var plan := {}
 var failures: Array[String] = []
 ## Pasta das fotos, ou "" para não fotografar.
 var shots := ""
+## Com --measure, aquece a placa antes de medir: de foto em foto ela volta a economizar
+## energia, e a primeira medida sai uns 20% maior que a de quem joga.
+var measures := false
 var shot_count := 0
 
 
@@ -78,15 +73,23 @@ func shot(name: String) -> void:
 		return
 	# A casa só é desenhada para a foto; neblina e brilho levam alguns quadros.
 	tree.root.disable_3d = false
+	# A janela pode ter qualquer tamanho: desenha e mede como se fosse 1920x1080.
+	tree.root.scaling_3d_scale = clampf(1080.0 / tree.root.size.y, 0.25, 2.0)
 	var view := tree.root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view, true)
-	var cost := 0.0
-	for i in 12:
+	var costs: Array[float] = []
+	# Os primeiros quadros ainda montam sombras e materiais.
+	var warm := 60 if measures else 6
+	# Quase parado, mas não parado: a cena não perde o tempo, e as sombras continuam mudando.
+	if measures:
+		Engine.time_scale = 0.05
+	for i in warm + (40 if measures else 6):
 		await RenderingServer.frame_post_draw
-		# Os primeiros quadros ainda montam sombras e materiais.
-		if i >= 6:
-			cost += RenderingServer.viewport_get_measured_render_time_gpu(view) / 6.0
-	print("quadro %5.1f ms  %02d_%s" % [cost, shot_count, name])
+		if i >= warm:
+			costs.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
+	costs.sort()
+	Engine.time_scale = 1.0
+	print("quadro %5.1f ms  %02d_%s" % [costs[costs.size() / 2], shot_count, name])
 	tree.root.get_texture().get_image().save_png("%s/%02d_%s.png" % [shots, shot_count, name])
 	tree.root.disable_3d = true
 	shot_count += 1
@@ -109,8 +112,8 @@ func walk(target: Vector3, stop := 0.2, limit := 14.0) -> bool:
 		if not Input.is_action_pressed("move_forward"):
 			key(KEY_W, true)
 		await tree.physics_frame
-		time += 1.0 / 60.0
-		until_look -= 1.0 / 60.0
+		time += Engine.time_scale / 60.0
+		until_look -= Engine.time_scale / 60.0
 		if until_look > 0.0:
 			continue
 		# Esbarrou num batente: um passo para o lado, como qualquer pessoa.
@@ -216,17 +219,12 @@ func near(id: String) -> Vector3:
 	return game.house.at(NEAR[id][0], NEAR[id][1])
 
 
-## Anda desviando de paredes e móveis.
+## Anda pelos caminhos dela, de porta em porta, desviando de paredes e móveis.
 func route(target: Vector3, stop := 0.25) -> bool:
 	var points: Array[Vector3] = []
-	if not game.house.rooms.is_empty():
-		points.assign(game.house.way_points)
-		# Ao pé das pedras, por onde se sai para o jardim, e o meio dele.
-		points.append_array([game.house.at("veranda", Vector3(0.0, 0.0, -1.65)), game.house.at("garden")] as Array[Vector3])
-	for side: float in [-1.0, 1.0] if points.is_empty() else []:
-		for point: Array in WAY:
-			points.append(Vector3(side * point[0], 0.0, point[1]))
-		points.append(Vector3(0.0, 0.0, side * 3.6))
+	points.assign(game.house.way_points)
+	# Ao pé das pedras, por onde se sai para o jardim, e o meio dele.
+	points.append_array([game.house.at("veranda", Vector3(0.0, 0.0, -1.65)), game.house.at("garden")] as Array[Vector3])
 	points.append(game.player.global_position)
 	points.append(target)
 	var graph := AStar3D.new()
@@ -319,8 +317,8 @@ func check_light(where: String) -> void:
 
 
 func _is_clear(from: Vector3, to: Vector3) -> bool:
-	# Na casa japonesa há degrau e tina baixos.
-	for height: float in [0.3] if game.house.rooms.is_empty() else [0.3, 0.08]:
+	# Há degrau e tina baixos.
+	for height: float in [0.3, 0.08]:
 		if not _is_clear_at(from, to, height):
 			return false
 	return true

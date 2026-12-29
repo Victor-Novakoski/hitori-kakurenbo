@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://4a1kexxnre8h"
-path="res://.godot/imported/futon_double.glb-34bdc680e604d47042250a99460cc328.scn"
+uid="uid://b3dwn3rh0hijc"
+path="res://.godot/imported/back_door.glb-3b218af7ccf97eccaa2f3765429f00bd.scn"
 
 [deps]
 
-source_file="res://assets/furniture/futon_double.glb"
-dest_files=["res://.godot/imported/futon_double.glb-34bdc680e604d47042250a99460cc328.scn"]
+source_file="res://assets/furniture/back_door.glb"
+dest_files=["res://.godot/imported/back_door.glb-3b218af7ccf97eccaa2f3765429f00bd.scn"]
 
 [params]
 

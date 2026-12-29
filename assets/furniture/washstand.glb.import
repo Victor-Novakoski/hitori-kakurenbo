@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bnkffpt6qktm"
-path="res://.godot/imported/clothesline.glb-54a8b74a2abf142b67f584133904fe70.scn"
+uid="uid://cu4y4yresv31a"
+path="res://.godot/imported/washstand.glb-07309e580aefcb4aac44443c41fa52fb.scn"
 
 [deps]
 
-source_file="res://assets/furniture/clothesline.glb"
-dest_files=["res://.godot/imported/clothesline.glb-54a8b74a2abf142b67f584133904fe70.scn"]
+source_file="res://assets/furniture/washstand.glb"
+dest_files=["res://.godot/imported/washstand.glb-07309e580aefcb4aac44443c41fa52fb.scn"]
 
 [params]
 

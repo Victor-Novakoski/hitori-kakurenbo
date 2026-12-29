@@ -81,7 +81,7 @@ var _dark := StandardMaterial3D.new()
 func _ready() -> void:
 	_dark.albedo_color = Color(0.012, 0.012, 0.014)
 	_dark.roughness = 1.0
-	_wood = (game.house.get_node("LeafKitchen") as MeshInstance3D).material_override
+	_wood = (game.house.get_node("LeafStudyEdge") as MeshInstance3D).material_override
 	_paper = (game.house.get_node("LeafStudy") as MeshInstance3D).material_override
 
 
@@ -389,7 +389,7 @@ func _copy(item: Node3D, room: Room) -> void:
 		if box.size != Vector3.ZERO:
 			_add_body(room.node, box, item.collision_layer)
 		return
-	if item.name in ["Hideouts", "Places", "Maze", "Lights"] or not room.area.grow(0.04).has_point(_flat(item.position)):
+	if item.name in ["Hideouts", "Places", "Lights"] or not room.area.grow(0.04).has_point(_flat(item.position)):
 		return
 	var copy := item.duplicate() as Node3D
 	room.node.add_child(copy)
@@ -486,12 +486,19 @@ func _make_panel(parent: Node3D, frame: Transform3D, width: float, material: Mat
 	parent.add_child(panel)
 	panel.transform = frame
 	var box := AABB(Vector3(-width / 2.0, 0.003, -0.011), Vector3(width, DOOR_TOP + 0.005, 0.022))
-	_add_box(panel, box, material)
 	_add_body(panel, box, 1)
+	if material == _wood:
+		# A mesma folha de tábuas das portas estreitas da casa, do tamanho do vão.
+		var leaf: Node3D = preload("res://assets/furniture/plank_door.glb").instantiate()
+		panel.add_child(leaf)
+		leaf.position.y = 0.003
+		leaf.scale = Vector3(width / 0.84, (DOOR_TOP + 0.005) / 1.76, 0.8)
+		return panel
+	_add_box(panel, box, material)
 	for x: float in [-width / 2.0 + 0.045, width / 2.0 - 0.045]:
 		_add_box(panel, AABB(Vector3(x - 0.015, 0.003, -0.0125), Vector3(0.03, DOOR_TOP + 0.005, 0.025)), _wood)
 	# O puxador, dos dois lados.
-	_add_box(panel, AABB(Vector3(-width / 2.0 + 0.11, 0.85, -0.013), Vector3(0.06, 0.08, 0.026)), _wood if material == _paper else _dark)
+	_add_box(panel, AABB(Vector3(-width / 2.0 + 0.11, 0.85, -0.013), Vector3(0.06, 0.08, 0.026)), _wood)
 	return panel
 
 

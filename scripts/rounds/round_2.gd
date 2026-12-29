@@ -2,14 +2,12 @@ extends Hunt
 ## Segunda rodada: a TV vira radar e aparece o copo de água salgada. Quem trocou de
 ## papel conta e procura por ela. Começar aqui: --chapter=3 --flag=round:2
 ##
-## Deixa a casa normal de novo (o jardim volta), luz RITUAL, TV chiando baixo,
+## Deixa a casa normal de novo, luz RITUAL, TV chiando baixo,
 ## zumbido tocando e o jogador livre. Flags: gulps, salt_used_on_her, swapped, hideouts.
 
 ## Portas de onde se vê a mesa da TV. O boneco aparece numa, por acaso.
-## [lugar, desvio]
-const DOORWAYS := [["kitchen", Vector3(-1.65, 0.0, -0.9)], ["door_tv_room", Vector3(0.0, 0.0, -0.6)], ["laundry", Vector3(1.35, 0.0, 0.0)]]
-## Na casa japonesa: a sala de receber, a cozinha, a sala do altar e o vestiário.
-const NEW_DOORWAYS := [["door_tv_room", Vector3(0.0, 0.0, -0.5)], ["tv_room", Vector3(-0.1, 0.0, -1.85)], ["tv_room", Vector3(-0.1, 0.0, 1.95)], ["tv_room", Vector3(1.75, 0.0, 0.91)]]
+## São a da sala de receber, a da cozinha, a da sala do altar e a do vestiário: [lugar, desvio].
+const DOORWAYS := [["door_tv_room", Vector3(0.0, 0.0, -0.5)], ["tv_room", Vector3(-0.1, 0.0, -1.85)], ["tv_room", Vector3(-0.1, 0.0, 1.95)], ["tv_room", Vector3(1.75, 0.0, 0.91)]]
 const VISITS: Array[Array] = [
 	[Visit.OLD_PLACE, Visit.YOUR_PLACE, Visit.TURNS_BACK, Visit.LINGERS, Visit.OLD_PLACE],
 	[Visit.OLD_PLACE, Visit.LINGERS, Visit.YOUR_PLACE, Visit.OLD_PLACE, Visit.TURNS_BACK],
@@ -48,11 +46,11 @@ func settle() -> void:
 		game.tv_sound.play()
 
 
-## O corredor sem fim some como veio: no escuro.
+## A casa volta como mudou: no escuro.
 func _house_returns() -> void:
 	game.doll.vanish()
 	game.house.clear_props()
-	game.house.set_changed(false)
+	game.house.changed = false
 	game.set_mood(Game.Mood.RITUAL)
 
 
@@ -73,8 +71,7 @@ func _take_cup() -> void:
 func _teach_radar() -> void:
 	game.step = "porta"
 	await game.wait(3.5)
-	var options := DOORWAYS if game.house.rooms.is_empty() else NEW_DOORWAYS
-	var doorways := options.map(func(d: Array) -> Vector3: return game.house.at(d[0], d[1])).filter(func(spot: Vector3) -> bool: return not can_see(spot + Vector3.UP * 0.6) and _is_in_line(spot) and spot.distance_to(game.player.global_position) > 1.8)
+	var doorways := DOORWAYS.map(func(d: Array) -> Vector3: return game.house.at(d[0], d[1])).filter(func(spot: Vector3) -> bool: return not can_see(spot + Vector3.UP * 0.6) and _is_in_line(spot) and spot.distance_to(game.player.global_position) > 1.8)
 	if doorways.is_empty():
 		return
 	at = doorways.pick_random()

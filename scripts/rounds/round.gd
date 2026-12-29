@@ -75,26 +75,14 @@ func release() -> void:
 
 # --- Ela diante do esconderijo ----------------------------------------------
 
-## De um lado de [param front] ao outro, até onde o chão é livre: [de onde ela vem,
-## para onde vai]. Vem do lado com mais espaço. As pontas ficam fora das ripas. Na casa
-## japonesa elas já vêm marcadas, de uma porta à outra.
+## As pontas do caminho dela diante de [param spot]: [de onde vem, para onde vai]. Vêm
+## marcadas na planta (PASSES), de uma porta à outra e fora das ripas.
 func sides_of(front: Vector3, spot: Marker3D) -> Array[Vector3]:
 	var ends: Array[Vector3] = []
-	if spot.has_node("From"):
-		# [param front] já desconta a mudança de um esconderijo fechado.
-		var moved: Vector3 = front - spot.get_node("Front").global_position
-		for end: String in ["From", "To"]:
-			ends.append(spot.get_node(end).global_position + moved)
-		return ends
-	for side: float in [-1.0, 1.0]:
-		var way := spot.global_basis.x * side
-		var from := front + Vector3.UP * 0.5
-		var query := PhysicsRayQueryParameters3D.create(from, from + way * 2.5, 3, [game.player.get_rid()])
-		var hit := game.get_world_3d().direct_space_state.intersect_ray(query)
-		var clear := 2.5 if hit.is_empty() else from.distance_to(hit.position)
-		ends.append(front + way * clampf(clear - 0.3, 0.3, 2.0))
-	if ends[1].distance_to(front) > ends[0].distance_to(front):
-		ends.reverse()
+	# [param front] já desconta a mudança de um esconderijo fechado.
+	var moved: Vector3 = front - spot.get_node("Front").global_position
+	for end: String in ["From", "To"]:
+		ends.append(spot.get_node(end).global_position + moved)
 	return ends
 
 

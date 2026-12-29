@@ -334,14 +334,11 @@ func _services() -> void:
 	check(game._spots == before, "devolver duas vezes não apaga nada")
 
 
-## O menu mostra a casa em que se vai jogar, e a câmera está no jardim dela.
+## A câmera do menu está no jardim.
 func _check_house() -> void:
 	var house := menu.get_node("House") as ChangingHouse
-	var japanese := "--house=new" in OS.get_cmdline_user_args()
-	check(japanese != house.rooms.is_empty(), "o menu mostra a casa certa")
-	if japanese:
-		var at := (menu.get_node("Camera") as Camera3D).global_position
-		check(house.room_at(at).is_empty() and house.bounds.has_point(Vector2(at.x, at.z)), "a câmera do menu está no jardim: %s" % at)
+	var at := (menu.get_node("Camera") as Camera3D).global_position
+	check(house.room_at(at).is_empty() and house.bounds.has_point(Vector2(at.x, at.z)), "a câmera do menu está no jardim: %s" % at)
 
 
 func _check_apart(when: String) -> void:

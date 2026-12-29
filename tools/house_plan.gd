@@ -16,6 +16,8 @@ const GENKAN_FLOOR := -0.3
 const YARD := -0.38
 ## Quanto o beiral passa da parede.
 const EAVES := 0.95
+## O meio da porta dos fundos, que nunca se abre, na parede norte da cozinha. Em metros.
+const BACK_DOOR := 6.86
 const MOON_WAY := Vector3(-0.35, -0.42, -1.0)
 const LAMP_COLOR := Color(1.0, 0.8, 0.55)
 ## A força de uma lâmpada; o jogo multiplica pela luz do momento (Game.LIGHT).
@@ -62,8 +64,8 @@ const LOOSE := {
 	"bath": [Rect2(8, -3, 3, 2), [[2, 8.55, 0.9]], []],
 }
 
-## Luzes: nome -> [x, y, alcance]. As de papel no teto. Os nomes são os da casa antiga;
-## Hall-1 e Hall1 são as passagens, que ela tinha na varanda.
+## Luzes: nome -> [x, y, alcance]. As de papel no teto. Hall-1 é a sala
+## de receber, e Hall1, o vestiário.
 const LAMPS := {
 	"Genkan": [3.0, -5.0, 3.5], "Hall-1": [3.0, -2.4, 4.0], "Study": [0.5, -4.5, 4.5], "Parents": [0.0, -1.5, 5.0],
 	"Family": [5.5, -1.5, 4.5], "Kitchen": [6.0, -4.4, 5.0], "Sewing": [9.5, -4.5, 4.5], "Store": [12.0, -4.5, 3.5],
@@ -71,13 +73,13 @@ const LAMPS := {
 	"Kids": [10.0, 2.0, 5.5], "Laundry": [13.0, 1.25, 3.0], "ToiletEast": [14.8, 2.5, 2.0], "ToiletWest": [-1.75, 5.7, 2.5],
 }
 
-## Lugares com nome, os mesmos de PLACES em build_scenes.gd: nome -> [x, y, giro, altura].
+## Lugares com nome (ver at() em scripts/changing_house.gd): nome -> [x, y, giro, altura].
 ## O giro é o do móvel: +z sai dele para dentro do cômodo; o das portas aponta para o
 ## cômodo que a porta tem no nome.
 const PLACES := {
 	"computer": [0.5, -5.55, 0.0], "beside_computer": [0.06, -4.18, 0.6 - PI], "bookshelf": [1.72, -5.0, -PI / 2.0],
 	"tv": [4.6, -0.6, PI * 0.75], "low_table": [4.89, -1.6, 0.0], "counting_wall": [6.5, -3.0, 0.0], "wall_clock": [6.5, -0.07, PI],
-	"counter": [5.75, -5.6, 0.0], "fridge": [4.45, -4.6, PI / 2.0],
+	"counter": [5.593, -5.6, 0.0], "fridge": [4.45, -4.6, PI / 2.0],
 	"tub": [10.4, -2.24, -PI / 2.0],
 	"kids_wardrobe": [12.385, 2.5, -PI / 2.0], "kids_desk": [10.3, 0.42, 0.0], "kids_futon": [10.27, 2.7, 0.0], "drawings": [11.3, 0.07, 0.0],
 	"parents_wardrobe": [0.6, -0.52, PI], "parents_futon": [-1.35, -2.4, PI / 2.0],
@@ -129,7 +131,6 @@ var _tile := _surface(Color(0.4, 0.48, 0.48), 0.3, 4)
 var _stone := _surface(Color(0.34, 0.35, 0.35), 0.95, 5)
 var _soil := _surface(Color(0.12, 0.14, 0.09), 1.0, 5)
 var _door_paper := _surface(Color(0.42, 0.39, 0.32), 1.0, 6)
-var _ceramic := _surface(Color(0.5, 0.52, 0.52), 0.3, 7)
 
 
 ## A casa inteira, pronta para PackedScene.pack().
@@ -156,8 +157,6 @@ func build() -> Node3D:
 	for furnish: Callable in [_genkan, _hall, _study, _parents, _family, _kitchen, _sewing, _store, _bath, _guest, _altar, _kids, _laundry, _toilets]:
 		furnish.call()
 	_make_lights()
-	# O labirinto da casa antiga não existe aqui: quem muda são os cômodos.
-	_group("Maze")
 	_make_places()
 	_own(root)
 	return root
@@ -360,21 +359,22 @@ func _make_walls() -> void:
 
 
 ## A folha de cada porta estreita, aberta: a que corre fica ao lado do vão; onde não há
-## parede para ela, a porta é de dobradiça e encosta na parede vizinha.
-## Nome da folha -> [ao longo de x, a outra coordenada, meio da folha]
+## parede para ela, a porta é de dobradiça e encosta na parede vizinha. O puxador fica do
+## lado que fecha.
+## Nome da folha -> [ao longo de x, a outra coordenada, meio da folha, lado do puxador]
 const LEAVES := {
-	"Kitchen": [false, 4.07, -4.45], "Sewing": [false, 8.07, -4.9], "Store": [false, 10.93, -5.4],
-	"Dressing": [true, -0.92, 7.52], "Bath": [true, -0.93, 9.5], "Kids": [true, 0.07, 9.5],
-	"Laundry": [false, 12.07, 0.52], "Passage": [false, 13.07, 2.52], "ToiletEast": [false, 13.93, 3.4],
-	"Washstand": [true, 4.07, -1.53], "ToiletWest": [false, -1.07, 5.52],
+	"Kitchen": [false, 4.07, -4.45, 1], "Sewing": [false, 8.07, -4.9, 1], "Store": [false, 10.93, -5.4, 1],
+	"Dressing": [true, -0.92, 7.52, 1], "Bath": [true, -0.93, 9.5, -1], "Kids": [true, 0.07, 9.5, -1],
+	"Laundry": [false, 12.07, 0.52, 1], "Passage": [false, 13.07, 2.52, 1], "ToiletEast": [false, 13.93, 3.4, -1],
+	"Washstand": [true, 4.07, -1.53, -1], "ToiletWest": [false, -1.07, 5.52, 1],
 }
 
 
 func _make_leaves() -> void:
 	for leaf: String in LEAVES:
 		var entry: Array = LEAVES[leaf]
-		var middle: float = entry[2] * HALF_KEN
-		_strip(entry[0], entry[1] * HALF_KEN, middle - 0.42, middle + 0.42, 0.02, DOOR_TOP - 0.02, 0.03, _wood, false).name = "Leaf" + leaf
+		var at := _at(entry[2], entry[1], 0.02) if entry[0] else _at(entry[1], entry[2], 0.02)
+		_model("Leaf" + leaf, "plank_door", at, (0.0 if entry[0] else -PI / 2.0) + (0.0 if entry[3] > 0 else PI))
 	# A do escritório é de papel, como as da sala de receber: corre por fora da vizinha.
 	_strip(false, 2.075 * HALF_KEN, -2.98 * HALF_KEN, -2.02 * HALF_KEN, 0.02, DOOR_TOP - 0.01, 0.03, _door_paper, false).name = "LeafStudy"
 	for y: float in [-2.96, -2.04]:
@@ -432,7 +432,11 @@ func _make_front() -> void:
 		for i in int((to - from) / 0.09) + 1:
 			_strip(true, wall - 0.05, from + i * 0.09 - 0.012, from + i * 0.09 + 0.012, 0.8, 1.77, 0.04, _wood, false)
 	_strip(true, wall - 0.01, -2.05 * HALF_KEN, 2 * HALF_KEN, YARD, 0.55, 0.05, _boards, false)
-	_strip(true, wall - 0.01, 4 * HALF_KEN, 13.05 * HALF_KEN, YARD, 0.55, 0.05, _boards, false)
+	_strip(true, wall - 0.01, 4 * HALF_KEN, BACK_DOOR - 0.36, YARD, 0.55, 0.05, _boards, false)
+	_strip(true, wall - 0.01, BACK_DOOR + 0.36, 13.05 * HALF_KEN, YARD, 0.55, 0.05, _boards, false)
+	_strip(true, wall - 0.01, BACK_DOOR - 0.36, BACK_DOOR + 0.36, YARD, 0.0, 0.05, _boards, false)
+	_model("BackDoorOutside", "back_door", Vector3(BACK_DOOR, 0.0, wall), PI).scale.x = 0.94
+	_box(Vector3(BACK_DOOR, YARD + 0.1, wall - 0.27), Vector3(0.8, 0.2, 0.45), _stone, false)
 	for side: Array in [[false, -2.0, -6, 0], [false, 13.0, -6, 0], [false, 14.0, 0, 5], [true, 4.9, -1, 14], [false, -2.5, 4, 6.5], [true, 6.5, -2.5, -1], [false, -1.0, 5, 6.5], [false, 15.6, 2, 3], [true, 2.0, 14, 15.6], [true, 3.0, 14, 15.6]]:
 		_strip(side[0], side[1] * HALF_KEN, side[2] * HALF_KEN, side[3] * HALF_KEN, GROUND, -0.02, 0.08, _boards, false)
 
@@ -454,7 +458,7 @@ func _genkan() -> void:
 	_model("FrontDoorModel", "front_door", _spot("front_door"), _yaw("front_door"))
 	_solid("FrontDoor", _spot("front_door", Vector3(0.0, 1.0, 0.0)), Vector3(1.64, 2.0, 0.08))
 	_box(_at(3, -4.85, -0.225), Vector3(1.2, 0.15, 0.34), _stone, false).name = "Step"
-	_box(_at(2.22, -5.35, 0.05), Vector3(0.28, 0.7, 0.95), _wood)
+	_piece("ShoeCabinet", "shoe_cabinet", _at(2.22, -5.35, GENKAN_FLOOR), PI / 2.0, Vector3(0.95, 0.7, 0.28))
 	# Deixados com o bico para a porta; o par menor é o único torto.
 	_model("ShoesMan", "shoes_man", _spot("step", Vector3(-0.2, 0.0, 0.0)), PI)
 	_model("ShoesWoman", "shoes_woman", _spot("step", Vector3(0.08, 0.0, 0.0)), PI)
@@ -512,7 +516,9 @@ func _kitchen() -> void:
 	_model("ItemRice", "rice", _spot("counter", Vector3(-0.7, 0.841, 0.08)))
 	_model("FridgeModel", "fridge", _spot("fridge"), _yaw("fridge"))
 	_solid("Fridge", _spot("fridge", Vector3(0.0, 0.85, 0.0)), Vector3(0.6, 1.7, 0.6))
-	_cupboard(_at(7.7, -5.1), -PI / 2.0)
+	# Mais estreito, para caber entre as duas portas.
+	_cupboard(_at(7.473, -3.285), PI, 0.84)
+	_model("BackDoor", "back_door", Vector3(BACK_DOOR, 0.0, -6 * HALF_KEN + 0.05)).scale.x = 0.94
 	_model("Calendar", "calendar", _at(7.5, -3.07, 1.5), PI)
 
 
@@ -569,10 +575,10 @@ func _guest() -> void:
 	root.add_child(ink)
 	ink.position = _at(-0.92, 3, 1.3)
 	ink.rotation.y = PI / 2.0
-	_box(_at(-0.6, 3.5, 0.22), Vector3(0.12, 0.24, 0.12), _ceramic, false)
-	_box(_at(-0.55, 1, 0.22), Vector3(0.7, 0.44, 1.7), _wood)
-	_box(_at(-0.65, 0.62, 1.05), Vector3(0.5, 0.03, 1.1), _wood, false)
-	_box(_at(-0.65, 1.35, 1.3), Vector3(0.5, 0.03, 1.1), _wood, false)
+	_model("Vase", "dry_vase", _at(-0.6, 3.5, 0.1), 0.5)
+	var shelves := _holder("Shelves", Vector3(-HALF_KEN + 0.05, 0.0, 0.925), PI / 2.0)
+	_model("Model", "alcove_shelves", Vector3.ZERO, 0.0, shelves)
+	_solid("Body", Vector3(0.0, 0.225, 0.36), Vector3(1.74, 0.45, 0.72), 1, shelves)
 	_model("GuestTableModel", "low_table", _at(2, 2), PI / 2.0)
 	_solid("GuestTable", _at(2, 2, 0.2), Vector3(0.7, 0.4, 0.9))
 	for x: float in [1.1, 2.9]:
@@ -605,30 +611,27 @@ func _laundry() -> void:
 	_model("Clothesline", "clothesline_small", _spot("clothesline"), _yaw("clothesline"))
 
 
-## Os dois sanitários, com os chinelos só deles.
+## Os dois sanitários, com os chinelos só deles, de bico para a porta: não há ninguém.
+## Os do leste viram para dentro depois que a casa muda (LostRooms.leave_signs).
 func _toilets() -> void:
-	_toilet(_at(15.0, 2.5), -PI / 2.0)
-	_toilet(_at(-1.7, 6.0), PI)
-	_box(_at(-2.2, 4.3, 0.4), Vector3(0.4, 0.8, 0.4), _wood)
-	_box(_at(-2.2, 4.3, 0.83), Vector3(0.36, 0.06, 0.36), _ceramic, false)
+	_model("Toilet", "squat_toilet", _at(15.0, 2.5), -PI / 2.0)
+	_model("ToiletSlippers", "toilet_slippers", _at(14.35, 2.52), -PI / 2.0 + 0.09)
+	_model("Toilet", "squat_toilet", _at(-1.7, 6.0), PI)
+	_model("ToiletSlippersWest", "toilet_slippers", _at(-1.66, 5.36), PI - 0.07)
+	_piece("Washstand", "washstand", _at(-2.2, 4.3), 0.0, Vector3(0.4, 0.8, 0.4))
 
 
-func _toilet(at: Vector3, yaw: float) -> void:
-	var holder := _holder("Toilet", at, yaw)
-	_box(Vector3(0.0, 0.03, 0.0), Vector3(0.3, 0.06, 0.62), _ceramic, false, holder)
-	_box(Vector3(0.0, 0.062, 0.02), Vector3(0.17, 0.004, 0.46), _soil, false, holder)
-	_box(Vector3(0.0, 0.12, -0.27), Vector3(0.28, 0.2, 0.07), _ceramic, false, holder)
-	for side: float in [-0.08, 0.08]:
-		_box(Vector3(side, 0.02, 0.5), Vector3(0.1, 0.04, 0.25), _door_paper, false, holder)
+## Armário de louça baixo, de 1 m de altura.
+func _cupboard(at: Vector3, yaw: float, width := 0.9) -> void:
+	_piece("Cupboard", "dish_cupboard", at, yaw, Vector3(width, 1.0, 0.4)).get_node("Model").scale.x = width / 0.9
 
 
-## Armário de louça baixo, só de caixas por enquanto.
-func _cupboard(at: Vector3, yaw: float) -> void:
-	var holder := _holder("Cupboard", at, yaw)
-	_box(Vector3(0.0, 0.5, 0.0), Vector3(0.9, 1.0, 0.4), _wood, true, holder)
-	for x: float in [-0.22, 0.22]:
-		_box(Vector3(x, 0.72, 0.205), Vector3(0.4, 0.42, 0.012), _boards, false, holder)
-		_box(Vector3(x, 0.26, 0.205), Vector3(0.4, 0.4, 0.012), _boards, false, holder)
+## Móvel encostado na parede, com uma caixa de colisão em volta.
+func _piece(name: String, file: String, at: Vector3, yaw: float, size: Vector3) -> Node3D:
+	var holder := _holder(name, at, yaw)
+	_model("Model", file, Vector3.ZERO, 0.0, holder)
+	_solid("Body", Vector3(0.0, size.y / 2.0, 0.0), size, 1, holder)
+	return holder
 
 
 # --- Esconderijos -------------------------------------------------------------
@@ -703,6 +706,9 @@ func _make_lights() -> void:
 	moon.light_color = Color(0.5, 0.62, 0.95)
 	moon.light_energy = 0.3
 	moon.shadow_enabled = true
+	# Um corte só: a casa cabe inteira nele, e quatro custavam quase 1 ms.
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	moon.shadow_blur = 0.45
 	moon.directional_shadow_max_distance = 30.0
 	_lights.add_child(moon)
 	moon.basis = Basis.looking_at(MOON_WAY)

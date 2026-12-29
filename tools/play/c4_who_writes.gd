@@ -181,8 +181,7 @@ func _press_until(step: String, names: Array) -> void:
 ## [param who] está no cômodo certo e não dentro de parede nem de móvel.
 func _check_place(who: Node3D, room: String) -> void:
 	var at := who.global_position
-	if not game.house.rooms.is_empty():
-		check(game.house.room_at(at) == room, "%s devia estar em %s, e está em '%s' (%s)" % [who.name, room, game.house.room_at(at), at])
+	check(game.house.room_at(at) == room, "%s devia estar em %s, e está em '%s' (%s)" % [who.name, room, game.house.room_at(at), at])
 	var body := CapsuleShape3D.new()
 	body.radius = 0.2
 	body.height = 1.0
@@ -221,7 +220,7 @@ func _house_state() -> Dictionary:
 	var environment: Environment = game.get_node("WorldEnvironment").environment
 	state["_luz"] = [game.mood, game.room_light, game.ambient_light, environment.ambient_light_color, game.has_phone, game.phone.visible]
 	state["_papel"] = game.house.get_node("ShojiPaper").material_override.emission
-	state["_casa"] = [game.house.changed, game.house.corridors]
+	state["_casa"] = game.house.changed
 	state["_tv"] = [game.tv_sound.playing, game.tv_sound.volume_db, game.drone.playing]
 	state["_braco"] = game.doll.get_node("ArmLeft").visible
 	state["_pontos"] = game._spots.map(func(s: Dictionary) -> String: return s.id).filter(func(id: String) -> bool: return id != "diario" and not id.begins_with("pagina_"))

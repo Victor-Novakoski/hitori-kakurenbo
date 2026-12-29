@@ -29,11 +29,10 @@ var _clock: AudioStreamPlayer3D
 var _fridge: AudioStreamPlayer3D
 var _garden: AudioStreamPlayer3D
 var _panel: Node3D
-var _tv_room := Node3D.new()
 var _moonlight: Color
-## O abajur entre os futons, só na casa japonesa.
+## O abajur entre os futons.
 var _night_lamp: Node3D
-## A parede da frente e a rua, no referencial da porta.
+## A luz da rua, no referencial da porta.
 var _front := Node3D.new()
 
 @onready var _house: Node3D = game.house
@@ -70,9 +69,8 @@ func stage() -> void:
 	_clean_house()
 	_furnish()
 	_warm_lights()
-	_open_front_wall()
-	if _is_japanese():
-		_put_street()
+	_open_front_door()
+	_put_street()
 	_clock = _hum(Sounds.clock(), game.house.at("wall_clock", Vector3(0.6, 1.7, 0.285)), -10.0, 3.0)
 	_fridge = _hum(Sounds.fridge(), game.house.at("fridge", Vector3(0.0, 0.4, 0.0)), -10.0, 3.0)
 	_garden = _hum(Sounds.frogs(), game.house.at("garden", Vector3(0.0, 0.5, 0.0)), -14.0, 5.0)
@@ -93,11 +91,8 @@ func lights_off() -> void:
 	game.set_mood(Game.Mood.RITUAL)
 	game.set_light(1.0, 1.0)
 	for light: String in ["Kitchen", "Bath", "Parents", "Store", "Study", "Guest", "Sewing", "Laundry", "Family", "AltarRoom", "ToiletEast", "ToiletWest"]:
-		if _house.has_node("Lights/" + light):
-			change(_light(light), "visible", false)
-	_tv_room.visible = false
-	if _is_japanese():
-		_leave_two_lights()
+		change(_light(light), "visible", false)
+	_leave_two_lights()
 	for light: String in ["Hall-1", "Hall1"]:
 		_light(light).light_color = Color(0.5, 0.58, 0.85)
 	_ambient(Color(0.34, 0.38, 0.52))
@@ -109,7 +104,7 @@ func lights_off() -> void:
 	change(lamp, "material_override", lit)
 
 
-## As casas do outro lado, de janelas apagadas: o portão da casa japonesa dá para a rua.
+## As casas do outro lado, de janelas apagadas.
 func _put_street() -> void:
 	var street := put("ending_street", game.house.at("front_door", Vector3(-0.35, 0.0, -6.03)), game.house.facing("front_door"))
 	var dark := StandardMaterial3D.new()
@@ -126,7 +121,7 @@ func _paint(item: Node3D, name: String, material: Material) -> void:
 				part.set_surface_override_material(i, material)
 
 
-## Na casa japonesa, o abajur entre os futons toma o lugar da lâmpada de teto, e a da
+## O abajur entre os futons toma o lugar da lâmpada de teto, e a da
 ## entrada, a única que ninguém apagou, clareia o chão onde ficam os sapatos.
 func _leave_two_lights() -> void:
 	_light("Moon").light_color = _moonlight
@@ -149,7 +144,7 @@ func _leave_two_lights() -> void:
 ## Os sapatos dela, no vão da porta: é o que se vê de fora, no fim.
 func leave_her_shoes() -> void:
 	var shoes: Node3D = _house.get_node("ShoesChild")
-	change(shoes, "position", game.house.at("step", Vector3(-0.2, _shoe_height(), 0.0)))
+	change(shoes, "position", game.house.at("step", Vector3(-0.2, 0.0, 0.0)))
 	change(shoes, "visible", true)
 
 
@@ -205,8 +200,7 @@ func hush() -> void:
 			_fade(_garden)
 			_fade(game.tv_sound, -30.0)
 			change(_light("Kids"), "visible", false)
-			if _night_lamp != null:
-				_paint(_night_lamp, "Glow", null)
+			_paint(_night_lamp, "Glow", null)
 		4:
 			_fade(game.tv_sound, -60.0)
 
@@ -236,19 +230,11 @@ func _become_a_child() -> void:
 
 
 func _clean_house() -> void:
-	for property: StringName in [&"changed", &"corridors", &"_side"]:
-		keep(_house, property)
-	var maze: Node3D = _house.get_node("Maze")
-	keep(maze, "visible")
-	for wall in maze.get_children():
-		keep(wall, "visible")
-		keep(wall.get_node("Body"), "collision_layer")
-	game.house.set_changed(false)
+	change(_house, "changed", false)
 	# O que os capítulos puseram na casa: páginas, arroz, escritos, o braço.
 	for holder: Node in [game, _house, game.diary]:
 		for node in holder.get_children():
-			# A casa japonesa também é posta em tempo de jogo: ela fica.
-			if node.owner == null and node not in [get_parent(), _house] and "visible" in node:
+			if node.owner == null and node != get_parent() and "visible" in node:
 				change(node, "visible", false)
 	for item in GONE:
 		if _house.has_node(item):
@@ -268,11 +254,10 @@ func _clean_house() -> void:
 
 
 func _furnish() -> void:
-	put("futon_hers", game.house.at("kids_futon", Vector3(-1.04 if _is_japanese() else 1.02, 0.0, -0.02)), game.house.facing("kids_futon", -0.05))
-	if _is_japanese():
-		_night_lamp = put("night_lamp", game.house.at("kids_futon", Vector3(-0.52, 0.0, -0.92)))
+	put("futon_hers", game.house.at("kids_futon", Vector3(-1.04, 0.0, -0.02)), game.house.facing("kids_futon", -0.05))
+	_night_lamp = put("night_lamp", game.house.at("kids_futon", Vector3(-0.52, 0.0, -0.92)))
 	put("altar_2007", _house.get_node("AltarModel").position, game.house.facing("altar"))
-	your_shoes = put("shoes_yours", game.house.at("step", Vector3(0.26, _shoe_height(), 0.0)), game.house.facing("step", -0.03))
+	your_shoes = put("shoes_yours", game.house.at("step", Vector3(0.26, 0.0, 0.0)), game.house.facing("step", -0.03))
 	put("telephone", game.house.at("low_table", Vector3(0.21, 0.4, -0.17)), game.house.facing("low_table"))
 	put("rice", game.house.at("sewing", Vector3(-0.85, 0.0, -0.05)), game.house.facing("sewing", 0.9 - PI / 2.0))
 
@@ -288,26 +273,10 @@ func _warm_lights() -> void:
 	change(_paper(), "emission", Color(1.0, 0.74, 0.45))
 	keep(_environment(), "ambient_light_color")
 	_ambient(Color(0.55, 0.42, 0.3))
-	add_child(_tv_room)
-	if _is_japanese():
-		_night_outside()
-		return
-	# A sala da TV da casa antiga não tem luz de teto hoje.
-	var at := game.house.at("tv_room", Vector3(0.1, 2.16, 0.3))
-	var lamp: MeshInstance3D = _house.get_node("PaperLamp").duplicate()
-	var frame: Node3D = load("res://assets/furniture/lamp_frame.glb").instantiate()
-	var light := OmniLight3D.new()
-	light.light_color = WARM
-	light.light_energy = 1.5
-	light.omni_range = 5.0
-	light.shadow_enabled = true
-	for item: Node3D in [lamp, frame, light]:
-		_tv_room.add_child(item)
-		item.position = at
-	light.position.y = 1.9
+	_night_outside()
 
 
-## Na casa japonesa as portas de papel são vistas por dentro. Com as lâmpadas acesas, a lua
+## As portas de papel são vistas por dentro. Com as lâmpadas acesas, a lua
 ## não pode parecer sol.
 func _night_outside() -> void:
 	_moonlight = _light("Moon").light_color
@@ -315,23 +284,11 @@ func _night_outside() -> void:
 	_paper().emission = Color(0.4, 0.36, 0.34)
 
 
-func _is_japanese() -> bool:
-	return not game.house.rooms.is_empty()
-
-
-## Na casa antiga os sapatos ficam em cima do degrau; na japonesa, no chão da entrada.
-func _shoe_height() -> float:
-	return (_house.get_node("ShoesMan") as Node3D).position.y - game.house.at("step").y
-
-
-## Abre a porta da frente e acende a rua. Na casa japonesa o vão, o quintal e o portão
-## já existem; na antiga, a parede da frente é trocada por outra com o vão.
-func _open_front_wall() -> void:
+## Abre a porta da frente e acende a rua.
+func _open_front_door() -> void:
 	add_child(_front)
 	_front.position = game.house.at("front_door")
 	_front.rotation.y = game.house.facing("front_door")
-	if _house.has_node("OutS"):
-		_replace_front_wall(_house.get_node("OutS"))
 	var street := OmniLight3D.new()
 	street.light_color = Color(0.6, 0.72, 1.0)
 	street.light_energy = 0.9
@@ -345,35 +302,6 @@ func _open_front_wall() -> void:
 		panel.position = Vector3(side * 0.385, 0.0, -0.016 * side)
 		if side < 0.0:
 			_panel = panel
-
-
-func _replace_front_wall(wall: MeshInstance3D) -> void:
-	change(wall, "visible", false)
-	var plaster := wall.material_override
-	var stone: Material = (_house.get_node("Step") as MeshInstance3D).material_override
-	var wood: Material = (_house.get_node("RafterS0") as MeshInstance3D).material_override
-	change(wall.get_node("Body"), "collision_layer", 0)
-	_box(Vector3(0.8, 0.0, -0.13), Vector3(5.8, 2.4, -0.03), plaster, true)
-	_box(Vector3(-11.0, 0.0, -0.13), Vector3(-0.8, 2.4, -0.03), plaster, true)
-	_box(Vector3(-0.8, 2.0, -0.13), Vector3(0.8, 2.4, -0.03), plaster)
-	_box(Vector3(-11.0, 2.36, -1.03), Vector3(5.8, 2.46, -0.13), wood)
-	_box(Vector3(-7.6, -0.3, -8.73), Vector3(6.4, -0.08, -0.13), stone)
-	for i in 5:
-		_box(Vector3(-0.8 + 0.07 * (i % 2), -0.1, -1.13 - i * 0.85), Vector3(0.05 + 0.05 * (i % 2), -0.03, -0.48 - i * 0.85), stone)
-	_box(Vector3(0.6, -0.1, -5.88), Vector3(6.4, 1.5, -5.73), wood)
-	_box(Vector3(-7.6, -0.1, -5.88), Vector3(-1.3, 1.5, -5.73), wood)
-
-
-func _box(from: Vector3, to: Vector3, material: Material, solid := false) -> void:
-	var item := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = to - from
-	item.mesh = mesh
-	item.material_override = material
-	_front.add_child(item)
-	item.position = (from + to) / 2.0
-	if solid:
-		item.create_convex_collision()
 
 
 func _slide(to: float, seconds: float) -> void:

@@ -17,15 +17,13 @@ const PAGES := {
 	"luz": [1, "cushion", Vector3(-0.04, 0.112, -0.02), Vector3(0.0, 2.85, 0.0)],
 	# No balcão da cozinha, ao lado do arroz.
 	"cabana": [2, "counter", Vector3(-0.34, 0.843, 0.16), Vector3(0.0, 0.25, 0.0)],
-	# No futon das visitas.
-	"lenco": [3, "guest_futon", Vector3(-0.25, 0.15, 0.15), Vector3(0.0, 2.2 - PI, 0.0)],
+	# No futon das visitas, dobrado: em cima, ao lado do travesseiro.
+	"lenco": [3, "guest_futon", Vector3(0.29, 0.26, 0.05), Vector3(0.0, 2.2 - PI, 0.0)],
 	# Na mesa baixa da sala da TV.
 	"achou": [3, "low_table", Vector3(0.08, 0.402, 0.18), Vector3(0.0, 0.35, 0.0)],
 	# No tatame, diante da TV.
 	"convite": [3, "tv", Vector3(-0.02, 0.004, 1.25), Vector3(0.0, -0.2, 0.0)],
 }
-## Na casa japonesa o futon das visitas está dobrado: a folha fica em cima, ao lado do travesseiro.
-const ON_FOLDED_FUTON := Vector3(0.29, 0.26, 0.05)
 ## A folha que cada respiro traz.
 const REST_PAGES: Array[String] = ["achou", "convite"]
 ## [lugar, desvio, giro]
@@ -155,8 +153,6 @@ func _texture(id: String) -> Texture2D:
 func _put_model(file: String, place: String, offset: Vector3, turn: Vector3, page := "") -> Node3D:
 	var item: Node3D = load("res://assets/furniture/%s.glb" % file).instantiate()
 	game.house.add_child(item)
-	if place == "guest_futon" and not game.house.rooms.is_empty():
-		offset = ON_FOLDED_FUTON
 	item.global_position = game.house.at(place, offset)
 	item.rotation = Vector3(turn.x, game.house.facing(place, turn.y), turn.z)
 	for part: MeshInstance3D in item.find_children("*", "MeshInstance3D", true, false):

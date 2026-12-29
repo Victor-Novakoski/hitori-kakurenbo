@@ -1,6 +1,6 @@
 class_name LostRooms
 extends Round
-## Entre a primeira e a segunda rodada, na casa japonesa: os cômodos trocam de lugar.
+## Entre a primeira e a segunda rodada, os cômodos trocam de lugar.
 ## Oito portas, e a última dá no banho, onde tudo começou. Cresce a cada porta: passos
 ## atrás, pegadas, o nome de quem joga, arroz, o boneco parado, nenhum som. Quem para
 ## ouve batidas atrás de uma porta. O mecanismo é ShuffledRooms.
@@ -36,8 +36,8 @@ func play() -> void:
 	rooms.entered.connect(_on_entered)
 	add_child(rooms)
 	await game.blackout(0.2)
-	change_scroll(game)
-	game.house.set_changed(true)
+	leave_signs(game)
+	game.house.changed = true
 	game.suspend_spots()
 	game.tv_sound.stop()
 	game.drone.play()
@@ -54,9 +54,11 @@ func _exit_tree() -> void:
 	_set_silence(false)
 
 
-## O kanji do rolo, que ninguém comenta.
-static func change_scroll(of: Game) -> void:
+## O que fica trocado na casa, e ninguém comenta: o kanji do rolo, e os chinelos do sanitário
+## do leste, virados para dentro, como se houvesse alguém lá.
+static func leave_signs(of: Game) -> void:
 	(of.house.get_node("ScrollInk") as Label3D).text = SCROLL
+	(of.house.get_node("ToiletSlippers") as Node3D).rotation.y = PI / 2.0 + 0.04
 
 
 ## Batidas no cômodo mais perto, para quem está na varanda ou onde os cômodos não trocam.
@@ -256,7 +258,7 @@ func _at_the_bath() -> void:
 	await game.blackout(0.7)
 	game.echo_steps = false
 	rooms.finish()
-	game.house.set_changed(false)
+	game.house.changed = false
 	game.resume_spots()
 	if not game.flags.swapped and game.doll._arm_left.visible:
 		game.doll.lose_arm().free()

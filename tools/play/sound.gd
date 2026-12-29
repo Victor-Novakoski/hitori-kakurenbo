@@ -38,9 +38,9 @@ func _hushes() -> void:
 	await _falls("na espera escondido")
 	game.must_stay_hidden = false
 	await _rises("depois da espera")
-	game.house.set_changed(true)
-	await _falls("no corredor que muda")
-	game.house.set_changed(false)
+	game.house.changed = true
+	await _falls("com a casa mudada")
+	game.house.changed = false
 	await _rises("com a casa de volta")
 	game.drone.volume_db = -70.0
 	game.drone.play()
@@ -77,7 +77,7 @@ func _floors() -> void:
 		StepSounds.Floor.TILE: [["bath", Vector3(0.3, 0, -0.9)]],
 		StepSounds.Floor.EARTH: [["garden", Vector3(0, 0, 1.0)]],
 	}
-	check(game.house.floor_at(game.house.at("laundry")) == (StepSounds.Floor.TILE if game.house.rooms.is_empty() else StepSounds.Floor.WOOD), "o chão da lavanderia")
+	check(game.house.floor_at(game.house.at("laundry")) == StepSounds.Floor.WOOD, "o chão da lavanderia")
 	for ground: StepSounds.Floor in WHERE:
 		for spot: Array in WHERE[ground]:
 			var at := game.house.at(spot[0], spot[1])

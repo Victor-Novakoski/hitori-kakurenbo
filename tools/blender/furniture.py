@@ -3,7 +3,7 @@
 Uso: blender --background --factory-startup --python tools/blender/furniture.py -- [pasta de fotos]
 
 Origem no chão, frente em -Y (vira +Z no Godot), medidas em metros. As telas da
-TV e do computador, a água e as colisões ficam em tools/build_scenes.gd.
+TV e do computador, a água e as colisões ficam em tools/house_plan.gd.
 As cores daqui valem para as fotos; no jogo, scripts/furniture_import.gd troca
 os materiais pelo nome. Nenhum material de terceiros.
 """
@@ -261,50 +261,6 @@ def wardrobe(kit):
         kit.box("Iron", (-.525, -.367, z), (.07, .004, .045), .001)
 
 
-def ofuro(kit):
-    """Banheira funda de madeira. Borda em z=.43; a água fica em build_scenes.gd."""
-    long_side, deep, rim = .87, .67, .43
-
-    def staves(center, length, axis):
-        count = round(length / .125)
-        for i in range(count):
-            offset = -length / 2 + (i + .5) * length / count
-            height = rim - .03
-            spot = (center[0] + offset, center[1], height / 2) if axis == "X" else (center[0], center[1] + offset, height / 2)
-            size = (length / count - .003, .045 + kit.rng.uniform(-.003, .003), height)
-            kit.box("PaleWood", spot, size if axis == "X" else (size[1], size[0], height), .005)
-
-    staves((0, -deep + .035), long_side * 2, "X")
-    staves((0, deep - .03), long_side * 2, "X")
-    staves((long_side - .035, 0), deep * 2 - .12, "Y")
-    staves((-long_side + .03, 0), deep * 2 - .12, "Y")
-    kit.box("PaleWood", (0, -deep + .045, rim - .015), (long_side * 2 + .01, .10, .03), .008)
-    kit.box("PaleWood", (0, deep - .045, rim - .015), (long_side * 2, .09, .03), .008)
-    for x in (long_side - .045, -long_side + .045):
-        kit.box("PaleWood", (x, 0, rim - .0155), (.09, deep * 2 - .195, .029), .008)
-    kit.box("Dark", (0, 0, .02), (long_side * 2 - .1, deep * 2 - .1, .02), 0)
-    for z in (.10, .32):  # cintas de cobre escurecido
-        kit.box("Iron", (0, -deep + .008, z), (long_side * 2 + .006, .006, .022), .001)
-        kit.box("Iron", (long_side - .008, 0, z), (.006, deep * 2, .022), .001)
-    # Torneira na parede, pingando sobre a água.
-    kit.tube("Steel", [(-.35, .665, .74), (-.35, .56, .745), (-.35, .49, .735), (-.35, .455, .70), (-.35, .45, .665)], [.013, .013, .0125, .012, .0125], 12)
-    for x in (-.43, -.27):
-        kit.lathe("Steel", (x, .665, .74), [(.024, 0), (.022, .008), (.010, .012), (.010, .035), (.002, .036)], "Y", 18)
-        kit.box("Steel", (x, .615, .74), (.060, .012, .012), .004)
-        kit.box("Steel", (x, .615, .74), (.012, .012, .060), .004)
-    # Tampas encostadas na parede, balde e banquinho.
-    for i in range(3):
-        kit.box("PaleWood", (1.03 + i * .165, .60 - i * .004, .43), (.155, .022, .86), .005, (-.11, kit.rng.uniform(-.02, .02), 0))
-        for z in (.15, .70):
-            kit.box("PaleWood", (1.03 + i * .165, .578 - i * .004 + (z - .43) * .11, z), (.14, .018, .035), .004, (-.11, 0, 0))
-    kit.lathe("PaleWood", (1.12, -.28, 0), [(.095, 0), (.112, .15), (.112, .155), (.103, .155), (.09, .02), (.002, .02)])
-    for z, r in ((.03, .0985), (.115, .1085)):
-        kit.lathe("Iron", (1.12, -.28, z), [(r, 0), (r + .003, .002), (r + .004, .012), (r + .001, .014)])
-    kit.box("PaleWood", (1.33, .05, .185), (.27, .19, .025), .006, (0, 0, .3))
-    for s in (-1, 1):
-        kit.box("PaleWood", (1.33 + s * .095 * math.cos(.3), .05 + s * .095 * math.sin(.3), .087), (.022, .17, .174), .005, (0, 0, .3))
-
-
 def sewing(kit):
     """Máquina de pedal, sem marca. Tampo em z=.70, com 1,2 de largura."""
     kit.box("Wood", (0, 0, .68), (1.22, .62, .04), .008)
@@ -551,20 +507,23 @@ def photograph(pieces, folder, views):
             other.hide_render = other is not piece
         away, height = views[name]
         camera.location = (-away * .45, -away, height + away * .35)
-        camera.rotation_euler = (Vector((.15 if name == "ofuro" else 0, 0, height)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+        camera.rotation_euler = (Vector((0, 0, height)) - camera.location).to_track_quat("-Z", "Y").to_euler()
         camera.data.lens = 42
         scene.render.filepath = str(Path(folder) / f"{name}.png")
         bpy.ops.render.render(write_still=True)
 
 
 def main(builders, views, extra=None):
-    """views: nome -> (distância, altura) da foto de conferência."""
+    """views: nome -> (distância, altura) da foto de conferência. O lugar na lista é a semente
+    do modelo: quem sai deixa None, para os outros não mudarem."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials = make_materials()
     materials.update(extra() if extra else {})
     OUT.mkdir(parents=True, exist_ok=True)
     pieces = {}
     for seed, build in enumerate(builders):
+        if build is None:
+            continue
         name = {"crt": "computer"}.get(build.__name__, build.__name__)
         kit = Kit(seed)
         build(kit)
@@ -581,4 +540,4 @@ def main(builders, views, extra=None):
 
 
 if __name__ == "__main__":
-    main([tv, crt, wardrobe, ofuro, sewing, altar, rice, spool], {"tv": (1.9, .65), "computer": (1.7, .8), "wardrobe": (3.6, .95), "ofuro": (3.0, .3), "sewing": (1.9, .6), "altar": (2.0, .7), "rice": (.5, .1), "spool": (.25, .03)})
+    main([tv, crt, wardrobe, None, sewing, altar, rice, spool], {"tv": (1.9, .65), "computer": (1.7, .8), "wardrobe": (3.6, .95), "sewing": (1.9, .6), "altar": (2.0, .7), "rice": (.5, .1), "spool": (.25, .03)})

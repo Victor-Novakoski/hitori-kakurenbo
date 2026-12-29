@@ -11,7 +11,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ca42v"]
 shader = ExtResource("2_0tnpc")
-shader_parameter/moon_direction = Vector3(0.3050776, 0.84147096, 0.44593072)
+shader_parameter/moon_direction = Vector3(0.30710027, 0.36852032, 0.87742937)
 shader_parameter/low_color = null
 shader_parameter/high_color = null
 
@@ -48,33 +48,32 @@ shader = ExtResource("6_kvuet")
 shader_parameter/grain = null
 shader_parameter/vignette = null
 
-[node name="Game" type="Node3D" unique_id=551737864]
+[node name="Game" type="Node3D" unique_id=1289042386]
 script = ExtResource("1_gee14")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=606425080]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1881561929]
 environment = SubResource("Environment_ssvqc")
 
-[node name="House" parent="." unique_id=748051690 instance=ExtResource("3_vtaks")]
+[node name="House" parent="." unique_id=704839137 instance=ExtResource("3_vtaks")]
 
-[node name="Doll" parent="." unique_id=648036317 instance=ExtResource("4_kvpfn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 6)
+[node name="Doll" parent="." unique_id=760960974 instance=ExtResource("4_kvpfn")]
 
-[node name="Start" type="Marker3D" parent="." unique_id=162015627]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.02, 6.7)
+[node name="Start" type="Marker3D" parent="." unique_id=87868492]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.73, -0.28, -3.8445)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=430671355]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.02, 6.7)
+[node name="Player" type="CharacterBody3D" parent="." unique_id=579404724]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.73, -0.28, -3.8445)
 collision_mask = 3
 script = ExtResource("5_dinhu")
 
-[node name="Camera" type="Camera3D" parent="Player" unique_id=987884658]
+[node name="Camera" type="Camera3D" parent="Player" unique_id=90084172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 cull_mask = 1
 current = true
 fov = 70.0
 near = 0.03
 
-[node name="PhoneLight" type="SpotLight3D" parent="Player/Camera" unique_id=390015861]
+[node name="PhoneLight" type="SpotLight3D" parent="Player/Camera" unique_id=2063804373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.16, 0)
 visible = false
 light_color = Color(0.85, 0.92, 1, 1)
@@ -84,47 +83,47 @@ spot_range = 8.0
 spot_attenuation = 1.1
 spot_angle = 34.0
 
-[node name="Shape" type="CollisionShape3D" parent="Player" unique_id=932512228]
+[node name="Shape" type="CollisionShape3D" parent="Player" unique_id=1803059573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_264po")
 
-[node name="Steps" type="AudioStreamPlayer" parent="Player" unique_id=337880983]
+[node name="Steps" type="AudioStreamPlayer" parent="Player" unique_id=236183121]
 volume_db = -16.0
 
-[node name="Knock" type="AudioStreamPlayer3D" parent="." unique_id=961593640]
+[node name="Knock" type="AudioStreamPlayer3D" parent="." unique_id=479596492]
 volume_db = -4.0
 unit_size = 5.0
 
-[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=735641007]
+[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=1608203764]
 volume_db = -50.0
 
-[node name="Breath" type="AudioStreamPlayer" parent="." unique_id=2047559897]
+[node name="Breath" type="AudioStreamPlayer" parent="." unique_id=871001542]
 volume_db = -20.0
 
-[node name="Sting" type="AudioStreamPlayer" parent="." unique_id=242320600]
+[node name="Sting" type="AudioStreamPlayer" parent="." unique_id=732560299]
 
-[node name="Ui" type="CanvasLayer" parent="." unique_id=712226345]
+[node name="Ui" type="CanvasLayer" parent="." unique_id=707257136]
 
-[node name="Film" type="ColorRect" parent="Ui" unique_id=1155027926]
+[node name="Film" type="ColorRect" parent="Ui" unique_id=1394827653]
 material = SubResource("ShaderMaterial_1kice")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Black" type="ColorRect" parent="Ui" unique_id=787276686]
+[node name="Black" type="ColorRect" parent="Ui" unique_id=1141274136]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
 
-[node name="Terminal" type="Control" parent="Ui" unique_id=1904553751]
+[node name="Terminal" type="Control" parent="Ui" unique_id=491206794]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("7_trtic")
 
-[node name="HerText" type="RichTextLabel" parent="Ui" unique_id=865153270]
+[node name="HerText" type="RichTextLabel" parent="Ui" unique_id=1609300131]
 anchors_preset = -1
 anchor_top = 0.74
 anchor_right = 1.0
@@ -137,7 +136,7 @@ theme_override_constants/outline_size = 6
 bbcode_enabled = true
 scroll_active = false
 
-[node name="Thought" type="Label" parent="Ui" unique_id=410119341]
+[node name="Thought" type="Label" parent="Ui" unique_id=959715718]
 modulate = Color(1, 1, 1, 0)
 anchors_preset = -1
 anchor_top = 0.78
@@ -151,7 +150,7 @@ theme_override_constants/outline_size = 6
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Notes" type="Label" parent="Ui" unique_id=2017546667]
+[node name="Notes" type="Label" parent="Ui" unique_id=1613290459]
 modulate = Color(1, 1, 1, 0.6)
 offset_left = 40.0
 offset_top = 34.0
@@ -161,7 +160,7 @@ theme_override_font_sizes/font_size = 19
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 theme_override_constants/outline_size = 6
 
-[node name="Hint" type="Label" parent="Ui" unique_id=717166270]
+[node name="Hint" type="Label" parent="Ui" unique_id=2063166808]
 anchors_preset = -1
 anchor_top = 0.9
 anchor_right = 1.0
@@ -171,7 +170,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 theme_override_constants/outline_size = 6
 horizontal_alignment = 1
 
-[node name="Ending" type="Label" parent="Ui" unique_id=2033462054]
+[node name="Ending" type="Label" parent="Ui" unique_id=1135817842]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -183,28 +182,28 @@ text = "Fim do trecho
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Reflection" type="SubViewport" parent="." unique_id=864709613]
+[node name="Reflection" type="SubViewport" parent="." unique_id=1122055123]
 size = Vector2i(1280, 720)
 render_target_update_mode = 0
 
-[node name="Camera" type="Camera3D" parent="Reflection" unique_id=104697853]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.1, 7.7)
+[node name="Camera" type="Camera3D" parent="Reflection" unique_id=1482017087]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.455, 1.1, -4.8005)
 fov = 62.0
 
-[node name="You" parent="Reflection" unique_id=1181408825 instance=ExtResource("8_ir15t")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.12, -0.13, 6.9)
+[node name="You" parent="Reflection" unique_id=500865755 instance=ExtResource("8_ir15t")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.575, -0.13, -4.0004997)
 
-[node name="FaceLight" type="OmniLight3D" parent="Reflection" unique_id=2030193426]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.78, 7.35)
+[node name="FaceLight" type="OmniLight3D" parent="Reflection" unique_id=701750138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.155, 0.78, -4.4505)
 visible = false
 light_color = Color(0.45, 0.95, 0.75, 1)
 light_energy = 0.55
 shadow_enabled = true
 omni_range = 1.6
 
-[node name="Ping" type="AudioStreamPlayer3D" parent="." unique_id=888580343]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1, 7.8)
+[node name="Ping" type="AudioStreamPlayer3D" parent="." unique_id=273193171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.455, 1, -4.9005)
 unit_size = 7.0
 
-[node name="EchoSteps" type="AudioStreamPlayer3D" parent="." unique_id=1937318621]
+[node name="EchoSteps" type="AudioStreamPlayer3D" parent="." unique_id=1511972459]
 unit_size = 4.0

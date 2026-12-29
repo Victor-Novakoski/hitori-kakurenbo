@@ -84,9 +84,9 @@ Fica: pátio interno (*nakaniwa*) existe em casa urbana antiga **[S]**.
 | Portas de 1,95 m, sem folha, em paredes cheias | Falta o painel de correr e o vão baixo |
 | Banheira de 1,74 × 1,3 m, 43 cm de altura | Larga e rasa demais |
 
-## Casa de teste (29/12/2026)
-A casa atual ainda não dá medo, então há uma planta para andar, fora do jogo:
-`scenes/trial_house.tscn`. Conferir e fotografar: `tools/trial_walk.gd`.
+## Como a planta foi escolhida (29/12/2026)
+A casa de antes não dava medo, então a planta nova foi testada andando, fora do jogo. Hoje
+ela é a única casa: `tools/house_plan.gd`, e as fotos saem de `tools/photo.gd`.
 
 - **Primeira versão, recusada:** um corredor comprido com portas e o banho longe. Não
   parecia casa, e sim um lugar feito para prender o jogador. **Regra que ficou: a casa
@@ -97,7 +97,7 @@ A casa atual ainda não dá medo, então há uma planta para andar, fora do jogo
   **Aprovada pelo victor em 29/12/2026:** "ficou muito bom", e é fácil se perder nela, o
   que é bom. Substitui a proposta abaixo; os capítulos vão mudar para ela.
 
-## Proposta
+## Proposta antiga, não usada
 **Manter a grade de 12 cômodos, as portas e o jardim.** Há cerca de 500 posições
 escritas à mão nos scripts, e a casa que muda usa o anel do corredor. Planta nova
 quebraria os seis capítulos para um ganho que o jogador mal vê.

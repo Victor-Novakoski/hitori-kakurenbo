@@ -5,45 +5,58 @@ cômodos que trocam terminando no banho, onde fica a banheira do ritual.
 A casa aprovada e o estudo estão em [casa-japonesa.md](casa-japonesa.md).
 
 ## Onde parou (29/12/2026)
-**Levas 1 a 4 prontas: os seis capítulos, os cinco finais, o diário e o menu funcionam na
-casa japonesa.** O jogo ainda abre na antiga; `--house=new` abre na nova. Suíte: 66 ok em
-cada casa (`tools/play/all.sh` e `tools/play/all.sh --house=new`). As fotos de todos os
-capítulos foram olhadas. Está tudo na `feat/casa-japonesa`; nada foi para a `develop`.
+**As cinco levas estão prontas. A casa japonesa é a única:** a antiga, a chave `--house` e a
+cena de teste saíram. Quem salvou na casa antiga continua de onde estava. Está tudo na
+`feat/casa-japonesa`, só em git local; nada foi para a `develop`.
 
-**Falta o victor jogar**, sobretudo o cap. 3, antes da leva 5:
-`godot --path . -- --house=new` (do começo) ou `-- --house=new --chapter=3`.
-O que só jogando se sabe: o ritmo dela nas rodadas 2 e 3 (na casa nova ela anda no máximo a
-1,5 m/s, `FASTEST` em `hunt.gd`), e se as oito portas cansam ou dão medo.
+**Falta o victor jogar:** `godot --path .` (do começo) ou `godot --path . -- --chapter=3`.
+O que só jogando se sabe: o ritmo dela nas rodadas 2 e 3 (anda no máximo a 1,5 m/s,
+`FASTEST` em `hunt.gd`), se as oito portas cansam ou dão medo, e quanto dura cada capítulo.
 Confirmar também: "banheiro" ficou sendo o banho, com a banheira do ritual.
 
-**Os cômodos que trocam de lugar (3.3 e 3.4)**
+**Conferido na leva 5**
+- Suíte (`tools/play/all.sh`): 67 ok. `rooms` com 30 sementes, sem falha.
+- Salvamento da casa antiga: `run.gd continue:casa_antiga`, com um arquivo gerado nela
+  (`tools/play/old_house_save.json`).
+- As cinco partidas inteiras, uma por final, com janela e fotos olhadas (`run.gd full`).
+- Quadro a 1920x1080 na Radeon 780M: cômodos vazios até 8,5 ms (antes do corte nas sombras);
+  cenas dos caps. 2 a 6 até 9,2 ms, a pior com ela na porta da sala. Eram 10,3 ms: a sombra
+  da lua e o atlas de sombras ficaram mais baratos (`project.godot`). Outro programa usando
+  a placa soma uns 2 ms.
+
+**O que mudou na casa**
+- Modelos no lugar das caixas: armário de louça, sapateira, prateleiras do *tokonoma*, vaso,
+  sanitários e lavatório. As portas estreitas são de tábuas, e a cozinha tem porta dos
+  fundos, que nunca abre. Por isso o armário de louça dela foi para a parede sul.
+- Os chinelos do sanitário do leste apontam para a porta. Depois que a casa muda, estão
+  virados para dentro, como se houvesse alguém. Ninguém comenta (`LostRooms.leave_signs`).
+
+**Os cômodos que trocam de lugar**
 - `scripts/shuffled_rooms.gd` é só o mecanismo: recorta cópias dos cômodos da casa montada,
   a partir de `LOOSE` (em `tools/house_plan.gd`), e encosta uma na outra porta a porta.
   `scripts/rounds/lost_rooms.gd` é o que espera em cada um; a luz de cada porta está em
   `BRIGHTNESS`.
-- `run.gd rooms --house=new` confere o sorteio, os cômodos fechados, a passagem de porta a
-  porta com a largura de quem joga, e seis passagens inteiras. Com `--seed=N`, outro sorteio:
-  foi assim que apareceu o boneco fora de vista no canto (1 em cada 20). Mexeu no trecho,
-  rode umas 30 sementes.
+- `run.gd rooms` confere o sorteio, os cômodos fechados, a passagem de porta a porta com a
+  largura de quem joga, e seis passagens inteiras. Mexeu no trecho, rode umas 30 sementes
+  (`--seed=N`): foi assim que apareceu o boneco fora de vista no canto (1 em cada 20).
 - O rolo do tokonoma muda de 待 (esperar) para 居 (estar aqui). O boneco do 6º cômodo só
   aparece para quem não trocou de lugar com ela.
 
-**O que as fotos e os testes ensinaram**
-- Peça posta em tempo de jogo some quando um capítulo "apaga a noite": a casa nova também é
-  posta assim, e já sumiu inteira duas vezes (caps. 4 e 5).
+**O que as fotos, os testes e as medidas ensinaram**
+- Peça posta em tempo de jogo some quando um capítulo "apaga a noite" (`past.gd`,
+  `house_then.gd`).
+- A neve do cap. 5 era defeito: começava a cair do zero e levava uns sete segundos para
+  chegar ao chão. A partícula precisa de `preprocess`.
+- O tempo de quadro de uma foto isolada sai alto: a placa volta a economizar energia entre
+  uma e outra. Vale o de `run.gd ... --shots=<pasta> --measure`, uma cópia por vez.
+- O caro é o boneco andar perto de várias lâmpadas: cada uma refaz a sombra. Tirar a sombra
+  das lâmpadas fracas ganharia mais 2 ms, mas a luz vaza no contorno dele.
 - No ofurô o boneco vai 16 cm mais para o fundo, senão a cabeça entra na borda.
 - Cômodo menor: as câmeras paradas do final da troca atravessavam a parede.
 - Quem joga só alcança um ponto do próprio cômodo, ou de outro sem parede no meio
   (`Game._is_behind_wall`).
 
-**Para a leva 5**
-- 5.1: `main_menu.gd` repete um pedaço de `Game._use_new_house()`; os dois saem juntos. Com a
-  antiga saem os `is_new_house()`, `_japanese` e `rooms.is_empty()`, os `PATH` e `DOORWAYS`
-  antigos, e `RING` em `changing_house.gd` e no teste do cap. 3.
-- 5.4: medir com as cenas dos capítulos. Sem elas, o pior quadro a 1080 linhas deu 8,1 ms
-  (sala de receber, com lanterna).
-- Escuro demais no cap. 5, se incomodar ao jogar: "só os meus" e as mãos no rosto.
-- A neve e a chuva do cap. 5 não aparecem nas fotos, nem na casa antiga: ver jogando.
+As seções abaixo são o plano como foi aprovado, com `--house=new` e tudo.
 
 ## Ponto de partida, medido em 29/12/2026
 - Suíte atual: 57 ok, nenhuma falha, 35 segundos.
