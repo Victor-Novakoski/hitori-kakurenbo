@@ -19,7 +19,7 @@ var _knife: Node3D
 var _rice: Node3D
 
 @onready var _stand := game.house.at("tub", Vector3(0.13, 0.02, 0.99))
-@onready var _belly := game.house.at("tub", Vector3(0.03, 0.4, 0.16))
+@onready var _belly := game.house.at("tub_water", Vector3(0.03, 0.065, 0.0))
 
 
 func play() -> void:
@@ -35,7 +35,7 @@ func play() -> void:
 	_knife = past.put("knife", _belly + Vector3(0.0, 0.36, 0.0))
 	# Lâmina para baixo.
 	_knife.rotation = Vector3(PI / 2.0, game.house.facing("tub", PI / 2.0 + 0.4), 0.0)
-	_rice = past.put("loose_rice", Vector3(_belly.x, 0.347, _belly.z), game.house.facing("tub", PI / 2.0))
+	_rice = past.put("loose_rice", game.house.at("tub_water", Vector3(0.03, 0.012, 0.0)), game.house.facing("tub", PI / 2.0))
 	_rice.visible = false
 	await game.wait(0.7)
 	for i in ASKED:

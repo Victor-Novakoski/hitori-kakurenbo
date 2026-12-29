@@ -173,7 +173,7 @@ func new_house() -> void:
 # portas aponta para dentro do comodo. Ver at() em scripts/changing_house.gd
 const PLACES := {
 	"computer": [Vector3(-7.0,0,7.95),PI], "beside_computer": [Vector3(-6.6,0,6.7),.6], "bookshelf": [Vector3(-8.1,0,5.6),PI/2],
-	"tv": [Vector3(-2.6,0,-8.0),0.0], "low_table": [Vector3(-3.5,0,-5.3),0.0], "wall_clock": [Vector3(-.115,0,-5.6),-PI/2],
+	"tv": [Vector3(-2.6,0,-8.0),0.0], "low_table": [Vector3(-3.5,0,-5.3),0.0], "counting_wall": [Vector3(-4.3,0,-7.55),PI/2], "wall_clock": [Vector3(-.115,0,-5.6),-PI/2],
 	"counter": [Vector3(2.7,0,-7.98),0.0], "fridge": [Vector3(3.95,0,-5.0),-PI/2],
 	"tub": [Vector3(7.63,0,-7.38),-PI/2],
 	"kids_wardrobe": [Vector3(7.95,0,-3.3),-PI/2], "kids_desk": [Vector3(5.0,0,-3.95),0.0], "kids_futon": [Vector3(5.2,0,-.9),0.0], "drawings": [Vector3(4.365,0,-1.1),PI/2],

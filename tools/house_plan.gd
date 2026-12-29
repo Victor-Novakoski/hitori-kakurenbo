@@ -59,7 +59,7 @@ const LAMPS := {
 ## cômodo que a porta tem no nome.
 const PLACES := {
 	"computer": [0.5, -5.55, 0.0], "beside_computer": [0.06, -4.18, 0.6 - PI], "bookshelf": [1.72, -5.0, -PI / 2.0],
-	"tv": [4.6, -0.6, PI * 0.75], "low_table": [4.89, -1.6, 0.0], "wall_clock": [6.5, -0.07, PI],
+	"tv": [4.6, -0.6, PI * 0.75], "low_table": [4.89, -1.6, 0.0], "counting_wall": [6.5, -3.0, 0.0], "wall_clock": [6.5, -0.07, PI],
 	"counter": [5.75, -5.6, 0.0], "fridge": [4.45, -4.6, PI / 2.0],
 	"tub": [10.4, -2.24, -PI / 2.0],
 	"kids_wardrobe": [12.385, 2.5, -PI / 2.0], "kids_desk": [10.3, 0.42, 0.0], "kids_futon": [10.27, 2.7, 0.0], "drawings": [11.3, 0.07, 0.0],

@@ -59,12 +59,12 @@ func play() -> void:
 
 func _bedroom() -> void:
 	game.set_notes("")
-	game.player.place_at(game.house.at("kids_room", Vector3(0.45, 0.02, -0.7)), game.house.facing("kids_room", 2.05))
+	game.player.place_at(game.house.at("kids_room", Vector3(1.3, 0.02, -0.05)), game.house.facing("kids_room", 1.6))
 	game.player.camera.rotation.x = -0.18
-	_sister.put("kneel", game.house.at("kids_room", Vector3(-1.3, 0.0, 0.25)), game.house.at("kids_room", Vector3(-1.9, 0.0, 0.45)), 0.5)
-	_past.put("drawing", game.house.at("kids_room", Vector3(-1.68, 0.004, 0.37)), game.house.facing("kids_room", -PI / 2.0 + 0.3))
-	var hanky := _past.put("hanky_open", game.house.at("kids_room", Vector3(-0.68, 0.0, -0.2)), game.house.facing("kids_room", 0.4))
-	var scissors := _past.put("scissors", game.house.at("kids_room", Vector3(-0.5, 0.002, -0.07)), game.house.facing("kids_room", 1.1))
+	_sister.put("kneel", game.house.at("kids_room", Vector3(-0.95, 0.0, -0.35)), game.house.at("kids_room", Vector3(-1.5, 0.0, -0.2)), 0.5)
+	_past.put("drawing", game.house.at("kids_room", Vector3(-1.34, 0.004, -0.25)), game.house.facing("kids_room", -PI / 2.0 + 0.3))
+	var hanky := _past.put("hanky_open", game.house.at("kids_room", Vector3(0.0, 0.0, -0.12)), game.house.facing("kids_room", 0.4))
+	var scissors := _past.put("scissors", game.house.at("kids_room", Vector3(0.18, 0.002, 0.01)), game.house.facing("kids_room", 1.1))
 	var spool := _past.put("spool", game.house.at("kids_desk", Vector3(0.0, 0.701, 0.05)), game.house.facing("kids_desk"))
 	_look_around()
 	game.show_center("abril de 2007")
@@ -79,7 +79,7 @@ func _bedroom() -> void:
 	game.call_from(Vector3.ZERO, Callable(), "Falta a linha, na mesinha, e o lenço, no chão.")
 	game.show_goal("pegar a linha, na mesinha\n- dobrar o lenço, no chão")
 	game.add_spot("linha", game.house.at("kids_desk", Vector3(0.0, 0.75, 0.05)), "Pegar a linha", _take.bind("linha", spool))
-	game.add_spot("lenco", game.house.at("kids_room", Vector3(-0.65, 0.05, -0.18)), "Dobrar o lenço", _take.bind("lenco", hanky))
+	game.add_spot("lenco", game.house.at("kids_room", Vector3(0.03, 0.05, -0.1)), "Dobrar o lenço", _take.bind("lenco", hanky))
 	while spool.visible or hanky.visible:
 		await game.spot_used
 	scissors.visible = false
@@ -111,7 +111,7 @@ func _sewing_room() -> void:
 	game.step = "costura"
 	game.call_from(game.house.at("sewing", Vector3(-0.1, 0.7, 0.55)), Sounds.cloth, "O boneco ficou na mesa de costura da mamãe.")
 	game.show_goal("levar o lenço à mesa de costura")
-	_sister.run_to("stand", game.house.at("sewing", Vector3(0.1, 0.0, 2.6)), game.house.at("sewing", Vector3(0.65, 0.0, 3.1)), 0.5)
+	_sister.run_to("stand", game.house.at("sewing", Vector3(0.85, 0.0, 1.25)), game.house.at("sewing", Vector3(1.55, 0.0, 1.1)), 0.5)
 	game.add_spot("tesoura", game.house.at("sewing", Vector3(0.12, 0.72, 0.2)), "Cortar a sua", _own_nail)
 	_past.put("scissors", game.house.at("sewing", Vector3(0.12, 0.704, 0.2)), game.house.facing("sewing", 0.7 - PI / 2.0))
 	await game.wait_for_spot("lenco", game.house.at("sewing", Vector3(-0.35, 0.72, 0.15)), "Pôr o lenço na mesa")
@@ -119,6 +119,9 @@ func _sewing_room() -> void:
 	game.set_notes("")
 	var gesture := game.make_part("res://scripts/night_2007/nail.gd")
 	gesture.set("doll", _past.doll)
+	# Ela vai para a porta enquanto a câmera só mostra as mãos: a sala é pequena, e depois
+	# não haveria hora sem ela à vista.
+	gesture.connect("sewn", _sister.run_to.bind("hand", game.house.at("door_sewing", Vector3(0.05, 0.0, 0.4)), game.house.at("door_sewing", Vector3(0.05, 0.0, -0.4)), 0.35))
 	await gesture.play()
 	game.drop_part(gesture)
 	# Ela veio até a porta, sem olhar para a mesa.
@@ -126,7 +129,6 @@ func _sewing_room() -> void:
 	# Ela bate o sapato no chão, sem paciência.
 	game.call_from(game.house.at("door_sewing", Vector3(0.05, 0.1, 0.65)), Sounds.small_shoe, "Ela está de mão estendida, na porta.", 5.0, -8.0)
 	game.show_goal("dar a mão para ela")
-	_sister.run_to("hand", game.house.at("door_sewing", Vector3(0.05, 0.0, 0.65)), game.house.at("door_sewing", Vector3(0.05, 0.0, -0.3)), 0.35)
 	await game.wait_for_spot("mao", game.house.at("door_sewing", Vector3(0.0, 0.72, 0.9)), "Dar a mão")
 	game.begin_scene()
 	game.set_notes("")
@@ -143,11 +145,12 @@ func _own_nail() -> void:
 
 func _bathroom() -> void:
 	# De mãos dadas pela casa, os dois passos juntos.
-	_sister.steps(game.house.at("door_sewing", Vector3(0.0, 0.0, -0.3)), game.house.at("door_kitchen", Vector3(0.2, 0.0, -0.3)), 13, -5.0)
+	var from := game.house.at("door_sewing", Vector3(0.0, 0.0, -0.3))
+	_sister.steps(from, game.house.at("bath"), 13, -5.0)
 	await game.wait(0.5)
-	await game.walk_sound(game.house.at("door_sewing", Vector3(-0.8, 0.0, -1.3)), game.house.at("kitchen", Vector3(0.8, 0.0, 1.3)), 4)
-	game.player.place_at(game.house.at("tub", Vector3(2.63, 0.02, 1.33)), game.house.facing("tub", PI / 2.0 - 0.5))
-	_sister.put("kneel", game.house.at("tub", Vector3(1.26, 0.0, 0.18)), game.house.at("tub", Vector3(0.38, 0.0, 0.18)), 0.4)
+	await game.walk_steps(game.house.steps_between(from, game.house.at("bath"), 4))
+	game.player.place_at(game.house.at("tub", Vector3(-0.16, 0.02, 1.71)), game.house.facing("tub", -0.4))
+	_sister.put("kneel", game.house.at("tub", Vector3(0.68, 0.0, 0.92)), game.house.at("tub", Vector3(0.5, 0.0, 0.0)), 0.4)
 	game.clear_thought()
 	game.step = "banheira"
 	game.open_eyes(1.2)
@@ -156,7 +159,7 @@ func _bathroom() -> void:
 	game.show_goal("pôr o boneco na banheira")
 	await game.wait_for_spot("banheira", _tub, "Pôr o boneco na água")
 	game.play(Sounds.water(), -6.0)
-	game.doll.appear(game.house.at("tub_water", Vector3(0.03, 0.025, -0.12)), 0.6)
+	game.doll.appear(game.house.at("tub_water", Vector3(0.03, 0.025, -0.28)), 0.6)
 	game.doll.rotation = Vector3(-PI / 2.0, game.house.facing("tub", PI), 0.0)
 	game.add_note("banheira", _tub, "Olhar", "Ele olha para o teto.")
 	await game.wait(1.0)
@@ -167,9 +170,9 @@ func _bathroom() -> void:
 ## Você conta. Ela conta junto, de onde estiver.
 func _count_to_ten() -> void:
 	game.step = "tv"
-	game.call_from(game.house.at("tv", Vector3(-1.32, 0.1, 0.45)), Sounds.small_shoe, "Falta ligar a TV e apagar as luzes.", 6.0, -6.0)
+	game.call_from(game.house.at("counting_wall", Vector3(0.0, 0.1, 0.38)), Sounds.small_shoe, "Falta ligar a TV e apagar as luzes.", 6.0, -6.0)
 	game.show_goal("ligar a TV e apagar as luzes")
-	_sister.run_to("wall", game.house.at("tv", Vector3(-1.32, 0.0, 0.45)), game.house.at("tv", Vector3(-2.4, 0.0, 0.45)), 0.3)
+	_sister.run_to("wall", game.house.at("counting_wall", Vector3(0.0, 0.0, 0.38)), game.house.at("counting_wall", Vector3(0.0, 0.0, -0.7)), 0.3)
 	await game.wait_for_spot("tv", _tv, "Ligar a TV e apagar as luzes")
 	game.step = "contando"
 	game.begin_scene(true)
@@ -207,9 +210,9 @@ func _count_to_ten() -> void:
 
 ## Os dois sapatos deixados na entrada. Dali em diante não se ouve mais onde ela está.
 func _shoes_off() -> void:
-	_past.change(game.house.get_node("ShoesChild"), "visible", true)
+	_past.leave_her_shoes()
 	for i in 2:
-		game.play_at(Sounds.small_shoe(), game.house.at("step", Vector3(0.0, 0.1, 1.6)), -4.0)
+		game.play_at(Sounds.small_shoe(), game.house.at("step", Vector3(-0.2, 0.1, 0.0)), -4.0)
 		await game.wait(0.45)
 
 
@@ -222,7 +225,7 @@ func _back_to_the_doll() -> void:
 	_past.change(game.house.get_node("Knife"), "visible", true)
 	game.remove_spot("banheira")
 	game.add_note("porta", _front_door, "Olhar", RULE)
-	game.add_note("sapatos", game.house.at("step", Vector3(0.12, 0.1, 0.02)), "Olhar", "Os sapatos dela.\nEla tirou para não fazer barulho.")
+	game.add_note("sapatos", game.house.at("step", Vector3(-0.2, 0.1, 0.0)), "Olhar", "Os sapatos dela.\nEla tirou para não fazer barulho.")
 	game.remove_spot("telefone")
 	game.remove_spot("pc")
 	game.remove_spot("geladeira")
@@ -231,15 +234,21 @@ func _back_to_the_doll() -> void:
 	game.think("Oito. Você sempre esquece o oito.", 4.0)
 	game.call_from(_tub, Sounds.water, "O boneco ficou na água, no banheiro.", 8.0, -10.0)
 	game.show_goal("procurar o boneco na banheira")
-	while game.player.global_position.distance_to(_tub) > 2.6:
+	while not _is_by_the_tub():
 		await game.next_frame()
 	game.think("A lanterna acesa, a faca na borda.\nEla deixou tudo arrumado para você.", 5.0)
-	await game.wait_for_spot("furar", game.house.at("tub", Vector3(0.03, 0.5, 0.23)), "Achei você")
+	await game.wait_for_spot("furar", game.house.at("tub", Vector3(0.03, 0.5, 0.1)), "Achei você")
 	game.set_notes("")
 	var stabs := game.make_part("res://scripts/night_2007/stabs.gd")
 	stabs.set("past", _past)
 	await stabs.play()
 	game.drop_part(stabs)
+
+
+## Perto da banheira, e não do outro lado da parede.
+func _is_by_the_tub() -> bool:
+	var you := game.player.global_position
+	return you.distance_to(_tub) <= 2.6 and game.house.room_at(you) == game.house.room_at(_tub)
 
 
 func _hide() -> void:

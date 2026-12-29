@@ -8145,6 +8145,9 @@ transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.
 [node name="low_table" type="Marker3D" parent="Places" unique_id=863531970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4499, 0, -1.456)
 
+[node name="counting_wall" type="Marker3D" parent="Places" unique_id=427099922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.915, 0, -2.73)
+
 [node name="wall_clock" type="Marker3D" parent="Places" unique_id=1318971817]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 5.915, 0, -0.0637)
 

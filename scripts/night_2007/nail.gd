@@ -2,6 +2,9 @@ extends Chapter
 ## O gesto da unha, na mesa de costura, com ela de costas logo ali. Versão curta da
 ## costura: abrir o lenço, pôr a unha no boneco e fechar com três pontos.
 
+## O último ponto foi dado, e a câmera ainda está fechada nas mãos.
+signal sewn
+
 const Sounds := preload("res://scripts/sound/night_2007.gd")
 const StuffedDoll := preload("res://scripts/night_2007/stuffed_doll.gd")
 ## A câmera fecha no que as mãos fazem.
@@ -59,6 +62,7 @@ func play() -> void:
 		await _hands("Dar um ponto" if i == 0 else "Outro" if i == 1 else "O último")
 		game.play(Sounds.thread(), -8.0)
 		await doll.sew()
+	sewn.emit()
 	nail.visible = false
 	await game.wait(0.35)
 	# A linha é do boneco: vai embora com ele, na mesma hora.

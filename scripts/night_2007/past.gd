@@ -10,7 +10,7 @@ const WARM := Color(1.0, 0.77, 0.52)
 ## O que não é de 2007, ou está em outro lugar.
 const GONE: Array[String] = [
 	"KidsFutonFolded", "ShoesMan", "ShoesWoman", "ShoesChild", "Clothesline", "Knife",
-	"FrontDoorModel", "AltarModel", "ItemRice", "ItemThread", "TvScreen",
+	"FrontDoorModel", "AltarModel", "ItemRice", "ItemThread", "TvScreen", "TelephoneModel",
 ]
 const QUIETEST := 4
 const CHILD_EYES := 1.1
@@ -30,6 +30,9 @@ var _fridge: AudioStreamPlayer3D
 var _garden: AudioStreamPlayer3D
 var _panel: Node3D
 var _tv_room := Node3D.new()
+var _moonlight: Color
+## O abajur entre os futons, só na casa japonesa.
+var _night_lamp: Node3D
 ## A parede da frente e a rua, no referencial da porta.
 var _front := Node3D.new()
 
@@ -68,6 +71,8 @@ func stage() -> void:
 	_furnish()
 	_warm_lights()
 	_open_front_wall()
+	if _is_japanese():
+		_put_street()
 	_clock = _hum(Sounds.clock(), game.house.at("wall_clock", Vector3(0.6, 1.7, 0.285)), -10.0, 3.0)
 	_fridge = _hum(Sounds.fridge(), game.house.at("fridge", Vector3(0.0, 0.4, 0.0)), -10.0, 3.0)
 	_garden = _hum(Sounds.frogs(), game.house.at("garden", Vector3(0.0, 0.5, 0.0)), -14.0, 5.0)
@@ -87,9 +92,12 @@ func put(file: String, spot: Vector3, yaw := 0.0) -> Node3D:
 func lights_off() -> void:
 	game.set_mood(Game.Mood.RITUAL)
 	game.set_light(1.0, 1.0)
-	for light: String in ["Kitchen", "Bath", "Parents", "Store", "Study", "Guest", "Sewing", "Laundry"]:
-		change(_light(light), "visible", false)
+	for light: String in ["Kitchen", "Bath", "Parents", "Store", "Study", "Guest", "Sewing", "Laundry", "Family", "AltarRoom", "ToiletEast", "ToiletWest"]:
+		if _house.has_node("Lights/" + light):
+			change(_light(light), "visible", false)
 	_tv_room.visible = false
+	if _is_japanese():
+		_leave_two_lights()
 	for light: String in ["Hall-1", "Hall1"]:
 		_light(light).light_color = Color(0.5, 0.58, 0.85)
 	_ambient(Color(0.34, 0.38, 0.52))
@@ -101,10 +109,54 @@ func lights_off() -> void:
 	change(lamp, "material_override", lit)
 
 
+## As casas do outro lado, de janelas apagadas: o portão da casa japonesa dá para a rua.
+func _put_street() -> void:
+	var street := put("ending_street", game.house.at("front_door", Vector3(-0.35, 0.0, -6.03)), game.house.facing("front_door"))
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.012, 0.016, 0.026)
+	dark.roughness = 0.4
+	_paint(street, "Window", dark)
+
+
+## Troca o material [param name] do modelo [param item].
+func _paint(item: Node3D, name: String, material: Material) -> void:
+	for part: MeshInstance3D in item.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			if part.mesh.surface_get_material(i).resource_name == name:
+				part.set_surface_override_material(i, material)
+
+
+## Na casa japonesa, o abajur entre os futons toma o lugar da lâmpada de teto, e a da
+## entrada, a única que ninguém apagou, clareia o chão onde ficam os sapatos.
+func _leave_two_lights() -> void:
+	_light("Moon").light_color = _moonlight
+	change(_light("Kids"), "position", _night_lamp.position + Vector3(0.0, 0.32, 0.0))
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color(0.8, 0.7, 0.5)
+	paper.emission_enabled = true
+	paper.emission = WARM
+	paper.emission_energy_multiplier = 0.9
+	_paint(_night_lamp, "Glow", paper)
+	var entrance := OmniLight3D.new()
+	entrance.light_color = WARM
+	entrance.light_energy = 0.5
+	entrance.omni_range = 4.5
+	entrance.shadow_enabled = true
+	add_child(entrance)
+	entrance.global_position = _light("Genkan").global_position
+
+
+## Os sapatos dela, no vão da porta: é o que se vê de fora, no fim.
+func leave_her_shoes() -> void:
+	var shoes: Node3D = _house.get_node("ShoesChild")
+	change(shoes, "position", game.house.at("step", Vector3(-0.2, _shoe_height(), 0.0)))
+	change(shoes, "visible", true)
+
+
 ## A lanterna que ela deixou no canto da banheira, virada para o boneco. É o que
 ## ilumina o banheiro depois de apagada a luz de teto.
 func leave_flashlight() -> void:
-	var torch := put("flashlight", game.house.at("tub", Vector3(0.75, 0.434, 0.6)), game.house.facing("tub", PI / 2.0 + 2.45))
+	var torch := put("flashlight", game.house.at("tub_rim", Vector3(0.57, 0.004, 0.0)), game.house.facing("tub", PI / 2.0 + 2.45))
 	var beam := SpotLight3D.new()
 	beam.light_color = Color(1.0, 0.86, 0.6)
 	beam.light_energy = 3.2
@@ -153,6 +205,8 @@ func hush() -> void:
 			_fade(_garden)
 			_fade(game.tv_sound, -30.0)
 			change(_light("Kids"), "visible", false)
+			if _night_lamp != null:
+				_paint(_night_lamp, "Glow", null)
 		4:
 			_fade(game.tv_sound, -60.0)
 
@@ -193,10 +247,12 @@ func _clean_house() -> void:
 	# O que os capítulos puseram na casa: páginas, arroz, escritos, o braço.
 	for holder: Node in [game, _house, game.diary]:
 		for node in holder.get_children():
-			if node.owner == null and node != get_parent() and "visible" in node:
+			# A casa japonesa também é posta em tempo de jogo: ela fica.
+			if node.owner == null and node not in [get_parent(), _house] and "visible" in node:
 				change(node, "visible", false)
 	for item in GONE:
-		change(_house.get_node(item), "visible", false)
+		if _house.has_node(item):
+			change(_house.get_node(item), "visible", false)
 	change(_house.get_node("KidsFuton"), "visible", true)
 	# O boneco da mesa ainda está cheio; o murcho é o de hoje.
 	var table: Node3D = _house.get_node("ItemDoll")
@@ -212,9 +268,11 @@ func _clean_house() -> void:
 
 
 func _furnish() -> void:
-	put("futon_hers", game.house.at("kids_futon", Vector3(1.02, 0.0, -0.02)), game.house.facing("kids_futon", -0.05))
+	put("futon_hers", game.house.at("kids_futon", Vector3(-1.04 if _is_japanese() else 1.02, 0.0, -0.02)), game.house.facing("kids_futon", -0.05))
+	if _is_japanese():
+		_night_lamp = put("night_lamp", game.house.at("kids_futon", Vector3(-0.52, 0.0, -0.92)))
 	put("altar_2007", _house.get_node("AltarModel").position, game.house.facing("altar"))
-	your_shoes = put("shoes_yours", game.house.at("step", Vector3(0.26, 0.06, 0.0)), game.house.facing("step", -0.03))
+	your_shoes = put("shoes_yours", game.house.at("step", Vector3(0.26, _shoe_height(), 0.0)), game.house.facing("step", -0.03))
 	put("telephone", game.house.at("low_table", Vector3(0.21, 0.4, -0.17)), game.house.facing("low_table"))
 	put("rice", game.house.at("sewing", Vector3(-0.85, 0.0, -0.05)), game.house.facing("sewing", 0.9 - PI / 2.0))
 
@@ -230,7 +288,11 @@ func _warm_lights() -> void:
 	change(_paper(), "emission", Color(1.0, 0.74, 0.45))
 	keep(_environment(), "ambient_light_color")
 	_ambient(Color(0.55, 0.42, 0.3))
-	# A sala da TV não tem luz de teto na casa de hoje.
+	add_child(_tv_room)
+	if _is_japanese():
+		_night_outside()
+		return
+	# A sala da TV da casa antiga não tem luz de teto hoje.
 	var at := game.house.at("tv_room", Vector3(0.1, 2.16, 0.3))
 	var lamp: MeshInstance3D = _house.get_node("PaperLamp").duplicate()
 	var frame: Node3D = load("res://assets/furniture/lamp_frame.glb").instantiate()
@@ -239,11 +301,27 @@ func _warm_lights() -> void:
 	light.light_energy = 1.5
 	light.omni_range = 5.0
 	light.shadow_enabled = true
-	add_child(_tv_room)
 	for item: Node3D in [lamp, frame, light]:
 		_tv_room.add_child(item)
 		item.position = at
 	light.position.y = 1.9
+
+
+## Na casa japonesa as portas de papel são vistas por dentro. Com as lâmpadas acesas, a lua
+## não pode parecer sol.
+func _night_outside() -> void:
+	_moonlight = _light("Moon").light_color
+	change(_light("Moon"), "light_color", _moonlight * 0.2)
+	_paper().emission = Color(0.4, 0.36, 0.34)
+
+
+func _is_japanese() -> bool:
+	return not game.house.rooms.is_empty()
+
+
+## Na casa antiga os sapatos ficam em cima do degrau; na japonesa, no chão da entrada.
+func _shoe_height() -> float:
+	return (_house.get_node("ShoesMan") as Node3D).position.y - game.house.at("step").y
 
 
 ## Abre a porta da frente e acende a rua. Na casa japonesa o vão, o quintal e o portão

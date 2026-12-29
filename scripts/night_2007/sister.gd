@@ -70,10 +70,10 @@ func run_to(pose: String, spot: Vector3, toward: Vector3, give := 0.0) -> void:
 	await steps(from, spot, 9)
 
 
-## Os sapatinhos correndo de um ponto a outro (await até o último passo).
+## Os sapatinhos correndo de um ponto a outro, pelas portas (await até o último passo).
 func steps(from: Vector3, to: Vector3, count: int, volume := -7.0) -> void:
-	for i in count:
-		game.play_at(Sounds.small_shoe(), from.lerp(to, float(i + 1) / count) + Vector3.UP * 0.05, volume)
+	for spot in game.house.steps_between(from, to, count):
+		game.play_at(Sounds.small_shoe(), spot + Vector3.UP * 0.05, volume)
 		await game.wait(randf_range(0.17, 0.21))
 
 
