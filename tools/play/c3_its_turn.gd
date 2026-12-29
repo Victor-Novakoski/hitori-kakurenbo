@@ -32,11 +32,14 @@ const RING_CORNERS: Array[Vector3] = [Vector3(-3.6, 0, -3.6), Vector3(3.6, 0, -3
 ## Passos por que esta rodada passou.
 var _seen: Array[String] = []
 var _started := 0
+var glimpses := 0
+var photos := 0
 ## Armários que o ramo blind ainda não olhou.
 var _unseen: Array[Marker3D] = []
 
 
 func play() -> void:
+	_watch_her()
 	if plan.get("flags", {}).get("round", 1) == 1:
 		await _first_round()
 		await _changing_house()
@@ -54,6 +57,31 @@ func play() -> void:
 	check(not game.player.is_hidden and game.player.can_walk and game.player.can_look, "anda e olha no fim")
 	await check_light("fim das rodadas")
 	await route(NEAR.pc)
+
+
+## Vigia: fora do armário e dos vultos, ela nunca muda de pose à vista. E fotografa
+## o que passa depressa demais para o resto do robô.
+func _watch_her() -> void:
+	var doll := game.doll
+	var last := []
+	var passing := 0.0
+	while is_instance_valid(doll):
+		var pose := [doll._head.rotation, doll._arm_left.rotation, doll.global_position]
+		var showing := doll.is_seen()
+		if not last.is_empty() and showing and last[3] and not doll.awake and not doll.still:
+			check(pose[0].is_equal_approx(last[0]) and pose[1].is_equal_approx(last[1]) and pose[2].is_equal_approx(last[2]), "ela não se mexe à vista")
+		last = pose + [showing and not doll.awake and not doll.still]
+		if doll.visible and doll.still:
+			passing += 1.0 if showing else 0.0
+			if passing == 14.0:
+				glimpses += 1
+				await shot("vulto%d" % glimpses)
+		else:
+			passing = 0.0
+		if doll.awake and showing and game.player.is_hidden and Engine.get_process_frames() % 45 == 0 and photos < 14:
+			photos += 1
+			await shot("ripas%02d" % photos)
+		await game.next_frame()
 
 
 func _first_round() -> void:
@@ -91,7 +119,7 @@ func _first_round() -> void:
 	check(game.flags.swapped == not hides, "troca de papéis só para quem é achado")
 	check(game.flags.outcome == (int(plan.get("outcome", game.flags.outcome)) if hides else -1), "desfecho pedido")
 	check(game.flags.hideouts == (["GuestWardrobeSpot"] if hides else []), "esconderijo guardado")
-	check(seen == (game.flags.outcome == 1), "ela só fica na frente no desfecho 1")
+	check(seen == (game.flags.outcome in [0, 1]), "ela passa ou para na frente, menos no desfecho 2")
 
 
 func _changing_house() -> void:
@@ -166,6 +194,7 @@ func _hunt_round(number: int) -> void:
 		await _react(hunt)
 		await secs(0.1)
 	await secs(0.3)
+	print("      vultos: %d" % glimpses)
 	print("      rodada %d: %.1f min, %s" % [number, _minutes(), "trocado" if game.flags.swapped else "escondido"])
 	var style: String = plan.get("style", "moves")
 	check(_minutes() < 8.0, "a rodada %d durou %.1f min" % [number, _minutes()])
@@ -276,6 +305,9 @@ func _at_the_door(hunt: Hunt) -> void:
 		await _spit(hunt)
 		await until(func() -> bool: return game.step != "na_porta", 12.0, "ela foi embora")
 		return
+	# Antes da água: com ela na boca, [E] cospe.
+	await tap(KEY_E)
+	check(game.player.is_hidden, "não sai com ela na porta")
 	var before := hunt.water.gulps
 	key(KEY_Q, true)
 	await secs(0.3)
@@ -286,8 +318,6 @@ func _at_the_door(hunt: Hunt) -> void:
 		await until(func() -> bool: return game.step != "na_porta", 12.0, "soltar cedo gasta")
 		check(game.step == "achado", "soltou cedo e foi achado")
 		return
-	await tap(KEY_E)
-	check(game.player.is_hidden, "não sai com ela na porta")
 	await secs(3.0)
 	await shot("agua_na_boca")
 	await until(func() -> bool: return game.step != "na_porta", 14.0, "ela passou direto")

@@ -88,6 +88,8 @@ func show_reflection() -> void:
 	else:
 		game.doll.appear(Vector3(-6.5, 0.0, 6.35), 1.5)
 		_notice_her(viewport.get_node("You"))
+	# O vidro a mostra, mesmo que a câmera de quem joga não.
+	game.doll.still = true
 	viewport.get_node("FaceLight").visible = true
 	# A luz da tela bate de frente e alisa o rosto: quem joga (camada 2) só pega a de lado.
 	var frontal: Array[Light3D] = []

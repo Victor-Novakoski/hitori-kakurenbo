@@ -252,6 +252,8 @@ func _meet() -> void:
 	var inside := Vector3(place.global_position.x, 0.04, place.global_position.z)
 	game.doll.appear(inside, 1.2)
 	game.doll.rotation.y += PI
+	game.doll.awake = true
+	game.doll.watching = false
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(0.7, 0.8, 0.95)
 	glow.light_energy = 0.35
@@ -263,6 +265,8 @@ func _meet() -> void:
 	while time < 8.5 and not water.spat:
 		if time > 3.0 and time < 7.5:
 			game.say("você demorou.")
+			# Por cima do ombro.
+			game.doll.watching = true
 		else:
 			game.say("")
 		time += get_process_delta_time()

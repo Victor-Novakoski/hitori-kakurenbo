@@ -24,24 +24,27 @@ func play() -> void:
 	game.set_mood(Game.Mood.RITUAL)
 
 
-## Ela passa direto. O susto que não vem.
+## Ela cruza as ripas e passa direto. O susto que não vem.
 func _passes_by() -> void:
 	var front := game.hideout_front()
-	await game.walk_sound(front + Vector3(4.0, 0, 3.0), front, 8)
-	await game.wait(1.0)
-	await game.walk_sound(front, front + Vector3(-4.0, 0, -4.0), 9)
+	var sides := sides_of(front, game.hideout)
+	await game.walk_sound(front + Vector3(4.0, 0, 3.0), sides[0], 8)
+	await she_walks(sides[0], front, 0.62)
+	# Para um instante, sem virar.
+	await game.wait(1.6)
+	await she_leaves(sides[1])
+	await game.walk_sound(sides[1], front + Vector3(-4.0, 0, -4.0), 7)
 	await game.wait(7.0)
 
 
 ## Ela para na frente e fica. Vai embora sem fazer barulho.
 func _stays() -> void:
 	var front := game.hideout_front()
-	await game.walk_sound(front + Vector3(4.0, 0, 3.0), front, 8)
-	game.doll.appear(front, 1.25)
-	await game.wait(11.0)
-	await game.blackout(0.3)
-	game.doll.vanish()
-	game.set_mood(Game.Mood.DARK)
+	var sides := sides_of(front, game.hideout)
+	await game.walk_sound(front + Vector3(4.0, 0, 3.0), sides[0], 8)
+	await she_stops_at(sides[0], front)
+	await game.wait(9.0)
+	await she_leaves(sides[1], false)
 	await game.wait(4.0)
 
 
