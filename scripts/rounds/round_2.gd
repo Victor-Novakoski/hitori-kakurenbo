@@ -8,6 +8,8 @@ extends Hunt
 ## Portas de onde se vê a mesa da TV. O boneco aparece numa, por acaso.
 ## [lugar, desvio]
 const DOORWAYS := [["kitchen", Vector3(-1.65, 0.0, -0.9)], ["door_tv_room", Vector3(0.0, 0.0, -0.6)], ["laundry", Vector3(1.35, 0.0, 0.0)]]
+## Na casa japonesa: a sala de receber, a cozinha, a sala do altar e o vestiário.
+const NEW_DOORWAYS := [["door_tv_room", Vector3(0.0, 0.0, -0.5)], ["tv_room", Vector3(-0.1, 0.0, -1.85)], ["tv_room", Vector3(-0.1, 0.0, 1.95)], ["tv_room", Vector3(1.75, 0.0, 0.91)]]
 const VISITS: Array[Array] = [
 	[Visit.OLD_PLACE, Visit.YOUR_PLACE, Visit.TURNS_BACK, Visit.LINGERS, Visit.OLD_PLACE],
 	[Visit.OLD_PLACE, Visit.LINGERS, Visit.YOUR_PLACE, Visit.OLD_PLACE, Visit.TURNS_BACK],
@@ -71,7 +73,8 @@ func _take_cup() -> void:
 func _teach_radar() -> void:
 	game.step = "porta"
 	await game.wait(3.5)
-	var doorways := DOORWAYS.map(func(d: Array) -> Vector3: return game.house.at(d[0], d[1])).filter(func(spot: Vector3) -> bool: return not can_see(spot + Vector3.UP * 0.6) and spot.distance_to(game.player.global_position) > 1.8)
+	var options := DOORWAYS if game.house.rooms.is_empty() else NEW_DOORWAYS
+	var doorways := options.map(func(d: Array) -> Vector3: return game.house.at(d[0], d[1])).filter(func(spot: Vector3) -> bool: return not can_see(spot + Vector3.UP * 0.6) and _is_in_line(spot) and spot.distance_to(game.player.global_position) > 1.8)
 	if doorways.is_empty():
 		return
 	at = doorways.pick_random()
@@ -84,6 +87,12 @@ func _teach_radar() -> void:
 	game.doll.vanish()
 	at = far_point()
 	await game.wait(3.0)
+
+
+## Se quem se vira para lá o vê, sem parede no meio.
+func _is_in_line(spot: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(game.player.camera.global_position, spot + Vector3.UP * 0.8, Doll.SIGHT_MASK, [game.player.get_rid()])
+	return game.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _count() -> void:

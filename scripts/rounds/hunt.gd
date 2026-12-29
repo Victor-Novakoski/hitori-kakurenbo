@@ -15,6 +15,8 @@ enum Visit {
 
 const WORDS := "mou ii kai?\n[font_size=22]já posso ir?[/font_size]"
 const PACE := 0.62
+## O mais depressa que ela anda, em m/s. Na casa japonesa o caminho pode ser comprido.
+const FASTEST := 1.5
 ## Tempo para pôr a água na boca depois da primeira batida, em segundos.
 const GRACE := 4.6
 ## Longe do alcance da mão: um esconderijo fechado fica aqui.
@@ -403,6 +405,8 @@ func _seal_after_leaving(spot: Marker3D) -> void:
 func _walk(target: Vector3, seconds: float, part := 1.0) -> void:
 	var path := game.house.way(at, target)
 	var total := ChangingHouse.length_of(path)
+	if not game.house.rooms.is_empty():
+		seconds = maxf(seconds, total * part / FASTEST)
 	var time := 0.0
 	var next_step := 0.0
 	while time < seconds:

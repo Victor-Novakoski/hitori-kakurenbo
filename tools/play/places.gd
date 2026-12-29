@@ -92,7 +92,7 @@ func _check_hideouts(body: Shape3D) -> void:
 func _check_tub() -> void:
 	var camera := game.player.camera
 	var before := camera.global_transform
-	game.doll.appear(game.house.at("tub_water") + game.house.at("tub", Vector3(0.0, 0.025, -0.12)) - game.house.at("tub"), 0.6)
+	game.doll.appear(game.house.at("tub_water", Vector3(0.03, 0.025, -0.28)), 0.6)
 	game.doll.rotation = Vector3(-PI / 2.0, game.house.facing("tub", PI), 0.0)
 	for away: float in [0.95, 1.4]:
 		camera.global_position = game.house.at("tub", Vector3(0.0, 1.45, away))

@@ -74,9 +74,10 @@ func _floors() -> void:
 	const WHERE := {
 		StepSounds.Floor.TATAMI: [["tv_room", Vector3(-0.4, 0, 0.3)], ["kids_room", Vector3(-0.3, 0, 0.2)], ["study", Vector3(-0.7, 0, 0.6)]],
 		StepSounds.Floor.WOOD: [["door_kids", Vector3(-2.2, 0, -0.7)], ["kitchen", Vector3(-0.2, 0, -0.9)], ["store", Vector3(0.3, 0, 0.5)]],
-		StepSounds.Floor.TILE: [["bath", Vector3(0.3, 0, -0.9)], ["laundry", Vector3.ZERO]],
+		StepSounds.Floor.TILE: [["bath", Vector3(0.3, 0, -0.9)]],
 		StepSounds.Floor.EARTH: [["garden", Vector3(0, 0, 1.0)]],
 	}
+	check(game.house.floor_at(game.house.at("laundry")) == (StepSounds.Floor.TILE if game.house.rooms.is_empty() else StepSounds.Floor.WOOD), "o chão da lavanderia")
 	for ground: StepSounds.Floor in WHERE:
 		for spot: Array in WHERE[ground]:
 			var at := game.house.at(spot[0], spot[1])

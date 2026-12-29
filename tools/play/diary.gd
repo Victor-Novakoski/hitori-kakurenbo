@@ -27,7 +27,7 @@ func _chapter_one() -> void:
 	await _look_from(game.house.at("kids_room", Vector3(-0.1, 0.0, 0.5)), "diario")
 	await use("diario")
 	await _leaf_through("diario", 1)
-	await _find("luz", game.house.at("cushion", Vector3(-0.7, 0.0, -1.3)))
+	await _find("luz", game.house.at("cushion", Vector3(-0.7, 0.0, -1.3) if game.house.rooms.is_empty() else Vector3(-0.7, 0.0, 0.4)))
 	await _find("ultima", game.house.at(SHELF_VIEW[0], SHELF_VIEW[1]))
 	# Fechar agora e continuar: as duas continuam achadas.
 	check(Memory.load_all().saves["1"].flags.pages == ["luz", "ultima"], "folha achada é salva na hora")
@@ -46,7 +46,7 @@ func _first_rest() -> void:
 	await shot("respiro1")
 	check(game.tv_sound.playing, "a TV chia baixo no respiro")
 	await _find("achou", game.house.at("low_table", Vector3(0.8, 0.0, 0.5)))
-	await _find("lenco", game.house.at("guest_futon", Vector3(1.1, 0.0, -0.5)))
+	await _find("lenco", game.house.at("guest_futon", Vector3(1.1, 0.0, -0.5) if game.house.rooms.is_empty() else Vector3(0.0, 0.0, 0.6)))
 	await _find("cabana", game.house.at("counter", Vector3(-0.5, 0.0, 1.38)))
 	await secs(30.0)
 	check(game.step == "respiro", "a rodada espera o jogador")

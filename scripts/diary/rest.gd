@@ -4,7 +4,7 @@ extends Chapter
 ## uma folha que não estava ali. Nada acontece. A próxima rodada só começa quando o
 ## jogador apaga a luminária.
 
-## A sala da TV, no chão, medida a partir do lugar "tv_room".
+## A sala da TV, no chão, medida a partir do lugar "tv_room". Só na casa antiga.
 const ROOM := Rect2(-2.05, -1.95, 4.2, 3.95)
 const LIT := Color(1.0, 0.74, 0.42)
 const FIRST_THOUGHT: Array[String] = ["Uma luz acesa.\nDessas que se deixam de noite.", "A luz de novo.\nVocê tinha apagado."]
@@ -74,6 +74,8 @@ func _stay() -> void:
 
 
 func _is_in_room() -> bool:
+	if not game.house.rooms.is_empty():
+		return game.house.room_at(game.player.global_position) == "tv_room"
 	var offset := game.player.global_position - game.house.at("tv_room")
 	var at := offset.rotated(Vector3.UP, -game.house.facing("tv_room"))
 	return ROOM.has_point(Vector2(at.x, at.z))

@@ -81,7 +81,9 @@ func _drown() -> void:
 	game.set_notes("- pôr %s na banheira" % doll_name)
 	await game.wait_for_spot("banheira", _tub, "Pôr %s na água" % doll_name)
 	game.play(Sfx.stab(), -14.0)
-	game.doll.appear(game.house.at("tub_water", Vector3(0.03, 0.025, -0.12)), 0.6)
+	# No ofurô, mais curto, a cabeça entraria na borda.
+	var toward_head := -0.12 if game.house.rooms.is_empty() else -0.28
+	game.doll.appear(game.house.at("tub_water", Vector3(0.03, 0.025, toward_head)), 0.6)
 	game.doll.rotation = Vector3(-PI / 2.0, game.house.facing("tub", PI), 0.0)
 	game.add_note("banheira", _tub, "Olhar", "%s não afunda." % doll_name)
 	game.think("%s fica olhando para o teto." % doll_name, 4.0)
@@ -140,7 +142,8 @@ func _stab_and_leave() -> void:
 	while game.flags.stabs == 0:
 		await game.next_frame()
 	# O chão range fora do banheiro: quem vai ver dá as costas a ele.
-	game.call_from(game.house.at("door_kitchen", Vector3(-0.8, 0.1, 0.5)), RoundSounds.creak, "Já chega.\nMelhor não ficar aqui.")
+	var outside := game.house.at("door_kitchen", Vector3(-0.8, 0.1, 0.5)) if game.house.rooms.is_empty() else game.house.at("washtub", Vector3(1.9, 0.1, 0.0))
+	game.call_from(outside, RoundSounds.creak, "Já chega.\nMelhor não ficar aqui.")
 	game.show_goal("sair do banheiro")
 	# Basta virar as costas. Quem volta para conferir não o encontra mais.
 	while game.player.global_position.distance_to(game.doll.global_position) < 3.4 or game.doll.is_seen():

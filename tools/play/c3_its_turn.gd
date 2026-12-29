@@ -92,7 +92,7 @@ func _first_round() -> void:
 	check("se esconder" in game._notes.text, "o objetivo aparece: " + game._notes.text)
 	await secs(0.2)
 	if plan.get("watch_doll", false):
-		await route(game.house.at("door_guest", Vector3(1.4, 0.0, -0.7)))
+		await route(game.house.at("door_guest", Vector3(1.4, 0.0, -0.7)) if game.house.rooms.is_empty() else game.house.at("hall"))
 		await aim(game.doll.global_position)
 		await shot("do_outro_lado")
 		await secs(0.3)
@@ -294,7 +294,8 @@ func _choose_place(hunt: Hunt) -> void:
 	var here := game.player.global_position
 	places.sort_custom(func(a: Marker3D, b: Marker3D) -> bool: return a.global_position.distance_to(here) < b.global_position.distance_to(here))
 	var spot: Marker3D = places[0]
-	await route(hunt.front_of(spot))
+	# Diante da banheira ela para longe do braço de quem joga.
+	await route(near("banheira") if spot.name == "TubSpot" else hunt.front_of(spot))
 	await aim(spot.global_position)
 	await tap(KEY_E)
 	await secs(0.2)

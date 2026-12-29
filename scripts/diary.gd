@@ -24,6 +24,8 @@ const PAGES := {
 	# No tatame, diante da TV.
 	"convite": [3, "tv", Vector3(-0.02, 0.004, 1.25), Vector3(0.0, -0.2, 0.0)],
 }
+## Na casa japonesa o futon das visitas está dobrado: a folha fica em cima, ao lado do travesseiro.
+const ON_FOLDED_FUTON := Vector3(0.32, 0.26, 0.05)
 ## A folha que cada respiro traz.
 const REST_PAGES: Array[String] = ["achou", "convite"]
 ## [lugar, desvio, giro]
@@ -153,6 +155,8 @@ func _texture(id: String) -> Texture2D:
 func _put_model(file: String, place: String, offset: Vector3, turn: Vector3, page := "") -> Node3D:
 	var item: Node3D = load("res://assets/furniture/%s.glb" % file).instantiate()
 	game.house.add_child(item)
+	if place == "guest_futon" and not game.house.rooms.is_empty():
+		offset = ON_FOLDED_FUTON
 	item.global_position = game.house.at(place, offset)
 	item.rotation = Vector3(turn.x, game.house.facing(place, turn.y), turn.z)
 	for part: MeshInstance3D in item.find_children("*", "MeshInstance3D", true, false):
