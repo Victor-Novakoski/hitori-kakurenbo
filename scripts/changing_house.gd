@@ -1,5 +1,9 @@
 class_name ChangingHouse
 extends Node3D
+## A casa e os seus lugares com nome. Script nenhum escreve posição da casa em número:
+## pede at("tub", desvio), e a cena acompanha o móvel quando ele muda de parede. Os
+## lugares, o chão e os caminhos vêm prontos de tools/build_scenes.gd.
+##
 ## A casa que muda quando ninguém olha. O jardim some, as portas da varanda
 ## somem, e cada quina virada traz um corredor que não estava lá.
 
@@ -10,6 +14,19 @@ enum Side { NORTH, EAST, SOUTH, WEST }
 const RING := 3.63
 const NORMALS: Array[Vector3] = [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, Vector3.LEFT]
 
+## [área no chão, StepSounds.Floor]: vale a primeira que contém o ponto; fora, tatame.
+@export var floors: Array = []
+## [área, número]: as partes da casa que o capítulo 5 conta. Ver wing_at().
+@export var wings: Array = []
+## Futons e almofadas: não barram o passo, mas esconderiam as pegadas.
+@export var soft_floor: Array[Rect2] = []
+## Por onde ela anda: pontos, e pares de pontos ligados.
+@export var way_points := PackedVector3Array()
+@export var way_links := PackedInt32Array()
+## A casa toda e o jardim, vistos de cima.
+@export var bounds := Rect2()
+@export var garden := Rect2()
+
 var player: Player
 var changed := false
 var corridors := 0
@@ -19,6 +36,7 @@ var _direction := 1
 var _props: Array[Node3D] = []
 
 @onready var _maze: Node3D = $Maze
+@onready var _places: Node3D = $Places
 
 
 func _ready() -> void:
@@ -158,6 +176,125 @@ func clear_props() -> void:
 		prop.queue_free()
 	_props.clear()
 
+
+# --- Lugares ----------------------------------------------------------------
+
+## O ponto a [param offset] do lugar, medido como o móvel está virado: +z sai dele
+## para dentro do cômodo, e +x é a direita de quem é o móvel.
+func at(place: String, offset := Vector3.ZERO) -> Vector3:
+	return _place(place).global_transform * offset
+
+
+## O giro do lugar, mais [param turn].
+func facing(place: String, turn := 0.0) -> float:
+	return wrapf(_place(place).global_rotation.y + turn, -PI, PI)
+
+
+func _place(place: String) -> Node3D:
+	return _places.get_node(place)
+
+
+func floor_at(point: Vector3) -> StepSounds.Floor:
+	for zone: Array in floors:
+		if (zone[0] as Rect2).has_point(Vector2(point.x, point.z)):
+			return zone[1]
+	return StepSounds.Floor.TATAMI
+
+
+## Em que parte da casa o ponto está, ou -1 na passagem entre elas.
+func wing_at(point: Vector3) -> int:
+	for zone: Array in wings:
+		if (zone[0] as Rect2).has_point(Vector2(point.x, point.z)):
+			return zone[1]
+	return -1
+
+
+# --- Caminhos ---------------------------------------------------------------
+
+## O ponto mais perto por onde ela anda.
+func on_way(point: Vector3) -> Vector3:
+	return _nearest_link(point)[0]
+
+
+## O ponto dos caminhos mais longe de [param point].
+func far_from(point: Vector3) -> Vector3:
+	var best := way_points[0]
+	for spot in way_points:
+		if spot.distance_squared_to(point) > best.distance_squared_to(point):
+			best = spot
+	return best
+
+
+## Por onde se anda de um ponto a outro, do primeiro ao último.
+func way(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var enter := _nearest_link(from)
+	var leave := _nearest_link(to)
+	var middle: Array[Vector3] = []
+	if enter[1] != leave[1] or enter[2] != leave[2]:
+		var graph := AStar3D.new()
+		for i in way_points.size():
+			graph.add_point(i, way_points[i])
+		for i in range(0, way_links.size(), 2):
+			graph.connect_points(way_links[i], way_links[i + 1])
+		var shortest := INF
+		for start: int in [enter[1], enter[2]]:
+			for end: int in [leave[1], leave[2]]:
+				var points := graph.get_point_path(start, end)
+				if points.is_empty():
+					continue
+				var length: float = enter[0].distance_to(points[0]) + points[-1].distance_to(leave[0])
+				for i in points.size() - 1:
+					length += points[i].distance_to(points[i + 1])
+				if length < shortest:
+					shortest = length
+					middle.assign(points)
+	var path: Array[Vector3] = [from, enter[0]]
+	path.append_array(middle)
+	path.append_array([leave[0], to] as Array[Vector3])
+	return path
+
+
+## [param count] pontos a intervalos iguais por esse caminho, sem o de partida.
+func steps_between(from: Vector3, to: Vector3, count: int) -> Array[Vector3]:
+	var path := way(from, to)
+	var total := length_of(path)
+	var steps: Array[Vector3] = []
+	for i in count:
+		steps.append(along(path, total * (i + 1) / count))
+	return steps
+
+
+static func length_of(path: Array[Vector3]) -> float:
+	var total := 0.0
+	for i in path.size() - 1:
+		total += path[i].distance_to(path[i + 1])
+	return total
+
+
+## O ponto a [param distance] do começo do caminho.
+static func along(path: Array[Vector3], distance: float) -> Vector3:
+	for i in path.size() - 1:
+		var length := path[i].distance_to(path[i + 1])
+		if distance <= length and length > 0.0:
+			return path[i].lerp(path[i + 1], distance / length)
+		distance -= length
+	return path[-1]
+
+
+## [ponto, começo, fim] do trecho mais perto.
+func _nearest_link(point: Vector3) -> Array:
+	var flat := Vector3(point.x, 0.0, point.z)
+	var best := []
+	var nearest := INF
+	for i in range(0, way_links.size(), 2):
+		var spot := Geometry3D.get_closest_point_to_segment(flat, way_points[way_links[i]], way_points[way_links[i + 1]])
+		if spot.distance_to(flat) < nearest - 0.0001:
+			nearest = spot.distance_to(flat)
+			best = [spot, way_links[i], way_links[i + 1]]
+	return best
+
+
+# --- A casa que muda ----------------------------------------------------------
 
 func _side_of(point: Vector3) -> int:
 	if not is_in_ring(point) or absf(absf(point.x) - absf(point.z)) < 0.9:

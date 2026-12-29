@@ -163,7 +163,46 @@ func house() -> void:
 	var cl := OmniLight3D.new(); cl.light_color = Color(.35,.85,.7); cl.light_energy = 1.1; cl.omni_range = 6.5; cl.shadow_enabled = true; add(h,cl,"ComputerLight",Vector3(-7.0,1.1,7.3))
 	# objetos pequenos
 	model(h,"Drawings","wall_drawings",Vector3(4.365,0,-1.1),PI/2); model(h,"Calendar","calendar",Vector3(1.0,1.5,-8.285))
+	places(h)
 	save("res://scenes/house.tscn")
+# nome: [onde, giro]. O giro e o do movel: +z sai dele para dentro do comodo; o das
+# portas aponta para dentro do comodo. Ver at() em scripts/changing_house.gd
+const PLACES := {
+	"computer": [Vector3(-7.0,0,7.95),PI], "beside_computer": [Vector3(-6.6,0,6.7),.6], "bookshelf": [Vector3(-8.1,0,5.6),PI/2],
+	"tv": [Vector3(-2.6,0,-8.0),0.0], "low_table": [Vector3(-3.5,0,-5.3),0.0], "wall_clock": [Vector3(-.115,0,-5.6),-PI/2],
+	"counter": [Vector3(2.7,0,-7.98),0.0], "fridge": [Vector3(3.95,0,-5.0),-PI/2],
+	"tub": [Vector3(7.63,0,-7.38),-PI/2],
+	"kids_wardrobe": [Vector3(7.95,0,-3.3),-PI/2], "kids_desk": [Vector3(5.0,0,-3.95),0.0], "kids_futon": [Vector3(5.2,0,-.9),0.0], "drawings": [Vector3(4.365,0,-1.1),PI/2],
+	"parents_wardrobe": [Vector3(7.95,0,2.8),-PI/2], "parents_futon": [Vector3(5.3,0,1.1),PI],
+	"store_wardrobe": [Vector3(6.6,0,7.95),PI], "crates": [Vector3(7.95,0,5.2),-PI/2],
+	"altar": [Vector3(2.9,0,8.0),PI], "cushion": [Vector3(2.9,0,6.9),0.0],
+	"front_door": [Vector3(-2.6,0,8.27),PI], "step": [Vector3(-2.6,0,7.6),PI],
+	"guest_wardrobe": [Vector3(-7.95,0,2.8),PI/2], "guest_futon": [Vector3(-5.3,0,1.1),PI],
+	"sewing": [Vector3(-7.95,0,-3.2),PI/2], "mannequin": [Vector3(-4.9,0,-3.7),-.5],
+	"laundry_wardrobe": [Vector3(-5.3,0,-7.95),0.0], "clothesline": [Vector3(-6.325,0,-7.4),0.0], "washtub": [Vector3(-7.25,0,-4.72),PI],
+	"garden": [Vector3.ZERO,0.0], "lantern": [Vector3(1.7,0,1.5),0.0], "veranda": [Vector3(0,0,3.6),0.0],
+	"door_tv_room": [Vector3(-2.2,0,-4.3),PI], "door_kitchen": [Vector3(2.2,0,-4.3),PI], "door_kids": [Vector3(4.3,0,-2.2),PI/2], "door_parents": [Vector3(4.3,0,2.2),PI/2],
+	"door_altar": [Vector3(2.2,0,4.3),0.0], "door_genkan": [Vector3(-2.2,0,4.3),0.0], "door_guest": [Vector3(-4.3,0,2.2),-PI/2], "door_sewing": [Vector3(-4.3,0,-2.2),-PI/2],
+	"door_kids_parents": [Vector3(7.2,0,0),0.0],
+	"tv_room": [Vector3(-2.2,0,-6.3),0.0], "kitchen": [Vector3(2.2,0,-6.3),0.0], "bath": [Vector3(6.3,0,-6.3),0.0], "laundry": [Vector3(-6.3,0,-6.3),0.0],
+	"kids_room": [Vector3(6.3,0,-2.2),0.0], "parents_room": [Vector3(6.3,0,2.2),0.0], "store": [Vector3(6.3,0,6.3),0.0], "altar_room": [Vector3(2.2,0,6.3),0.0],
+	"genkan": [Vector3(-2.2,0,6.3),0.0], "study": [Vector3(-6.3,0,6.3),0.0], "guest_room": [Vector3(-6.3,0,2.2),0.0], "sewing_room": [Vector3(-6.3,0,-2.2),0.0],
+}
+func places(h: Node3D) -> void:
+	var group := add(h,Node3D.new(),"Places")
+	for nm: String in PLACES:
+		add(group,Marker3D.new(),nm,PLACES[nm][0]).rotation.y = PLACES[nm][1]
+	const F := StepSounds.Floor
+	h.floors = [[Rect2(-3,-3,6,6),F.EARTH],[Rect2(-4.3,-4.3,8.6,8.6),F.WOOD],[Rect2(-9,-9,4.7,4.7),F.TILE],[Rect2(4.3,-9,4.7,4.7),F.TILE],[Rect2(0,-9,4.3,4.7),F.WOOD],[Rect2(4.3,4.3,4.7,4.7),F.WOOD]]
+	# as quatro quinas, na varanda e nos comodos de canto
+	for n in 4:
+		for span: Array in [[3.05,4.35],[4.35,9.0]]:
+			var size: float = span[1]-span[0]
+			h.wings.append([Rect2(span[0] if n%2 else -span[1],span[0] if n>1 else -span[1],size,size),n])
+	h.soft_floor.assign([Rect2(4.6,-1.8,1.2,1.8),Rect2(4.5,.1,1.6,2.0),Rect2(-6.1,.1,1.6,2.0),Rect2(2.55,6.55,.7,.7),Rect2(-2.5,0,2.0,1.8)])
+	const R := ChangingHouse.RING
+	h.way_points = PackedVector3Array([Vector3(-R,0,-R),Vector3(R,0,-R),Vector3(R,0,R),Vector3(-R,0,R)]); h.way_links = PackedInt32Array([0,1,1,2,2,3,3,0])
+	h.bounds = Rect2(-8,-8,16,16); h.garden = Rect2(-2.8,-2.8,5.6,5.6)
 func hide_spot(p: Node, nm: String, pos: Vector3, yaw: float, front: Vector3, seat: Vector3) -> void:
 	var m := Marker3D.new(); add(p,m,nm,pos)
 	add(m,Marker3D.new(),"Front",front-pos); add(m,Marker3D.new(),"Seat",seat-pos)

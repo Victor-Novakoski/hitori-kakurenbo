@@ -40,34 +40,34 @@ shader = ExtResource("4_v86rl")
 shader_parameter/grain = null
 shader_parameter/vignette = null
 
-[node name="Menu" type="Node3D" unique_id=532393900]
+[node name="Menu" type="Node3D" unique_id=1459764907]
 script = ExtResource("1_mhnvy")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=739373677]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=924119995]
 environment = SubResource("Environment_70i5f")
 
-[node name="House" parent="." unique_id=484453187 instance=ExtResource("3_g3eks")]
+[node name="House" parent="." unique_id=748051690 instance=ExtResource("3_g3eks")]
 
-[node name="Camera" type="Camera3D" parent="." unique_id=998366364]
+[node name="Camera" type="Camera3D" parent="." unique_id=550542830]
 transform = Transform3D(0.47206777, 0.04121431, 0.88059825, 0, 0.9989065, -0.046751447, -0.88156223, 0.022069855, 0.4715516, 2.9, 0.95, 2.75)
 cull_mask = 1
 current = true
 fov = 52.0
 near = 0.03
 
-[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=1837012016]
+[node name="Drone" type="AudioStreamPlayer" parent="." unique_id=254948045]
 volume_db = -50.0
 
-[node name="Ui" type="CanvasLayer" parent="." unique_id=1837340903]
+[node name="Ui" type="CanvasLayer" parent="." unique_id=2069304153]
 
-[node name="Film" type="ColorRect" parent="Ui" unique_id=191938815]
+[node name="Film" type="ColorRect" parent="Ui" unique_id=799040955]
 material = SubResource("ShaderMaterial_mj5lg")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Black" type="ColorRect" parent="Ui" unique_id=940426276]
+[node name="Black" type="ColorRect" parent="Ui" unique_id=50828128]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
