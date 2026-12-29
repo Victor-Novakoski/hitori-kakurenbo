@@ -175,7 +175,8 @@ Proposta, ainda sem decisão: medir o medo com quem nunca jogou.
 **Primeira partida do jogo completo (28/12/2026):** o victor jogou e mandou o que viu.
 - **Lista de objetivos atrapalha.** "Deixa só os barulhos para a pessoa seguir". Ela só
   existe até a contagem do capítulo 2. Depois, `game.call_from()` chama por som, e quem
-  demora 32 s tem um pensamento curto.
+  demora 32 s tem um pensamento curto. **Voltou por enquanto (29/12/2026):** na casa
+  japonesa o victor se perdeu. `game.show_goal()` mostra o objetivo no canto junto com o som.
 - **Procurar por ela precisa ser ensinado.** Ele não entendeu o que fazer. Agora ela diz
   "pode vir", um pensamento liga a TV à distância dela, e o armário errado diz frio ou
   quente. O primeiro lugar é sempre simples; as trapaças vêm depois.

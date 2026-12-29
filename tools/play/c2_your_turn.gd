@@ -29,6 +29,7 @@ func play() -> void:
 		await secs(0.6)
 		time += 0.75
 	check(game.step == "procurar", "contou até dez")
+	check("na banheira" in game._notes.text, "o objetivo aparece: " + game._notes.text)
 	await use("furar")
 	await secs(0.3)
 	for i: int in plan.get("stabs", 1):

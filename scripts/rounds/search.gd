@@ -80,6 +80,7 @@ func _count() -> void:
 	game.think("Agora quem conta é você.\nNa frente da TV, de olhos fechados.", 6.0)
 	var tv := game.house.at("tv", Vector3(0.0, 0.7, 0.2))
 	game.call_from(tv, EndingSounds.finger, "Quem procura conta primeiro, na frente da TV.", 6.0)
+	game.show_goal("contar na frente da TV")
 	radar.source = Vector3.INF
 	await game.wait_for_spot("contar", tv, "Fechar os olhos e contar")
 	await _close_eyes_and_count(Game.COUNT_WORDS.size())
@@ -155,6 +156,7 @@ func _seek_place(trick: Trick) -> void:
 	_peeked = null
 	radar.source = _front(place)
 	game.call_from(Vector3.ZERO, Callable(), "Perto dela, a TV engrossa e pulsa.\nPode ser um armário que você já olhou.")
+	game.show_goal("olhar nos armários até achar ela")
 	var decoy: Marker3D = _others(place).pick_random()
 	var time := 0.0
 	var next_call := randf_range(5.0, 9.0)

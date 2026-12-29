@@ -625,7 +625,9 @@ func hideout_front() -> Vector3:
 func call_to_computer(first_ring := 0.0) -> void:
 	_calling = true
 	_ring(first_ring)
+	show_goal("ir ao computador")
 	await computer_answered
+	set_notes("")
 	_calling = false
 
 
@@ -766,12 +768,17 @@ func show_center(text: String) -> void:
 	_center.visible = not text.is_empty()
 
 
-## O que fazer agora, no canto da tela. Só até a contagem do capítulo 2: depois disso
-## quem guia é o som (call_from). "" limpa a lista e cala o chamado.
+## O que fazer agora, no canto da tela. "" limpa a lista e cala o chamado.
 func set_notes(text: String) -> void:
 	_notes.text = text
 	reminder = ""
 	_call_turn += 1
+
+
+## O mesmo, sem calar o chamado: vem logo depois de call_from() ou call_to_hide(), e
+## some com o próximo set_notes() ou chamado.
+func show_goal(text: String) -> void:
+	_notes.text = "- " + text
 
 
 ## Chama o jogador até [param at] com [param sound] (função que devolve um som; vazia,

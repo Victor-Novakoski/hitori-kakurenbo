@@ -53,6 +53,7 @@ func _rules_change() -> void:
 	game.step = "contando"
 	allow_hiding(true)
 	game.call_to_hide("Você ainda não se escondeu.", haunt)
+	game.show_goal("se esconder num armário que ainda abre")
 	await stay_far(13.0)
 	await count_aloud(Game.COUNT_WORDS.slice(0, SHORT_COUNT))
 	game.set_notes("")
@@ -64,6 +65,7 @@ func _hidden_at_last() -> bool:
 	while true:
 		game.step = "ultima_espera"
 		game.call_to_hide("Você ainda não se escondeu.", haunt)
+		game.show_goal("se esconder num armário que ainda abre")
 		var time := 0.0
 		while time < 35.0 and not game.player.is_hidden:
 			time += get_process_delta_time()

@@ -9,6 +9,14 @@ A casa aprovada e o estudo estão em [casa-japonesa.md](casa-japonesa.md).
 antiga; `--house=new` abre na japonesa. Suíte na antiga: 58 ok. Na nova já passam `places`,
 `core`, `c1_return` e `c2_your_turn` (faltam as fotos dos dois); o resto é das levas 3 e 4.
 
+**Primeira partida do victor na casa nova (29/12/2026):** ela diante do armário deu medo.
+Corrigido: o boneco boia à vista (`tub_water`); o objetivo voltou ao canto da tela; e o
+corredor sem fim antigo, que punha sapatos dentro da parede e nunca acabava, é pulado na
+casa nova. Quando a parte 3.4 existir, ela entra no lugar de `_is_new_house()`, em
+`c3_its_turn.gd`. Na nova passam agora o cap. 3 quase todo, `c4_who_writes:escondido` e os
+finais `venceu`, `queimou` e `saiu`. Falham: a TV que não sossega na porta da rodada 2
+(3.5), `diary`, o boneco do outro lado do jardim (3.2) e o cap. 5 (4.2).
+
 **O que existe agora**
 - A planta fica em `tools/house_plan.gd`, em meio ken: `ROOMS`, `PLACES`, `WAYS` (por onde
   ela anda) e `PASSES` (de onde ela vem e para onde vai diante de cada esconderijo). Os

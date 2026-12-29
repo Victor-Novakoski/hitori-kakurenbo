@@ -89,6 +89,7 @@ func _first_round() -> void:
 	if plan.has("outcome"):
 		game.memory.outcome = (int(plan.outcome) + 2) % 3
 	await until(func() -> bool: return game.step == "esconder", 5.0, "a rodada começou")
+	check("se esconder" in game._notes.text, "o objetivo aparece: " + game._notes.text)
 	await secs(0.2)
 	if plan.get("watch_doll", false):
 		await route(game.house.at("door_guest", Vector3(1.4, 0.0, -0.7)))
@@ -126,6 +127,12 @@ func _changing_house() -> void:
 	if game.player.is_hidden:
 		await tap(KEY_E)
 		await secs(0.3)
+	if not game.house.rooms.is_empty():
+		# A casa japonesa ainda não tem o trecho: só não pode prender ninguém.
+		await secs(2.0)
+		check(not game.house.changed and game.step != "labirinto", "sem corredor antigo na casa nova")
+		check(game.doll._arm_left.visible == game.flags.swapped, "o braço só fica para quem se escondeu")
+		return
 	await route(game.house.at("door_guest", Vector3(0.0, 0.0, 0.6)))
 	await walk(game.house.at("door_guest", Vector3(0.0, 0.0, -0.7)))
 	await secs(1.0)
@@ -219,6 +226,7 @@ func _react(hunt: Hunt) -> void:
 	match game.step:
 		"copo":
 			if not game.find_spot("copo").is_empty() and game.room_light > 0.0:
+				check("copo" in game._notes.text, "o objetivo do copo aparece")
 				await secs(0.5)
 				await route(_stand_near(hunt.table))
 				await aim(hunt.table)

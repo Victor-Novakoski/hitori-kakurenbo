@@ -130,15 +130,18 @@ func _stab_and_leave() -> void:
 	game.house.get_node("Knife").visible = true
 	game.remove_spot("banheira")
 	game.call_from(_doll_in_tub, RoundSounds.splash, "Alguma coisa se mexeu na água do banheiro.", 8.0, -8.0)
+	game.show_goal("procurar %s na banheira" % doll_name)
 	await game.wait_for_spot("furar", _doll_in_tub, "Achei você, %s" % doll_name)
 	game.step = "furando"
 	game.call_from(_doll_in_tub, Callable(), "A faca está na borda da banheira.")
+	game.show_goal("furar %s com a faca" % doll_name)
 	game.think("A faca já estava na borda. Você não a trouxe.", 5.0)
 	game.add_spot("furar", _doll_in_tub, "Furar", _stab)
 	while game.flags.stabs == 0:
 		await game.next_frame()
 	# O chão range fora do banheiro: quem vai ver dá as costas a ele.
 	game.call_from(game.house.at("door_kitchen", Vector3(-0.8, 0.1, 0.5)), RoundSounds.creak, "Já chega.\nMelhor não ficar aqui.")
+	game.show_goal("sair do banheiro")
 	# Basta virar as costas. Quem volta para conferir não o encontra mais.
 	while game.player.global_position.distance_to(game.doll.global_position) < 3.4 or game.doll.is_seen():
 		await game.next_frame()

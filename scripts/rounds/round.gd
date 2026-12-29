@@ -16,6 +16,7 @@ func count_down(seconds: float) -> void:
 	game.step = "esconder"
 	game.think("Ela vai contar até dez.\nUm armário, a banheira: qualquer lugar em que você caiba.", 7.0)
 	game.call_to_hide("Você ainda não se escondeu.")
+	game.show_goal("se esconder num armário ou na banheira")
 	allow_hiding(true)
 	await game.wait(maxf(seconds - 8.0, 2.0))
 	await count_aloud(Game.COUNT_WORDS)

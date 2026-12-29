@@ -44,6 +44,7 @@ func _five_in_the_house() -> void:
 	_birds(game.house.at("front_door", Vector3(-0.4, 2.0, -0.93)))
 	var door := game.house.at("front_door", Vector3(-0.4, 1.0, 0.07))
 	game.call_from(door, Callable(), "Já é dia lá fora.\nDá para sair pela frente.")
+	game.show_goal("sair pela porta da frente")
 	await game.wait_for_spot("sair", door, "Abrir a porta")
 	game.set_notes("")
 	game.begin_scene()

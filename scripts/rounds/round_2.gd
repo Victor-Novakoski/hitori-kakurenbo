@@ -57,6 +57,7 @@ func _house_returns() -> void:
 func _take_cup() -> void:
 	water.put_down(table)
 	game.call_from(table, RoundSounds.glass, "Um copo tilintou na sala da TV.", 6.0)
+	game.show_goal("pegar o copo na sala da TV")
 	await game.wait_for_spot("copo", table + Vector3.UP * 0.05, "Pegar o copo")
 	game.set_notes("")
 	water.take()
@@ -89,6 +90,7 @@ func _count() -> void:
 	game.step = "contando"
 	allow_hiding(true)
 	game.call_to_hide("Ela está contando.\nVocê ainda não se escondeu.", haunt)
+	game.show_goal("se esconder num armário ou na banheira")
 	await stay_far(14.0)
 	await count_aloud(Game.COUNT_WORDS)
 	game.set_notes("")

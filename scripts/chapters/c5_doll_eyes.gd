@@ -111,8 +111,10 @@ func _first_hideout() -> void:
 	_misses.assign(["aqui não.", "nem aqui.", "aqui também não."])
 	_call_from(_sounds.wood_creak, game.house.at("kids_wardrobe", Vector3(0.0, 1.0, 0.25)), 5.0, -2.0)
 	_hint("o armário do nosso quarto estalou.")
+	game.show_goal("olhar no armário do nosso quarto")
 	await _found_empty("KidsWardrobe", _parents_arrive)
 	_stop_calling()
+	game.set_notes("")
 	await _think("a mamãe e o papai voltaram.")
 	await _think("shh. a brincadeira não acabou.")
 
@@ -140,6 +142,7 @@ func _shoes() -> void:
 	game.step = "olhos_sapatos"
 	_call_from(_sounds.sliding_door, game.house.at("front_door", Vector3(0.0, 1.0, 0.07)), 7.5, -3.0)
 	_hint("mexeram na porta da entrada.")
+	game.show_goal("olhar os sapatos, na entrada")
 	await then.next_corner()
 	then.turn_year("home")
 	await game.wait_for_spot("sapatos", game.house.at("step", Vector3(0.15, 0.1, 0.05)), "Olhar")
@@ -148,6 +151,7 @@ func _shoes() -> void:
 	await _think("os meus. os da mamãe. os do papai.")
 	await _think("os seus não estão.")
 	await _bow(HouseThen.DOLL_EYES)
+	game.set_notes("")
 	await _think("escondeu até os sapatos! que trapaça.")
 	game.add_spot("porta", game.house.at("front_door", Vector3(0.0, 1.0, 0.07)), "Olhar", _outside_does_not_count)
 
@@ -163,6 +167,7 @@ func _sewing() -> void:
 	game.step = "olhos_costura"
 	_play_on(_sounds.sewing_machine, game.house.at("sewing", Vector3(0.0, 0.8, 0.05)), 3.0)
 	_hint("a mamãe está costurando.")
+	game.show_goal("ir ao quarto de costura")
 	await then.next_corner()
 	then.turn_year("summer")
 	then.weather("")
@@ -173,6 +178,7 @@ func _sewing() -> void:
 	await game.wait(0.8)
 	await _think("parou.")
 	_hint("atrás do vestido dá para se esconder.")
+	game.show_goal("olhar atrás do vestido")
 	await game.wait_for_spot("vestido", game.house.at("mannequin", Vector3(0.0, 0.72, 0.0)), "Espiar")
 	game.begin_scene()
 	game.player.snap_look_at(game.house.at("mannequin", Vector3(0.0, 0.55, 0.0)), 0.5)
@@ -181,6 +187,7 @@ func _sewing() -> void:
 	game.play(DiarySound.paper(0.5), -16.0)
 	await _bow(0.5)
 	await game.wait(0.8)
+	game.set_notes("")
 	await _think("embaixo do vestido também não.")
 	await _bow(HouseThen.DOLL_EYES)
 	await _think("ele é do meu tamanho.")
@@ -193,6 +200,7 @@ func _behind_the_sheets() -> void:
 	game.step = "olhos_lencois"
 	_call_from(_sounds.wood_creak, game.house.at("laundry_wardrobe", Vector3(0.0, 1.0, 0.35)), 5.5, 0.0)
 	_hint("tem um armário atrás de onde ficam os lençóis.")
+	game.show_goal("olhar no armário da lavanderia")
 	await then.next_corner()
 	then.turn_year("autumn")
 	then.arms.age(0.25)
@@ -205,6 +213,7 @@ func _behind_the_sheets() -> void:
 	# A batida é de quem joga: três vezes, na madeira do armário.
 	var wood := _front_of("LaundryWardrobe")
 	game.remove_spot("espiar_LaundryWardrobe")
+	game.show_goal("bater três vezes no armário")
 	for i in 3:
 		await game.wait_for_spot("chamar", wood, "Bater")
 		then.arms.pose("slats", 12.0)
@@ -212,6 +221,7 @@ func _behind_the_sheets() -> void:
 		await game.knock(wood, 1, 0.35)
 	_update_hideouts(true)
 	then.arms.pose("walk")
+	game.set_notes("")
 	game.say("mou ii kai?")
 	await game.wait(2.4)
 	game.say("")
@@ -228,8 +238,10 @@ func _cup() -> void:
 	# Passos que se afastam da cozinha para o quarto deles.
 	await _steps_away(game.house.steps_between(game.house.at("kitchen"), game.house.at("door_kids_parents", Vector3(0.0, 0.0, -0.6)), 6))
 	_hint("foi na cozinha.")
+	game.show_goal("ver o que caiu na cozinha")
 	await game.wait_for_spot("xicara", at + Vector3.UP * 0.03, "Olhar")
 	await _bow(0.5)
+	game.set_notes("")
 	await _think("a mamãe deixou cair.")
 	await _think("fui eu que bati. era só para chamar.")
 	await _bow(HouseThen.DOLL_EYES)
@@ -240,6 +252,7 @@ func _drawings() -> void:
 	game.step = "olhos_desenhos"
 	_call_from(_sounds.tape, game.house.at("drawings", Vector3(0.0, 1.1, 0.235)), 4.5, 3.0)
 	_hint("tem alguém mexendo no nosso quarto.")
+	game.show_goal("voltar ao nosso quarto")
 	await then.next_corner()
 	then.turn_year("winter")
 	then.arms.age(0.5)
@@ -254,6 +267,7 @@ func _drawings() -> void:
 		var at := game.house.at("drawings", Vector3(spot.x, spot.y - 0.12, 0.0))
 		if i == 0:
 			_hint("a parede ficou vazia.")
+			game.show_goal("pôr os desenhos de volta na parede")
 		var sheet := then.drawing_sheet(i)
 		then.arms.add_child(sheet)
 		sheet.position = Vector3(0.0, -0.155, -0.37)
@@ -269,6 +283,7 @@ func _drawings() -> void:
 		await game.wait(0.55)
 		game.end_scene()
 	then.arms.pose("walk")
+	game.set_notes("")
 	await _think("pronto. igual a antes.")
 	# Do outro lado da porta, alguém chega perto, para e apaga a luz.
 	await _steps_away([game.house.at("door_kids_parents", Vector3(-1.0, 0.0, 2.2)), game.house.at("door_kids_parents", Vector3(-0.5, 0.0, 1.5)), game.house.at("door_kids_parents", Vector3(-0.1, 0.0, 0.7))])
@@ -284,6 +299,7 @@ func _altar() -> void:
 	game.step = "olhos_altar"
 	_call_from(_sounds.altar_bell, game.house.at("altar", Vector3(0.0, 0.6, 0.3)), 8.0, 2.0)
 	_hint("esse é o sino do altar.")
+	game.show_goal("ir ao altar")
 	await then.next_corner()
 	then.turn_year("years")
 	then.arms.age(0.7)
@@ -297,6 +313,7 @@ func _altar() -> void:
 	await _think("o papai está na foto agora.")
 	await game.wait_for_spot("retrato", game.house.at("cushion", Vector3(0.03, 0.1, 0.03)), "Olhar")
 	await _bow(0.55)
+	game.set_notes("")
 	await _think("tem uma deitada.")
 	await _think("a mamãe não consegue pôr em pé.")
 	await _bow(HouseThen.DOLL_EYES)
@@ -313,6 +330,7 @@ func _last_light() -> void:
 	await game.knock(game.house.at("front_door", Vector3(0.0, 1.0, 0.07)), 1)
 	then.later([game.house.at("step", Vector3(0.45, 0.1, 0.62))], _shoes_left)
 	_hint("falta o quarto das visitas.")
+	game.show_goal("olhar no armário das visitas")
 	await then.next_corner()
 	then.turn_year("empty")
 	then.arms.age(0.85)
@@ -320,6 +338,7 @@ func _last_light() -> void:
 	_call_from(_sounds.wood_creak, game.house.at("guest_wardrobe", Vector3(0.0, 1.0, 0.25)), 7.0, -2.0)
 	await _found_empty("GuestWardrobe")
 	_stop_calling()
+	game.set_notes("")
 	game.remove_spot("sapatos")
 
 
@@ -345,12 +364,14 @@ func _count_again() -> void:
 	await _think("vou contar de novo. do começo.")
 	_call_from(_sounds.wood_creak, then.tv_at, 9.0, -6.0)
 	_hint("quem procura conta na sala da tv.")
+	game.show_goal("contar na sala da TV")
 	await then.next_corner()
 	then.turn_year("nobody")
 	then.arms.age(1.0)
 	then.outside(_sounds.wind, -9.0)
 	await game.wait_for_spot("contar", then.tv_at, "Contar")
 	_stop_calling()
+	game.set_notes("")
 	game.begin_scene()
 	game.player.snap_look_at(then.tv_at, 0.8)
 	await game.wait(0.6)

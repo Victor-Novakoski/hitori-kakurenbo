@@ -186,6 +186,7 @@ func _give_choices() -> void:
 	_update_spots()
 	game.clock_ran_out.connect(_on_clock_ran_out)
 	game.run_clock(CLOCK_SPEED)
+	game.show_goal("terminar a brincadeira antes das cinco")
 
 
 ## Espera o que o jogador faz decidir (await) e devolve o id do final. As 5h só
@@ -482,6 +483,7 @@ func _after_victory() -> String:
 	game.step = "depois"
 	game.think("Acabou.", 4.0)
 	game.call_from(_door, DollEyesSound.wood_creak, "A porta da frente está destrancada.", 11.0)
+	game.show_goal("sair pela porta da frente")
 	_update_spots()
 	game.add_spot("porta", _door, "Sair", _touch_door)
 	game.add_note("costura", _table, "Olhar", "Não há mais nada para desfazer.")
