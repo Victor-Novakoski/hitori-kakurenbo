@@ -46,7 +46,10 @@ Decidido em 28/12/2026. Casa térrea antiga, numa cidade pequena fictícia.
   ("já posso ir?") e quem se esconde responde *mada da yo* ("ainda não") ou
   *mou ii yo* ("pode vir"). Ela pergunta o jogo inteiro. *Mou ii yo* também pode
   ser "já está tudo bem": é a frase do final secreto.
-- **O final principal:** a frase dela aparece em japonês, 私の勝ち ("eu venci").
+- **O final principal:** a frase dela é "eu venci", em português e na letra dela, seguida
+  de "eu achei você.". Era 私の勝ち; o victor não entendeu, porque só ela vinha em japonês.
+- **Japonês só com o sentido junto (29/12/2026).** O rolo da sala das visitas se explica a
+  quem olha: "esperar" e, depois da mudança, "estar aqui".
 - Fórum fictício, sem usar o nome real. Textos em português, frases-chave em
   japonês com tradução; revisar com alguém que fale japonês.
 
@@ -92,6 +95,16 @@ Se um dia houver voz, no máximo sussurros curtos. Opção vista:
 crédito, e cada personagem tem termos próprios (não lidos). O
 [Amitaro](https://amitaro.net/voice/voice_rule/) permite jogos, mas proíbe gore
 e obra com classificação indicativa, então não serve bem aqui.
+
+## O motivo de estar ali
+Decidido em 29/12/2026: o victor jogou até o fim sem saber por que estava lá às 3 da manhã.
+- **Na tela preta do começo** ([E] adianta; quem ela já conhece não vê de novo): às 2h10 chega
+  uma resposta no tópico parado desde 2007. Foi ali que vocês acharam a brincadeira, e ela
+  sumiu naquela noite. No celular a resposta não abre; talvez abra no computador do papai.
+  Às nove as chaves são entregues: tem de ser agora.
+- **Depois da conversa:** "Se você brincar de novo, ela tem de aparecer."
+- **A regra do fim** vem do tópico: quem acha o outro vence (capítulo 1), e "eu venci" é de
+  quem achou o outro (capítulo 6). A unha continua guardada para o capítulo 4.
 
 ## O que os testes ensinaram
 **Protótipo 1 (28/12/2026):** cena do armário com susto marcado. Não deu medo nem
