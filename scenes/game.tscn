@@ -195,10 +195,11 @@ fov = 62.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.12, -0.13, 6.9)
 
 [node name="FaceLight" type="OmniLight3D" parent="Reflection" unique_id=1615666430]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.5, 7.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.78, 7.35)
 visible = false
-light_color = Color(0.6, 0.8, 0.9, 1)
-light_energy = 0.3
+light_color = Color(0.45, 0.95, 0.75, 1)
+light_energy = 0.55
+shadow_enabled = true
 omni_range = 1.6
 
 [node name="Ping" type="AudioStreamPlayer3D" parent="." unique_id=1277617150]

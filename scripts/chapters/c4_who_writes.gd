@@ -56,6 +56,24 @@ func _last_talk() -> void:
 	await terminal.pause(2.5)
 
 
+## No vidro, quem está na cadeira respira, olha de lado para o que está atrás e volta
+## depressa para a frente. A cabeça quase não vai: ninguém quer ter visto.
+func _notice_her(you: Node3D) -> void:
+	var person := Person.new()
+	you.add_child(person)
+	await game.wait(6.4)
+	person.head_share = 0.25
+	person.gaze = Vector2(0.5, 0.04)
+	person.depth = 0.15
+	await game.wait(1.9)
+	person.gaze = Vector2.ZERO
+	person.blink()
+	person.depth = 1.3
+	person.pace = 0.42
+	await game.wait(6.0)
+	person.queue_free()
+
+
 ## A tela apaga, e o vidro mostra quem está na cadeira. E atrás dela.
 ## Pública por causa de tools/photo.gd.
 func show_reflection() -> void:
@@ -69,7 +87,14 @@ func show_reflection() -> void:
 		game.doll.appear(Vector3(-7.1, 0.12, 6.85), 1.2, 0.75)
 	else:
 		game.doll.appear(Vector3(-6.5, 0.0, 6.35), 1.5)
+		_notice_her(viewport.get_node("You"))
 	viewport.get_node("FaceLight").visible = true
+	# A luz da tela bate de frente e alisa o rosto: quem joga (camada 2) só pega a de lado.
+	var frontal: Array[Light3D] = []
+	for light: Light3D in game.house.find_children("*", "Light3D", true, false):
+		if light.light_cull_mask & 2:
+			frontal.append(light)
+			light.light_cull_mask &= ~2
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var glass := TextureRect.new()
 	glass.texture = viewport.get_texture()
@@ -88,6 +113,8 @@ func show_reflection() -> void:
 	await tween.finished
 	glass.queue_free()
 	viewport.get_node("FaceLight").visible = false
+	for light in frontal:
+		light.light_cull_mask |= 2
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	await game.wait(2.0)
 	game.say("mou ii yo\n[font_size=22]pode vir[/font_size]" if swapped else "achei você")
