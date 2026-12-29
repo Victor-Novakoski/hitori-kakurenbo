@@ -706,6 +706,9 @@ func _make_lights() -> void:
 	moon.light_color = Color(0.5, 0.62, 0.95)
 	moon.light_energy = 0.3
 	moon.shadow_enabled = true
+	# Um corte só: a casa cabe inteira nele, e quatro custavam quase 1 ms.
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	moon.shadow_blur = 0.45
 	moon.directional_shadow_max_distance = 30.0
 	_lights.add_child(moon)
 	moon.basis = Basis.looking_at(MOON_WAY)

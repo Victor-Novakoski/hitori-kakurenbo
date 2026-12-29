@@ -19,6 +19,9 @@ var plan := {}
 var failures: Array[String] = []
 ## Pasta das fotos, ou "" para não fotografar.
 var shots := ""
+## Com --measure, aquece a placa antes de medir: de foto em foto ela volta a economizar
+## energia, e a primeira medida sai uns 20% maior que a de quem joga.
+var measures := false
 var shot_count := 0
 
 
@@ -75,10 +78,11 @@ func shot(name: String) -> void:
 	var view := tree.root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view, true)
 	var cost := 0.0
-	for i in 12:
+	var warm := 90 if measures else 6
+	for i in warm + 6:
 		await RenderingServer.frame_post_draw
 		# Os primeiros quadros ainda montam sombras e materiais.
-		if i >= 6:
+		if i >= warm:
 			cost += RenderingServer.viewport_get_measured_render_time_gpu(view) / 6.0
 	print("quadro %5.1f ms  %02d_%s" % [cost, shot_count, name])
 	tree.root.get_texture().get_image().save_png("%s/%02d_%s.png" % [shots, shot_count, name])
