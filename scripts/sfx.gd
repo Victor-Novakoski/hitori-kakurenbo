@@ -1,7 +1,8 @@
 class_name Sfx
-## Sons do jogo, gerados por código, e as peças de que todos são feitos: golpe com
-## corpo e cauda (strike), sopro filtrado (hiss, brush), grãos (grains), gota
-## (drop) e acabamento (finish, loop). Nada começa nem termina de repente.
+## Sons do jogo, gerados por código, menos os passos (ver StepSounds), e as peças de
+## que todos são feitos: golpe com corpo e cauda (strike), sopro filtrado (hiss,
+## brush), grãos (grains), gota (drop) e acabamento (finish, loop). Nada começa nem
+## termina de repente.
 ##
 ## Cada som tem algumas versões, guardadas em one_of(): ele não se repete igual, e
 ## tocar de novo não custa nada. HouseAmbience.warm() as gera com o jogo aberto.
@@ -162,6 +163,22 @@ static func one_of(key: String, count: int, make: Callable) -> AudioStreamWAV:
 		made.append(stream)
 	_lock.unlock()
 	return stream
+
+
+## Como one_of(), mas de arquivos: [param path] tem %d no lugar do número, de 1 a
+## [param count]. Todas as versões entram de uma vez.
+static func recorded(key: String, count: int, path: String) -> AudioStreamWAV:
+	_lock.lock()
+	var is_loaded := _versions.has(key)
+	_lock.unlock()
+	if not is_loaded:
+		var files := range(1, count + 1).map(func(i: int) -> AudioStreamWAV: return load(path % i))
+		_lock.lock()
+		# Outra linha pode ter lido os mesmos arquivos enquanto esta lia.
+		if not _versions.has(key):
+			_versions[key] = files
+		_lock.unlock()
+	return one_of(key, count, Callable())
 
 
 ## Gera vários ao mesmo tempo, um em cada núcleo do processador, e espera por todos.

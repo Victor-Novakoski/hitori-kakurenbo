@@ -179,7 +179,7 @@ func _warm() -> void:
 	var jobs: Array[Array] = []
 	for ground: StepSounds.Floor in StepSounds.Floor.values():
 		for is_hers: bool in [false, true]:
-			jobs.append([StepSounds.step.bind(ground, is_hers), StepSounds.VERSIONS])
+			jobs.append([StepSounds.step.bind(ground, is_hers), 1])
 	for loop: Array in LOOPS:
 		jobs.append([Callable(HouseSounds, loop[0]), 1])
 	jobs.append_array([

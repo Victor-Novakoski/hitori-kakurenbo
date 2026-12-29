@@ -536,7 +536,7 @@ func _become_the_doll() -> void:
 		[game, "has_phone", false], [game, "echo_steps", false], [game, "can_hide", false], [game, "must_stay_hidden", false],
 		[game, "hideout", null], [game, "mood", Game.Mood.SAFE], [game, "room_light", game.room_light], [game, "ambient_light", game.ambient_light],
 		[game.phone, "visible", false], [game.drone, "playing", false], [player.camera, "fov", player.camera.fov],
-		[player, "eye_height", DOLL_EYES], [player, "speed", DOLL_SPEED],
+		[player, "eye_height", DOLL_EYES], [player, "speed", DOLL_SPEED], [player, "step_pitch", Vector2(1.15, 1.35)],
 		[player.get_node("Steps"), "stream", DollEyesSound.cloth_steps()], [player.get_node("Steps"), "volume_db", -17.0],
 		[_environment(), "ambient_light_color", _environment().ambient_light_color],
 	]:

@@ -12,7 +12,7 @@ ok dele. Regras que continuam valendo: ela nunca mente e nunca pede para termina
 | Por que ela escreveu em japonês? | 私の勝ち aparece uma vez só, sem ter sido mostrada antes | Parte 1 |
 | Mão e unha estranhas | Unhas claras demais e saltadas, dedos em gomos | Parte 2 |
 | Casas da rua pouco realistas | Paredes lisas, janelas coladas, nada em volta | Parte 2 |
-| Passos ainda não agradam | São sintetizados por código; já foram refeitos | Parte 3 |
+| Passos ainda não agradam | Eram sintetizados por código | Trocados por gravações que ele escolheu; falta ouvir no jogo |
 
 ## Parte 1. O motivo (proposta)
 Contado por objetos e poucas falas, nos primeiros minutos do capítulo 1.
@@ -42,3 +42,6 @@ Contado por objetos e poucas falas, nos primeiros minutos do capítulo 1.
   meia no tatame, na madeira, no azulejo e na terra; e os dela, descalços e molhados. Outros
   sons que incomodarem seguem o mesmo caminho. `scripts/sound/steps.gd`, `assets/`.
 - Só o ouvido do victor aprova: mandar amostras antes de trocar tudo.
+- Feito em 29/12/2026, com a escolha dele: `assets/steps/`, fontes em `assets/steps/origem.md`. Não
+  achamos passo descalço em tatame nem meia em azulejo: o dela no tatame é carpete com molhado, e o
+  de quem joga no azulejo é chinelo.

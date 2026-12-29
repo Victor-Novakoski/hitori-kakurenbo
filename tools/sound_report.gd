@@ -64,7 +64,7 @@ func _far(volume: float, unit_size: float, distance: float) -> float:
 func _catalog() -> void:
 	const FLOORS := {"tatami": StepSounds.Floor.TATAMI, "wood": StepSounds.Floor.WOOD, "tile": StepSounds.Floor.TILE, "earth": StepSounds.Floor.EARTH}
 	for ground: String in FLOORS:
-		_add("step_" + ground, Use.STEP, -16.0, StepSounds.step.bind(FLOORS[ground]))
+		_add("step_" + ground, Use.STEP, -13.0, StepSounds.step.bind(FLOORS[ground]))
 	for ground: String in FLOORS:
 		_add("hers_" + ground, Use.HERS, _far(0.0, 4.0, 3.0), StepSounds.step.bind(FLOORS[ground], true))
 	_add("knock", Use.ALERT, _far(-4.0, 5.0, 4.0), Sfx.knock)
