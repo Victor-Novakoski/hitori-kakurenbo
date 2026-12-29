@@ -303,6 +303,51 @@ def dry_vase(kit):
     kit.tube("Bark", [(.075, -.045, .52), (.07, -.02, .60), (.05, -.015, .68)], [.0025, .002, .001], 5)
 
 
+def plank_door(kit):
+    """Folha estreita de tábuas, 0,84 x 1,76 m, igual dos dois lados. O puxador fica em +X,
+    do lado do vão."""
+    top = 1.76
+    for x in (-.395, .395):
+        kit.box("Wood", (x, 0, top / 2), (.05, .032, top), .004)
+    for z, tall in ((.04, .08), (.86, .05), (top - .03, .06)):
+        kit.box("Wood", (0, 0, z), (.75, .030, tall), .003)
+    for i in range(5):
+        kit.box("Wood", (-.296 + i * .148, kit.rng.uniform(-.001, .001), top / 2), (.145, .012, top - .06), .002)
+    kit.box("Dark", (0, 0, top / 2), (.75, .004, top - .06), 0)  # fecha as frestas
+    for z in (.30, .56, 1.12, 1.38):  # travessas finas
+        kit.box("Wood", (0, 0, z), (.75, .022, .018), .002)
+    for s in (-1, 1):
+        kit.box("Iron", (.392, s * .0165, .94), (.030, .003, .10), .001)
+        kit.box("Dark", (.392, s * .0185, .94), (.017, .002, .080), 0)
+
+
+def back_door(kit):
+    """A porta dos fundos, fechada: 0,76 x 1,86 m com o batente, que sai 5 cm da parede em
+    y=0. Tábuas embaixo e vidro fosco em cima, com trinco."""
+    for x in (-.36, .36):
+        kit.box("Wood", (x, -.025, .93), (.05, .05, 1.86), .004)
+    kit.box("Wood", (0, -.025, 1.835), (.77, .055, .05), .004)
+    kit.box("Wood", (0, -.027, .012), (.67, .060, .024), .003)
+    for x in (-.305, .305):
+        kit.box("Wood", (x, -.022, .92), (.06, .028, 1.78), .003)
+    for z, tall in ((.08, .11), (1.02, .06), (1.77, .07)):
+        kit.box("Wood", (0, -.022, z), (.56, .028, tall), .003)
+    for i in range(4):
+        kit.box("Wood", (-.207 + i * .138, -.016, .56), (.136, .012, .88), .002)
+    kit.box("Dark", (0, -.008, .56), (.56, .004, .88), 0)  # fecha as frestas
+    kit.box("Frosted", (0, -.012, 1.39), (.56, .004, .70), 0)
+    for x in (-.093, .093):
+        kit.box("Wood", (x, -.020, 1.39), (.014, .016, .70), .002)
+    for z in (1.28, 1.51):
+        kit.box("Wood", (0, -.020, z), (.56, .014, .014), .002)
+    # Maçaneta gasta e a tranca corrida.
+    kit.box("Iron", (.305, -.0375, .93), (.040, .004, .15), .001)
+    kit.lathe("Steel", (.305, -.039, .955), [(.012, 0), (.010, .02), (.024, .032), (.026, .045), (.018, .056), (.002, .058)], "Y", 18)
+    kit.box("Iron", (.275, -.040, 1.13), (.13, .008, .030), .002)
+    kit.tube("Steel", [(.22, -.048, 1.13), (.375, -.048, 1.13)], .007, 8)
+    kit.tube("Steel", [(.25, -.048, 1.13), (.25, -.075, 1.135)], .006, 8)
+
+
 def house_roof(kit):
     """Telhado de quatro águas da casa toda, já no lugar: a origem é a da casa.
 
@@ -381,6 +426,7 @@ def house_roof(kit):
 
 
 if __name__ == "__main__":
-    main([slat_door, ofuro_deep, clothesline_small, house_roof, dish_cupboard, shoe_cabinet, alcove_shelves, squat_toilet, toilet_slippers, washstand, dry_vase],
+    main([slat_door, ofuro_deep, clothesline_small, house_roof, dish_cupboard, shoe_cabinet, alcove_shelves, squat_toilet, toilet_slippers, washstand, dry_vase,
+          plank_door, back_door],
          {"house_roof": (26, 2), "slat_door": (2.6, .9), "ofuro_deep": (2.4, .35), "clothesline_small": (2.8, 1.2), "dish_cupboard": (1.8, .5), "shoe_cabinet": (1.7, .3),
-          "alcove_shelves": (2.8, .7), "squat_toilet": (1.4, .2), "toilet_slippers": (.55, .02), "washstand": (1.5, .55), "dry_vase": (1.1, .3)})
+          "alcove_shelves": (2.8, .7), "squat_toilet": (1.4, .2), "toilet_slippers": (.55, .02), "washstand": (1.5, .55), "dry_vase": (1.1, .3), "plank_door": (2.6, .9), "back_door": (2.6, .9)})

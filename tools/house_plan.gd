@@ -16,6 +16,8 @@ const GENKAN_FLOOR := -0.3
 const YARD := -0.38
 ## Quanto o beiral passa da parede.
 const EAVES := 0.95
+## O meio da porta dos fundos, que nunca se abre, na parede norte da cozinha. Em metros.
+const BACK_DOOR := 6.86
 const MOON_WAY := Vector3(-0.35, -0.42, -1.0)
 const LAMP_COLOR := Color(1.0, 0.8, 0.55)
 ## A força de uma lâmpada; o jogo multiplica pela luz do momento (Game.LIGHT).
@@ -357,21 +359,22 @@ func _make_walls() -> void:
 
 
 ## A folha de cada porta estreita, aberta: a que corre fica ao lado do vão; onde não há
-## parede para ela, a porta é de dobradiça e encosta na parede vizinha.
-## Nome da folha -> [ao longo de x, a outra coordenada, meio da folha]
+## parede para ela, a porta é de dobradiça e encosta na parede vizinha. O puxador fica do
+## lado que fecha.
+## Nome da folha -> [ao longo de x, a outra coordenada, meio da folha, lado do puxador]
 const LEAVES := {
-	"Kitchen": [false, 4.07, -4.45], "Sewing": [false, 8.07, -4.9], "Store": [false, 10.93, -5.4],
-	"Dressing": [true, -0.92, 7.52], "Bath": [true, -0.93, 9.5], "Kids": [true, 0.07, 9.5],
-	"Laundry": [false, 12.07, 0.52], "Passage": [false, 13.07, 2.52], "ToiletEast": [false, 13.93, 3.4],
-	"Washstand": [true, 4.07, -1.53], "ToiletWest": [false, -1.07, 5.52],
+	"Kitchen": [false, 4.07, -4.45, 1], "Sewing": [false, 8.07, -4.9, 1], "Store": [false, 10.93, -5.4, 1],
+	"Dressing": [true, -0.92, 7.52, 1], "Bath": [true, -0.93, 9.5, -1], "Kids": [true, 0.07, 9.5, -1],
+	"Laundry": [false, 12.07, 0.52, 1], "Passage": [false, 13.07, 2.52, 1], "ToiletEast": [false, 13.93, 3.4, -1],
+	"Washstand": [true, 4.07, -1.53, -1], "ToiletWest": [false, -1.07, 5.52, 1],
 }
 
 
 func _make_leaves() -> void:
 	for leaf: String in LEAVES:
 		var entry: Array = LEAVES[leaf]
-		var middle: float = entry[2] * HALF_KEN
-		_strip(entry[0], entry[1] * HALF_KEN, middle - 0.42, middle + 0.42, 0.02, DOOR_TOP - 0.02, 0.03, _wood, false).name = "Leaf" + leaf
+		var at := _at(entry[2], entry[1], 0.02) if entry[0] else _at(entry[1], entry[2], 0.02)
+		_model("Leaf" + leaf, "plank_door", at, (0.0 if entry[0] else -PI / 2.0) + (0.0 if entry[3] > 0 else PI))
 	# A do escritório é de papel, como as da sala de receber: corre por fora da vizinha.
 	_strip(false, 2.075 * HALF_KEN, -2.98 * HALF_KEN, -2.02 * HALF_KEN, 0.02, DOOR_TOP - 0.01, 0.03, _door_paper, false).name = "LeafStudy"
 	for y: float in [-2.96, -2.04]:
@@ -429,7 +432,11 @@ func _make_front() -> void:
 		for i in int((to - from) / 0.09) + 1:
 			_strip(true, wall - 0.05, from + i * 0.09 - 0.012, from + i * 0.09 + 0.012, 0.8, 1.77, 0.04, _wood, false)
 	_strip(true, wall - 0.01, -2.05 * HALF_KEN, 2 * HALF_KEN, YARD, 0.55, 0.05, _boards, false)
-	_strip(true, wall - 0.01, 4 * HALF_KEN, 13.05 * HALF_KEN, YARD, 0.55, 0.05, _boards, false)
+	_strip(true, wall - 0.01, 4 * HALF_KEN, BACK_DOOR - 0.36, YARD, 0.55, 0.05, _boards, false)
+	_strip(true, wall - 0.01, BACK_DOOR + 0.36, 13.05 * HALF_KEN, YARD, 0.55, 0.05, _boards, false)
+	_strip(true, wall - 0.01, BACK_DOOR - 0.36, BACK_DOOR + 0.36, YARD, 0.0, 0.05, _boards, false)
+	_model("BackDoorOutside", "back_door", Vector3(BACK_DOOR, 0.0, wall), PI).scale.x = 0.94
+	_box(Vector3(BACK_DOOR, YARD + 0.1, wall - 0.27), Vector3(0.8, 0.2, 0.45), _stone, false)
 	for side: Array in [[false, -2.0, -6, 0], [false, 13.0, -6, 0], [false, 14.0, 0, 5], [true, 4.9, -1, 14], [false, -2.5, 4, 6.5], [true, 6.5, -2.5, -1], [false, -1.0, 5, 6.5], [false, 15.6, 2, 3], [true, 2.0, 14, 15.6], [true, 3.0, 14, 15.6]]:
 		_strip(side[0], side[1] * HALF_KEN, side[2] * HALF_KEN, side[3] * HALF_KEN, GROUND, -0.02, 0.08, _boards, false)
 
@@ -511,6 +518,7 @@ func _kitchen() -> void:
 	_solid("Fridge", _spot("fridge", Vector3(0.0, 0.85, 0.0)), Vector3(0.6, 1.7, 0.6))
 	# Mais estreito, para caber entre as duas portas.
 	_cupboard(_at(7.473, -3.285), PI, 0.84)
+	_model("BackDoor", "back_door", Vector3(BACK_DOOR, 0.0, -6 * HALF_KEN + 0.05)).scale.x = 0.94
 	_model("Calendar", "calendar", _at(7.5, -3.07, 1.5), PI)
 
 
