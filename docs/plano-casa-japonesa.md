@@ -24,20 +24,30 @@ A planta sai de `scripts/trial/trial_house.gd` para `tools/house_plan.gd`, chama
 
 ## Decisões (com a recomendação)
 
-### 1. A casa que muda: a mesma sala, de novo
-Hoje são oito corredores em volta do jardim. Na casa nova, as três salas do sul têm o
-mesmo tamanho e abrem uma para a outra. **Recomendo que elas parem de acabar.**
-- As batidas chamam até as salas. A luz falha. Você passa pela porta e está na sala do
-  altar. Passa de novo, e é a sala do altar. A porta de trás já está fechada.
-- São oito passagens, com o que já existe nas mesmas vezes: passos atrás (2), sapatos em
-  fila (3), o seu nome nas portas de papel (4), arroz e "eu não me chamo..." (5), o boneco
-  parado na sala do fundo (6).
-- O que muda sem ninguém explicar: a partir da 3ª, os cantos dos tatames se encontram; na
-  7ª, o altar sumiu e só ficou a almofada. Na 8ª, o papel abre para a varanda, e a casa volta.
-- Portas abertas em lados alternados: nunca se vê mais de uma sala à frente.
+### 1. A casa que muda: os cômodos trocam de lugar (ideia do victor)
+Você sai da cozinha e está na entrada. Volta pela mesma porta, e é o escritório. Sempre
+termina no banho. Só acontece depois da primeira rodada, quando já se aprendeu a casa.
+- **As portas aparecem fechadas**, e quem joga abre cada uma com [E]. O cômodo de trás é
+  escolhido antes de a folha correr: o que se vê pela porta é onde se entra. Ninguém é
+  teletransportado, e nada muda à vista.
+- **Passou, a porta se fecha** quando você não está olhando. Abrir de novo dá em outro cômodo.
+- **Oito portas.** Cada uma conta, inclusive voltar; a oitava é o banho. Não há beco nem
+  jeito de ficar preso. Quem para ouve batidas atrás de uma porta.
+- **Cresce a cada porta**, com o que já existe nas mesmas vezes: passos atrás (2), sapatos
+  em fila (3), o seu nome no papel (4), arroz e "eu não me chamo..." (5), o boneco parado
+  (6). Desde a 3ª, menos luz e os cantos dos tatames juntos; na 7ª, nenhum som.
+- **No banho**, a banheira cheia, como no começo. A luz falha, e a casa volta ao normal com
+  você ainda no banho.
 
-Não há parede inventada: é a sala que ele já conhece. *Outra opção:* a varanda que se
-alonga. É mais simples, mas volta a ser um corredor comprido, o que já foi recusado.
+**A confirmar com o victor:** "banheiro" é o banho, com a banheira do ritual, e não um dos
+dois sanitários? Recomendo o banho: é onde a história começou.
+
+Por dentro: entram nove cômodos (cozinha, família, entrada, escritório, pais, costura,
+altar, crianças e visitas). A mesma planta gera a casa e cada cômodo avulso, com as quatro
+paredes dele; na casa montada, a parede é dividida por dois. Só existem à vista o cômodo
+atual e o que a porta aberta mostra. Móveis e objetos copiam o estado da casa (futon
+dobrado, itens já pegos). Esconderijos e pontos ficam desligados no trecho, como hoje; o
+som do piso segue o cômodo.
 
 ### 2. Esconderijos: os nomes internos ficam, os lugares mudam
 | Nome guardado | Na casa nova | Texto |
@@ -87,7 +97,7 @@ Depois da 1.1, as outras quatro andam em paralelo: não dividem arquivos.
 **Leva 2. A casa nova existe no jogo (`--house=new`)**
 | Parte | Arquivos | Teste |
 |---|---|---|
-| 2.1 Planta, móveis, luzes e lugares | `tools/house_plan.gd`, `tools/build_scenes.gd`, `scenes/`, `game.gd` | `run.gd places --house=new` |
+| 2.1 Planta em cômodos, móveis, luzes, lugares e folha em toda porta | `tools/house_plan.gd`, `tools/build_scenes.gd`, `scenes/`, `game.gd` | `run.gd places --house=new` |
 | 2.2 Porta de ripas, ofurô, varal menor | novo `tools/blender/house.py` | fotos |
 | 2.3 Esconderijos: entrar, espiar, vê-la passar | `tools/house_plan.gd`, `rounds/round.gd` | `run.gd places --house=new` e fotos de dentro |
 | 2.4 Ela anda por portas e cômodos; o robô também | `rounds/hunt.gd`, `rounds/search.gd`, `tools/play/bot.gd` | `tools/trial_walk.gd` adaptado |
@@ -98,8 +108,9 @@ Depois da 1.1, as outras quatro andam em paralelo: não dividem arquivos.
 |---|---|---|
 | 3.1 Caps. 1 e 2, costura e diário | `c1`, `c2`, `ritual/sewing.gd`, `diary.gd` | `run.gd c1_return c2_your_turn diary` |
 | 3.2 Primeira rodada | `rounds/round_1.gd`, `rounds/round.gd` | `run.gd c3_its_turn --half=0` e `--half=1` |
-| 3.3 A casa que muda | `scripts/changing_house.gd`, `c3_its_turn.gd`, `tools/photo.gd` | o mesmo, e fotos das 8 passagens |
-| 3.4 Rodadas 2 e 3 | `rounds/round_2.gd`, `round_3.gd`, `hunt.gd`, `search.gd` | o mesmo |
+| 3.3 Cômodos avulsos, portas que abrem e o sorteio | `tools/house_plan.gd`, novo `scripts/shuffled_rooms.gd`, novo `tools/play/rooms.gd` | `run.gd rooms`: 500 sequências, com idas e voltas; toda porta dá num cômodo e a oitava no banho |
+| 3.4 O trecho no cap. 3, até a casa voltar | `scripts/changing_house.gd`, `c3_its_turn.gd`, `tools/photo.gd` | `run.gd c3_its_turn`, e fotos das 8 portas |
+| 3.5 Rodadas 2 e 3 | `rounds/round_2.gd`, `round_3.gd`, `hunt.gd`, `search.gd` | o mesmo |
 
 **Aqui o victor joga até o fim do cap. 3**, antes de o resto ser passado.
 
@@ -116,13 +127,13 @@ Depois da 1.1, as outras quatro andam em paralelo: não dividem arquivos.
 |---|---|---|
 | 5.1 A nova vira a única; saem a antiga, `--house` e a cena de teste | `scenes/`, `scripts/trial/`, `tools/` | suíte inteira e salvamento antigo |
 | 5.2 Modelos no lugar das caixas: armário de louça, sanitário, sapateira, prateleiras | `tools/blender/house.py` | fotos |
-| 5.3 Folhas nas portas estreitas; porta dos fundos na cozinha, fechada | `tools/house_plan.gd` | `run.gd places` e fotos |
+| 5.3 Acabamento das folhas estreitas; porta dos fundos na cozinha, fechada | `tools/house_plan.gd` | `run.gd places` e fotos |
 | 5.4 Desempenho a 1920x1080 com o jogo dentro, em todos os cômodos | conforme a medição | `tools/photo.gd`, até 10 ms |
 | 5.5 Partida inteira pelos cinco finais, fotos olhadas, `docs/` | `docs/`, `AGENTS.md` | `run.gd full` e suíte |
 
 ## Ideias de medo: quais entram
-- **Entram:** tatames com os cantos juntos (3.3); o rolo do tokonoma, outro depois que a
-  casa muda (3.3). **Se sobrar espaço:** os chinelos do sanitário virados para dentro (5.2).
+- **Entram:** tatames com os cantos juntos (3.4); o rolo do tokonoma, outro depois que a
+  casa muda (3.4). **Se sobrar espaço:** os chinelos do sanitário virados para dentro (5.2).
 - **Fica de fora:** a sombra pelas ripas acima das portas; ela já é vista de três formas.
 - Itens **[S]** do estudo que o jogo vai usar são conferidos em fonte antes: a grade dos
   tatames de velório e a porta de correr com ripas.
@@ -130,6 +141,8 @@ Depois da 1.1, as outras quatro andam em paralelo: não dividem arquivos.
 ## Riscos
 - **Rodadas 2 e 3:** ela dava a volta pelo anel; agora passa por portas. É a parte mais
   delicada para o medo, e só jogando se sabe.
+- **Cômodos que trocam:** é a parte nova maior. Se uma porta mostrar emenda ou parede
+  trocada, o truque aparece; por isso só uma porta fica aberta por vez.
 - **Lugar apertado:** na sala da família e no quarto das crianças, a mesa e o futon saem um
   pouco do lugar para ela passar diante do armário.
 - **Vista de fora:** a casa aprovada só tem forro. O menu, a fuga de 2007 e o final de
