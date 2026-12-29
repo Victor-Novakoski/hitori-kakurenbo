@@ -5,7 +5,7 @@ cômodos que trocam terminando no banho, onde fica a banheira do ritual.
 A casa aprovada e o estudo estão em [casa-japonesa.md](casa-japonesa.md).
 
 ## Onde parou (29/12/2026)
-**Levas 1 e 2 prontas; a próxima é a leva 3, numa sessão nova.** O jogo ainda abre na casa
+**Levas 1 e 2 e a parte 4.1 (cap. 4) prontas; falta a leva 3 e o resto da 4.** O jogo ainda abre na casa
 antiga; `--house=new` abre na japonesa. Suíte na antiga: 58 ok. Na nova já passam `places`,
 `core`, `c1_return` e `c2_your_turn` (faltam as fotos dos dois); o resto é das levas 3 e 4.
 
@@ -16,6 +16,20 @@ casa nova. Quando a parte 3.4 existir, ela entra no lugar de `_is_new_house()`, 
 `c3_its_turn.gd`. Na nova passam agora o cap. 3 quase todo, `c4_who_writes:escondido` e os
 finais `venceu`, `queimou` e `saiu`. Falham: a TV que não sossega na porta da rodada 2
 (3.5), `diary`, o boneco do outro lado do jardim (3.2) e o cap. 5 (4.2).
+
+**Capítulo 4 na casa nova (4.1, 29/12/2026):** `c4_who_writes` passa inteiro nas duas casas,
+e as fotos dos dois ramos foram olhadas, do reflexo à fuga. Falta o victor jogar
+(`godot --path . -- --house=new --chapter=4`). O que as fotos mostraram e o teste não via:
+- 2007 escondia a casa inteira: `past.gd` apaga o que foi posto em tempo de jogo, e a casa
+  nova é posta assim. O teste agora confere a casa à vista, e a irmã e quem joga no cômodo
+  certo, fora de parede e móvel.
+- Lugar novo nas duas casas: `counting_wall`, a parede em que ela tapa os olhos.
+- Ela vai para a porta da costura no último ponto (`sewn`, em `nail.gd`), com a câmera
+  fechada nas mãos: na sala menor, depois disso nunca há hora sem ela à vista.
+- Só na casa nova: abajur entre os futons no lugar da luz de teto, luz da entrada mais forte,
+  lua mais fraca com as lâmpadas acesas (parecia sol) e as casas do outro lado da rua.
+- O boneco fica 16 cm mais para o fundo da banheira em 2007: no ofurô a cabeça entrava na
+  borda. Os caps. 2 e 6 ainda usam o desvio antigo (`tub_water`, z -0.12): ver em 3.1 e 4.3.
 
 **O que existe agora**
 - A planta fica em `tools/house_plan.gd`, em meio ken: `ROOMS`, `PLACES`, `WAYS` (por onde
@@ -44,17 +58,13 @@ finais `venceu`, `queimou` e `saiu`. Falham: a TV que não sossega na porta da r
   fixo: na casa maior ela anda mais depressa. Ouvir e ajustar.
 
 **Para a leva 4**
-- 4.1: os passos da irmã até o banheiro vão em linha reta (usar `steps_between`), e as cenas
-  precisam de espaço livre: 2,6 m diante da banheira, 3 m diante da mesa de costura.
-  `futon_hers` cai na frente do armário. Em `past.gd`, a sala da família já tem luz de teto
-  (não criar outra), e `lights_off()` precisa apagar também `Family`, `AltarRoom` e os dois
-  `Toilet`.
 - 4.2: caixas no quarto de hóspedes; os 3 passos até a porta, na cena dos desenhos; o lado
   da luz por baixo das portas; a dica "falta o quarto das visitas". `door_kids_parents` agora
   é a passagem das crianças para o altar.
 - 4.3: luzes de `unplayed.gd` em pontos fixos e o raio de 2,9 m em volta dela; o relógio
   supõe parede fina atrás; as câmeras do final da troca não podem cair dentro de parede.
-- A porta da frente, o quintal e o portão já existem na casa: `past.gd` só abre a porta.
+- A porta da frente, o quintal e o portão já existem na casa: `past.gd` só abre a porta, e
+  `_put_street()` põe a rua.
 
 ## Ponto de partida, medido em 29/12/2026
 - Suíte atual: 57 ok, nenhuma falha, 35 segundos.
