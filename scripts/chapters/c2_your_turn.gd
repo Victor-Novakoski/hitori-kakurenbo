@@ -81,7 +81,7 @@ func _drown() -> void:
 	game.set_notes("- pôr %s na banheira" % doll_name)
 	await game.wait_for_spot("banheira", _tub, "Pôr %s na água" % doll_name)
 	game.play(Sfx.stab(), -14.0)
-	game.doll.appear(game.house.at("tub", Vector3(0.03, 0.36, -0.12)), 0.6)
+	game.doll.appear(game.house.at("tub_water", Vector3(0.03, 0.025, -0.12)), 0.6)
 	game.doll.rotation = Vector3(-PI / 2.0, game.house.facing("tub", PI), 0.0)
 	game.add_note("banheira", _tub, "Olhar", "%s não afunda." % doll_name)
 	game.think("%s fica olhando para o teto." % doll_name, 4.0)

@@ -151,7 +151,7 @@ func _bathroom() -> void:
 	game.call_from(_tub, Sounds.water, "Ela espera você pôr o boneco na água.", 7.0, -12.0)
 	await game.wait_for_spot("banheira", _tub, "Pôr o boneco na água")
 	game.play(Sounds.water(), -6.0)
-	game.doll.appear(game.house.at("tub", Vector3(0.03, 0.36, -0.12)), 0.6)
+	game.doll.appear(game.house.at("tub_water", Vector3(0.03, 0.025, -0.12)), 0.6)
 	game.doll.rotation = Vector3(-PI / 2.0, game.house.facing("tub", PI), 0.0)
 	game.add_note("banheira", _tub, "Olhar", "Ele olha para o teto.")
 	await game.wait(1.0)
