@@ -158,6 +158,7 @@ func _sit_and_read(first: bool) -> void:
 	terminal.note("nanashi_07: achei o resto da página. pra terminar é assim:")
 	terminal.note("nanashi_07: água com sal na boca, sem engolir. o que sobrar no copo vai no boneco.")
 	terminal.note("nanashi_07: aí \"eu venci\", três vezes. tudo em duas horas, senão não sei.")
+	terminal.note("yuki_m: \"eu venci\" é de quem achou o outro.")
 	terminal.note("yuki_m: e depois queima. todo mundo esquece dessa parte.")
 	terminal.note("nanashi_07: yuki?")
 	terminal.note("(sem respostas desde 2007)\n")

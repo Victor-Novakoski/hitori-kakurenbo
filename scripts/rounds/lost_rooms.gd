@@ -58,6 +58,7 @@ func _exit_tree() -> void:
 ## do leste, virados para dentro, como se houvesse alguém lá.
 static func leave_signs(of: Game) -> void:
 	(of.house.get_node("ScrollInk") as Label3D).text = SCROLL
+	of.add_note("rolo", of.house.get_node("ScrollInk").global_position, "Olhar", "Não é mais \"esperar\".\nAgora está escrito \"estar aqui\".")
 	(of.house.get_node("ToiletSlippers") as Node3D).rotation.y = PI / 2.0 + 0.04
 
 

@@ -55,7 +55,7 @@ sal, pela costura, pela porta e pelo relógio.
 ## Finais
 | Final | Como se chega |
 |---|---|
-| Eu venci (principal) | Sal na boca, jogar o copo e escrever "eu venci" três vezes; na terceira, a frase se escreve em japonês, 私の勝ち, na letra dela (susto grande 3: a mão segura seu pulso) |
+| Eu venci (principal) | Sal na boca, jogar o copo e escrever "eu venci" três vezes; na terceira, a frase se escreve na letra dela, e ela diz "eu achei você." (susto grande 3: a mão segura seu pulso) |
 | Queimar | Depois de vencer, voltar e queimar o boneco na lanterna do jardim |
 | Trocar de lugar | Saber da unha (cap. 4) e pôr a sua no lugar da dela |
 | Passou das 2 horas | O relógio chega às 5h sem encerrar |

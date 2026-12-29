@@ -11,10 +11,19 @@ const BRANCHES := {
 
 
 func play() -> void:
+	var is_new := not game.memory.has("name")
+	await secs(1.5)
+	check((game.step == "antes") == is_new, "o motivo é contado a quem chega pela primeira vez")
+	await shot("antes")
+	await until(func() -> bool: return game.step == "chegada", 40.0, "chegar à casa")
 	await secs(3.0)
 	await shot("chegada")
 	if plan.get("lock", true):
 		await use("porta")
+	await use("rolo")
+	await secs(0.6)
+	check("esperar" in game._thought.text, "o rolo diz o que está escrito")
+	await shot("rolo")
 	var returning := game.memory.get("unfinished", false) as bool
 	await use("pc")
 	await talk(func() -> bool: return game.terminal.can_leave)

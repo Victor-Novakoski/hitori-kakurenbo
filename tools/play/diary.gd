@@ -22,6 +22,7 @@ func play() -> void:
 
 
 func _chapter_one() -> void:
+	await until(func() -> bool: return game.step == "chegada", 40.0, "chegar à casa")
 	await secs(3.0)
 	check(_spots() == ["diario", "pagina_luz", "pagina_ultima"], "folhas do capítulo 1: %s" % [_spots()])
 	await _look_from(game.house.at("kids_room", Vector3(-0.1, 0.0, 0.5)), "diario")

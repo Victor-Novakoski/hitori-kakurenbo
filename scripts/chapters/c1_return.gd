@@ -2,13 +2,47 @@ extends Chapter
 ## 1. A volta: a casa dos pais e a primeira conversa no fórum.
 
 
+## O que trouxe você até aqui, na tela preta, antes de abrir a porta: [texto, segundos].
+const BEFORE: Array[Array] = [
+	["2h10", 2.2],
+	["O celular acendeu.\nResposta nova num tópico que estava parado desde 2007.", 5.5],
+	["Foi ali que você e a sua irmã acharam a brincadeira.\nEla sumiu naquela mesma noite, dentro de casa.", 6.0],
+	["No celular, a resposta não abre.\nTalvez abra no computador do papai.", 5.0],
+	["A casa foi vendida. Às nove da manhã você entrega as chaves.\nTem de ser agora.", 5.5],
+]
+
+
 func play() -> void:
-	game.step = "chegada"
 	game.close_eyes()
+	# Quem já esteve aqui conhece o motivo.
+	if not game.memory.has("name"):
+		await _before()
+	game.step = "chegada"
 	game.open_eyes(2.5, 0.6)
-	game.think("A casa dos seus pais. Amanhã ela é de outra pessoa.", 6.0)
+	game.think("Três da manhã. A casa dos seus pais, pela última vez.", 6.0)
 	await game.call_to_computer(9.0)
 	await _first_talk()
+
+
+## [E] passa para a próxima frase.
+func _before() -> void:
+	game.step = "antes"
+	game.begin_scene()
+	await game.wait(0.8)
+	for card in BEFORE:
+		game.show_center(card[0])
+		var left: float = card[1]
+		var was_down := true
+		while left > 0.0:
+			await game.next_frame()
+			left -= get_process_delta_time()
+			var is_down := Input.is_physical_key_pressed(KEY_E)
+			if is_down and not was_down:
+				break
+			was_down = is_down
+		game.show_center("")
+		await game.wait(0.5)
+	game.end_scene()
 
 
 func settle() -> void:
@@ -22,11 +56,13 @@ func _first_talk() -> void:
 	game.step = "conversa"
 	game.sit_down()
 	terminal.note("tópico aberto em 21/04/2007")
+	terminal.note("nanashi_07: é esconde-esconde com um boneco. você acha ele, depois ele procura você.")
+	terminal.note("nanashi_07: quem acha o outro vence.")
 	terminal.note("nanashi_07: alguém já fez até o fim?")
 	terminal.note("yuki_m: apaguei a tv na metade. não façam isso.")
 	terminal.note("nanashi_07: yuki? ainda está aí?")
 	terminal.note("(sem respostas desde 2007)\n")
-	await terminal.pause(4.0)
+	await terminal.pause(7.0)
 	if memory.get("unfinished", false):
 		await terminal.her("por que você saiu?", 2.0)
 		await terminal.her(_time_away(), 1.5)
