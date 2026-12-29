@@ -6,6 +6,8 @@ Siga também `~/projects/AGENTS.md`.
 - Conferir sem abrir janela:
   `godot --headless --path . --import` e `godot --headless --path . --quit-after 5`.
 - Cenas geradas por `tools/build_scenes.gd` (sobrescreve `scenes/*.tscn`).
+- Posição na casa se pede pelo nome: `game.house.at("tub", desvio)` e `facing("tub", giro)`.
+  Os nomes ficam em `PLACES`, no mesmo arquivo. Nunca escreva a coordenada no script.
 - Boneco: `blender --background --factory-startup --python tools/blender/doll.py`
   gera `assets/doll/doll.glb` (feito por código, sem material de terceiros);
   depois rode o `--import`. Com `-- <pasta>` no fim, tira fotos.

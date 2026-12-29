@@ -1,7 +1,32 @@
 # Plano: o jogo na casa japonesa
 
-De 29/12/2026. Contém spoilers. **Esperando o ok do victor; nada do jogo mudou ainda.**
+De 29/12/2026. Contém spoilers. **Aprovado pelo victor em 29/12/2026**, com o trecho dos
+cômodos que trocam terminando no banho, onde fica a banheira do ritual.
 A casa aprovada e o estudo estão em [casa-japonesa.md](casa-japonesa.md).
+
+## Onde parou (29/12/2026)
+**Leva 1 pronta; a próxima é a leva 2, numa sessão nova.** O jogo ainda usa a casa antiga.
+Suíte: 58 ok. Fotos do final principal e de 2007 comparadas com as de antes: iguais, fora a
+cabeça do boneco, que sempre tomba para um lado sorteado. Mudou só o som de alguns passos
+dela (rodada 1, xícara do cap. 5, final da troca), que agora seguem os caminhos da casa.
+
+Os lugares ficam em `PLACES`, em `tools/build_scenes.gd`. No desvio, +z sai do móvel para o
+cômodo. O teste `places` acusa nome pedido que não existe.
+
+**O que não se ajusta só movendo o móvel:**
+- 2.4: `NEAR` e `WAY` em `tools/play/bot.gd` são posições fixas da casa antiga.
+- 2.5: em `night_2007/past.gd`, a parede da frente supõe a parede `OutS`, de 16,8 x 2,4 m.
+- 3.1: folhas do diário com desvio até um móvel vizinho ("convite" sai da TV, "cabana" do
+  balcão); `ROOM` em `diary/rest.gd`; o rangido "fora do banheiro" no cap. 2.
+- 3.2: na rodada 1, o boneco aparece "do outro lado do jardim".
+- 3.4: `RING`, em `changing_house.gd` e `c3_its_turn.gd`, ainda é da casa que muda antiga.
+- 3.5: `DOORWAYS` em `rounds/round_2.gd` depende de se ver a mesa.
+- 4.1: os passos da irmã até o banheiro vão em linha reta (usar `steps_between`), e as cenas
+  precisam de espaço livre: 2,6 m diante da banheira, 3 m diante da mesa de costura.
+- 4.2: caixas no quarto de hóspedes; os 3 passos até a porta, na cena dos desenhos; o lado
+  da luz por baixo das portas.
+- 4.3: luzes de `unplayed.gd` em pontos fixos e o raio de 2,9 m em volta dela; o relógio
+  supõe parede fina atrás; as câmeras do final da troca não podem cair dentro de parede.
 
 ## Ponto de partida, medido em 29/12/2026
 - Suíte atual: 57 ok, nenhuma falha, 35 segundos.
