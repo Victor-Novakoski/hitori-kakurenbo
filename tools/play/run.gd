@@ -24,7 +24,8 @@ class ErrorCatcher extends Logger:
 
 	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor: bool, type: int, _traces: Array[ScriptBacktrace]) -> void:
 		# Janela sem foco não prende o mouse: é do ambiente, não do jogo.
-		if type != ERROR_TYPE_WARNING and rationale != "NO GRAB" and code != "NO GRAB":
+		# E o renderizador fictício de --headless reclama de material ao soltar a cena.
+		if type != ERROR_TYPE_WARNING and "rendering/dummy" not in file and rationale != "NO GRAB" and code != "NO GRAB":
 			errors.append("%s (%s:%d, %s)" % [rationale if not rationale.is_empty() else code, file, line, function])
 
 

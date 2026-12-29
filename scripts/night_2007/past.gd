@@ -10,7 +10,7 @@ const WARM := Color(1.0, 0.77, 0.52)
 ## O que não é de 2007, ou está em outro lugar.
 const GONE: Array[String] = [
 	"KidsFutonFolded", "ShoesMan", "ShoesWoman", "ShoesChild", "Clothesline", "Knife",
-	"FrontDoorModel", "OutS", "AltarModel", "ItemRice", "ItemThread", "TvScreen",
+	"FrontDoorModel", "AltarModel", "ItemRice", "ItemThread", "TvScreen",
 ]
 const QUIETEST := 4
 const CHILD_EYES := 1.1
@@ -246,25 +246,14 @@ func _warm_lights() -> void:
 	light.position.y = 1.9
 
 
-## Troca a parede da frente por outra com o vão da porta, e põe a noite lá fora.
+## Abre a porta da frente e acende a rua. Na casa japonesa o vão, o quintal e o portão
+## já existem; na antiga, a parede da frente é trocada por outra com o vão.
 func _open_front_wall() -> void:
-	var wall: MeshInstance3D = _house.get_node("OutS")
-	var plaster := wall.material_override
-	var stone: Material = (_house.get_node("Step") as MeshInstance3D).material_override
-	var wood: Material = (_house.get_node("RafterS0") as MeshInstance3D).material_override
-	change(wall.get_node("Body"), "collision_layer", 0)
 	add_child(_front)
 	_front.position = game.house.at("front_door")
 	_front.rotation.y = game.house.facing("front_door")
-	_box(Vector3(0.8, 0.0, -0.13), Vector3(5.8, 2.4, -0.03), plaster, true)
-	_box(Vector3(-11.0, 0.0, -0.13), Vector3(-0.8, 2.4, -0.03), plaster, true)
-	_box(Vector3(-0.8, 2.0, -0.13), Vector3(0.8, 2.4, -0.03), plaster)
-	_box(Vector3(-11.0, 2.36, -1.03), Vector3(5.8, 2.46, -0.13), wood)
-	_box(Vector3(-7.6, -0.3, -8.73), Vector3(6.4, -0.08, -0.13), stone)
-	for i in 5:
-		_box(Vector3(-0.8 + 0.07 * (i % 2), -0.1, -1.13 - i * 0.85), Vector3(0.05 + 0.05 * (i % 2), -0.03, -0.48 - i * 0.85), stone)
-	_box(Vector3(0.6, -0.1, -5.88), Vector3(6.4, 1.5, -5.73), wood)
-	_box(Vector3(-7.6, -0.1, -5.88), Vector3(-1.3, 1.5, -5.73), wood)
+	if _house.has_node("OutS"):
+		_replace_front_wall(_house.get_node("OutS"))
 	var street := OmniLight3D.new()
 	street.light_color = Color(0.6, 0.72, 1.0)
 	street.light_energy = 0.9
@@ -278,6 +267,23 @@ func _open_front_wall() -> void:
 		panel.position = Vector3(side * 0.385, 0.0, -0.016 * side)
 		if side < 0.0:
 			_panel = panel
+
+
+func _replace_front_wall(wall: MeshInstance3D) -> void:
+	change(wall, "visible", false)
+	var plaster := wall.material_override
+	var stone: Material = (_house.get_node("Step") as MeshInstance3D).material_override
+	var wood: Material = (_house.get_node("RafterS0") as MeshInstance3D).material_override
+	change(wall.get_node("Body"), "collision_layer", 0)
+	_box(Vector3(0.8, 0.0, -0.13), Vector3(5.8, 2.4, -0.03), plaster, true)
+	_box(Vector3(-11.0, 0.0, -0.13), Vector3(-0.8, 2.4, -0.03), plaster, true)
+	_box(Vector3(-0.8, 2.0, -0.13), Vector3(0.8, 2.4, -0.03), plaster)
+	_box(Vector3(-11.0, 2.36, -1.03), Vector3(5.8, 2.46, -0.13), wood)
+	_box(Vector3(-7.6, -0.3, -8.73), Vector3(6.4, -0.08, -0.13), stone)
+	for i in 5:
+		_box(Vector3(-0.8 + 0.07 * (i % 2), -0.1, -1.13 - i * 0.85), Vector3(0.05 + 0.05 * (i % 2), -0.03, -0.48 - i * 0.85), stone)
+	_box(Vector3(0.6, -0.1, -5.88), Vector3(6.4, 1.5, -5.73), wood)
+	_box(Vector3(-7.6, -0.1, -5.88), Vector3(-1.3, 1.5, -5.73), wood)
 
 
 func _box(from: Vector3, to: Vector3, material: Material, solid := false) -> void:

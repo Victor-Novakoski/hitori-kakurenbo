@@ -3,8 +3,9 @@ extends EditorScenePostImport
 ## Troca os materiais dos móveis pelos da casa, pelo nome dado em
 ## tools/blender/furniture.py e props.py. O que não está na lista fica como veio.
 
-## Rasteiros demais para a sombra aparecer; sem ela, o quadro fica mais leve.
-const NO_SHADOW: Array[String] = ["garden", "wall_drawings", "calendar"]
+## Rasteiros demais para a sombra aparecer; sem ela, o quadro fica mais leve. A do telhado
+## é a do forro do beiral, em tools/house_plan.gd.
+const NO_SHADOW: Array[String] = ["garden", "wall_drawings", "calendar", "house_roof"]
 const SURFACE := preload("res://shaders/surface.gdshader")
 # nome: [cor, aspereza, tipo de superfície]
 const LOOKS := {
@@ -32,6 +33,7 @@ const LOOKS := {
 	"BookBlue": [Color(0.09, 0.13, 0.2), 0.8, 7],
 	"BookGreen": [Color(0.09, 0.15, 0.1), 0.8, 7],
 	"BookBrown": [Color(0.24, 0.15, 0.09), 0.8, 7],
+	"RoofTile": [Color(0.15, 0.16, 0.175), 0.55, 7],
 	"Stone": [Color(0.34, 0.35, 0.35), 0.95, 5],
 	"Silhouette": [Color(0.02, 0.02, 0.023), 1.0, 6],
 	"Bark": [Color(0.15, 0.115, 0.09), 1.0, 5],

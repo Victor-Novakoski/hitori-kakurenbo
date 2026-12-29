@@ -102,7 +102,8 @@ func _check_tub() -> void:
 	camera.global_transform = before
 
 
-## Quem joga chega a todo cômodo, a todo esconderijo e onde se usa cada ponto.
+## Quem joga chega a todo cômodo, a todo esconderijo, onde se usa cada ponto e ao jardim,
+## de onde só se volta pela varanda.
 func _walk_everywhere() -> void:
 	var goals: Array[Vector3] = []
 	for room: Array in game.house.rooms:
@@ -111,6 +112,7 @@ func _walk_everywhere() -> void:
 		goals.append(spot.get_node("Front").global_position)
 	for id: String in NEAR:
 		goals.append(near(id))
+	goals.append_array([game.house.at("lantern", Vector3(-0.8, 0.0, 0.1)), game.house.at("garden", Vector3(2.2, 0.0, 0.0)), game.house.at("altar_room")] as Array[Vector3])
 	for goal in goals:
 		if not await route(goal):
 			check(false, "o robô não chegou a " + _plan(goal))

@@ -121,6 +121,8 @@ func route(target: Vector3, stop := 0.25) -> bool:
 	var points: Array[Vector3] = []
 	if not game.house.rooms.is_empty():
 		points.assign(game.house.way_points)
+		# Ao pé das pedras, por onde se sai para o jardim, e o meio dele.
+		points.append_array([game.house.at("veranda", Vector3(0.0, 0.0, -1.65)), game.house.at("garden")] as Array[Vector3])
 	for side: float in [-1.0, 1.0] if points.is_empty() else []:
 		for point: Array in WAY:
 			points.append(Vector3(side * point[0], 0.0, point[1]))

@@ -12,7 +12,6 @@ var _screens: Array[AudioStreamPlayer3D] = []
 
 func stage() -> void:
 	change(_house.get_node("FrontDoorModel"), "visible", false)
-	change(_house.get_node("OutS"), "visible", false)
 	_open_front_wall()
 	var street := put("ending_street", game.house.at("front_door", Vector3(-0.35, 0.0, -6.03)), game.house.facing("front_door"))
 	_windows = ShaderMaterial.new()

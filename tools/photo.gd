@@ -6,6 +6,7 @@
 ## reflexo e reflexo_trocado.
 ## "varanda" tem o boneco a um metro. Para medir, abra uma cópia só de cada vez.
 ## "dentro_KidsWardrobe" é de dentro do esconderijo, com ela passando.
+## "rua" abre a porta da frente e fotografa a saída, de noite e ao amanhecer.
 ## "nome:ritual" usa a luz de depois da contagem, com lanterna.
 extends SceneTree
 
@@ -61,6 +62,9 @@ const NEW_VIEWS := {
 	"varanda": [[13.3, 4.5, 1.45], [-1.0, 4.6, 1.1]],
 	"varanda_jardim": [[5.5, 4.3, 1.45], [5.2, 9.0, 0.0]],
 	"jardim": [[7.0, 11.5, 0.9], [4.5, 4.0, 1.0]],
+	"jardim_casa": [[1.5, 12.8, 0.9], [7.0, 3.0, 1.3]],
+	"beiral": [[5.5, 6.6, 1.0], [11.0, 4.6, 2.2]],
+	"sair": [[5.5, 3.6, 1.45], [5.5, 6.5, -0.2]],
 	"sanitario": [[13.6, 2.6, 1.45], [15.4, 2.4, 0.3]],
 	"sanitario_oeste": [[-1.3, 4.6, 1.45], [-1.9, 6.3, 0.2]],
 }
@@ -105,6 +109,9 @@ func _run(folder: String, names: PackedStringArray) -> void:
 		if entry == "planta":
 			await _shoot_plan(game, folder)
 			continue
+		if entry.begins_with("rua"):
+			await _shoot_street(game, folder)
+			continue
 		if entry.begins_with("dentro_"):
 			await _shoot_inside(game, folder, entry)
 			continue
@@ -129,6 +136,30 @@ func _run(folder: String, names: PackedStringArray) -> void:
 		root.get_texture().get_image().save_png("%s/%s.png" % [folder, entry.replace(":", "_")])
 		print("%s %.1f ms" % [entry, times[75]])
 	quit()
+
+
+## A porta da frente aberta e a rua: da entrada, do degrau, do portão para fora e para trás.
+func _shoot_street(game: Game, folder: String) -> void:
+	var outside: Node3D = load("res://scripts/endings/outside.gd").new()
+	outside.game = game
+	game.add_child(outside)
+	outside.stage()
+	game.set_mood(game.Mood.RITUAL)
+	outside.open_door(0.1)
+	var door := func(x: float, y: float, z: float) -> Vector3: return game.house.at("front_door", Vector3(x, y, z))
+	var camera: Camera3D = game.player.camera
+	for is_day: bool in [false, true]:
+		if is_day:
+			outside.dawn(0.0)
+			outside.set_screens(0.4)
+		for view: Array in [["entrada", door.call(-0.35, 1.45, 1.6), door.call(-0.35, 1.0, -5.0)], ["degrau", door.call(-0.35, 1.45, -0.6), door.call(-0.6, 1.2, -6.0)], ["portao", door.call(-0.35, 1.47, -6.63), door.call(-3.35, 1.92, -13.63)], ["casa", door.call(-2.6, 1.47, -8.6), door.call(1.0, 1.6, 0.0)]]:
+			camera.global_position = view[1]
+			camera.look_at(view[2])
+			await create_timer(0.5).timeout
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/rua_%s%s.png" % [folder, view[0], "_dia" if is_day else ""])
+	outside.queue_free()
+	await create_timer(0.2).timeout
 
 
 ## De dentro de um esconderijo, com ela a caminho, parada diante das ripas e encostada

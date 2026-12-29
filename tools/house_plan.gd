@@ -12,6 +12,10 @@ const DOOR_TOP := 1.8
 const CEILING := 2.4
 const GROUND := -0.45
 const GENKAN_FLOOR := -0.3
+## O quintal da frente, um pouco mais alto que o jardim: na altura da rua.
+const YARD := -0.38
+## Quanto o beiral passa da parede.
+const EAVES := 0.95
 const MOON_WAY := Vector3(-0.35, -0.42, -1.0)
 const LAMP_COLOR := Color(1.0, 0.8, 0.55)
 ## A força de uma lâmpada; o jogo multiplica pela luz do momento (Game.LIGHT).
@@ -130,6 +134,8 @@ func build() -> Node3D:
 	_make_floors()
 	_make_walls()
 	_make_garden()
+	_make_front()
+	_make_roof()
 	for furnish: Callable in [_genkan, _hall, _study, _parents, _family, _kitchen, _sewing, _store, _bath, _guest, _altar, _kids, _laundry, _toilets]:
 		furnish.call()
 	_make_lights()
@@ -326,7 +332,7 @@ func _make_walls() -> void:
 	_wall_at(false, -1, 5, 6.5)
 	_wall_at(true, 6.5, -2.5, -1)
 	# Varanda: vidro para o jardim.
-	_glass(true, 5, -1, 14)
+	_glass(true, 5, -1, 14, 5)
 	_glass(false, 14, 4, 5)
 	_make_leaves()
 	for window: Array in [[true, -5.95, -0.3, 1.5], [true, -5.95, 8.6, 10.4], [false, -1.95, -2.4, -0.6]]:
@@ -368,7 +374,58 @@ func _make_garden() -> void:
 	_model("GardenModel", "garden", _spot("garden"), 0.0)
 	_model("LanternModel", "stone_lantern", _spot("lantern"), 0.0)
 	_solid("LanternBase", _spot("lantern", Vector3(0.0, 0.35, 0.0)), Vector3(0.2, 0.7, 0.2))
-	_box(_at(5.5, 5.5, -0.2), Vector3(1.1, 0.3, 0.45), _stone, false)
+	# Da varanda ao jardim: duas pedras, e a rampa que ninguém vê.
+	_box(_at(5.5, 5.33, -0.32), Vector3(0.84, 0.26, 0.4), _stone, false)
+	_box(_at(5.5, 5.8, -0.4), Vector3(0.7, 0.12, 0.4), _stone, false)
+	_ramp(_at(5.5, 5.02), _at(5.5, 6.05, GROUND), 0.84)
+	# Cercas curtas dos dois lados da casa: do jardim não se chega à frente.
+	_strip(true, 4.0, -8.0, -2.5 * HALF_KEN, GROUND, 1.35, 0.08, _boards)
+	_strip(true, 2.3, 15.6 * HALF_KEN, 20.0, GROUND, 1.35, 0.08, _boards)
+
+
+## Do degrau ao portão: chão, pedras, muro de tábuas e a fachada vista de fora.
+func _make_front() -> void:
+	var door := _spot("front_door")
+	var wall := -6.055 * HALF_KEN
+	var fence := door.z - 5.8
+	_strip(false, 6.0, fence - 3.0, wall, GROUND - 0.1, YARD, 28.0, _soil).name = "Yard"
+	for i in 6:
+		var shift := 0.09 * (i % 2) - 0.39
+		_box(Vector3(door.x + shift, YARD + 0.015, wall - 0.75 - i * 0.82), Vector3(0.74 - 0.08 * (i % 3), 0.07, 0.56), _stone, false)
+	_box(Vector3(door.x, YARD + 0.03, wall - 0.27), Vector3(1.8, 0.1, 0.5), _stone, false)
+	# O muro com o portão aberto, de frente para a porta.
+	const GATE := [-1.3, 0.6]
+	for part: Array in [[-8.0, door.x + GATE[0]], [door.x + GATE[1], 20.0]]:
+		_strip(true, fence, part[0], part[1], YARD, 1.2, 0.08, _boards)
+		_strip(true, fence, part[0], part[1], 1.2, 1.26, 0.2, _wood, false)
+	for x: float in GATE:
+		_strip(true, fence, door.x + x - 0.07, door.x + x + 0.07, YARD, 1.75, 0.14, _wood)
+	_strip(true, fence, door.x + GATE[0] - 0.3, door.x + GATE[1] + 0.3, 1.75, 1.86, 0.18, _wood, false)
+	for x: float in [-8.0, 20.0]:
+		_strip(false, x, fence, -4.5, YARD, 1.2, 0.08, _boards)
+	# Ripas por fora das janelas, e o pé da parede em volta da casa.
+	for window: Array in [[-0.3, 1.5], [8.6, 10.4]]:
+		var from: float = window[0] * HALF_KEN
+		var to: float = window[1] * HALF_KEN
+		for y: float in [0.8, 1.25, 1.72]:
+			_strip(true, wall - 0.05, from - 0.05, to + 0.05, y, y + 0.05, 0.06, _wood, false)
+		for i in int((to - from) / 0.09) + 1:
+			_strip(true, wall - 0.05, from + i * 0.09 - 0.012, from + i * 0.09 + 0.012, 0.8, 1.77, 0.04, _wood, false)
+	_strip(true, wall - 0.01, -2.05 * HALF_KEN, 2 * HALF_KEN, YARD, 0.55, 0.05, _boards, false)
+	_strip(true, wall - 0.01, 4 * HALF_KEN, 13.05 * HALF_KEN, YARD, 0.55, 0.05, _boards, false)
+	for side: Array in [[false, -2.0, -6, 0], [false, 13.0, -6, 0], [false, 14.0, 0, 5], [true, 4.9, -1, 14], [false, -2.5, 4, 6.5], [true, 6.5, -2.5, -1], [false, -1.0, 5, 6.5], [false, 15.6, 2, 3], [true, 2.0, 14, 15.6], [true, 3.0, 14, 15.6]]:
+		_strip(side[0], side[1] * HALF_KEN, side[2] * HALF_KEN, side[3] * HALF_KEN, GROUND, -0.02, 0.08, _boards, false)
+
+
+## Telhado e forro do beiral. Só o forro faz sombra: é o que a lua encontra primeiro.
+func _make_roof() -> void:
+	_model("RoofModel", "house_roof", Vector3.ZERO)
+	var west := -2 * HALF_KEN - EAVES
+	var east := 14 * HALF_KEN + EAVES - 0.2
+	var north := -6 * HALF_KEN - EAVES
+	var south := 5 * HALF_KEN + EAVES
+	for side: Array in [[true, north, -6 * HALF_KEN, west, east], [true, 5 * HALF_KEN, south, west, east], [false, west, -2 * HALF_KEN, -6 * HALF_KEN, 5 * HALF_KEN], [false, 14 * HALF_KEN, east, -6 * HALF_KEN, 5 * HALF_KEN]]:
+		_strip(side[0], (side[1] + side[2]) / 2.0, side[3], side[4], 2.425, 2.44, side[2] - side[1], _boards, false).name = "RoofEave"
 
 
 # --- Móveis, cômodo por cômodo ------------------------------------------------
@@ -839,24 +896,36 @@ func _paper_panel(along_x: bool, line: float, start: float, end: float, y0: floa
 		_strip(along_x, line, start, end, y - half, y + half, 0.024, _wood, false)
 
 
-func _glass(along_x: bool, at: float, from: float, to: float) -> void:
+## Vidro do chão ao teto. A folha que começa em [param open] correu para trás da vizinha,
+## e por ali se sai.
+func _glass(along_x: bool, at: float, from: float, to: float, open := INF) -> void:
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.6, 0.75, 0.85, 0.07)
 	glass.roughness = 0.05
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var line := at * HALF_KEN
-	var middle := (from + to) / 2.0 * HALF_KEN
-	var length := (to - from) * HALF_KEN
-	var center := Vector3(middle, 1.2, line) if along_x else Vector3(line, 1.2, middle)
-	var pane := _box(center, Vector3(length, 2.4, 0.02) if along_x else Vector3(0.02, 2.4, length), glass)
-	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Vidro barra o passo, mas não a vista. Ver Doll.SIGHT_MASK.
-	(pane.get_node("Body") as StaticBody3D).collision_layer = 2
+	# [de, até, embaixo, em cima, desvio da linha]
+	var panes := [[from, to, 0.0, CEILING, 0.0]]
+	var rails := [[from, to]]
+	if is_finite(open):
+		panes = [[from, open, 0.0, CEILING, 0.0], [open + 1, to, 0.0, CEILING, 0.0], [open, open + 1, 1.85, CEILING, 0.0], [open + 1, open + 2, 0.03, 1.85, -0.05]]
+		rails = [[from, open], [open + 1, to]]
+		_strip(along_x, line, open * HALF_KEN, (open + 1) * HALF_KEN, 1.82, 1.88, 0.05, _wood, false)
+		for edge: float in [open + 1.03, open + 1.97]:
+			_strip(along_x, line - 0.05, edge * HALF_KEN - 0.025, edge * HALF_KEN + 0.025, 0.03, 1.85, 0.03, _wood, false)
+		for y: float in [0.06, 0.7, 1.8]:
+			_strip(along_x, line - 0.05, (open + 1) * HALF_KEN, (open + 2) * HALF_KEN, y - 0.03, y + 0.03, 0.03, _wood, false)
+	for entry: Array in panes:
+		var pane := _strip(along_x, line + entry[4], entry[0] * HALF_KEN, entry[1] * HALF_KEN, entry[2], entry[3], 0.02, glass)
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Vidro barra o passo, mas não a vista. Ver Doll.SIGHT_MASK.
+		(pane.get_node("Body") as StaticBody3D).collision_layer = 2
 	for i in roundi(to - from) + 1:
 		var spot := (from + i) * HALF_KEN
 		_strip(along_x, line, spot - 0.03, spot + 0.03, 0.0, CEILING, 0.06, _wood, false)
 	for y: float in [0.03, 0.7, 1.85]:
-		_strip(along_x, line, from * HALF_KEN, to * HALF_KEN, y - 0.03, y + 0.03, 0.05, _wood, false)
+		for rail: Array in rails:
+			_strip(along_x, line, rail[0] * HALF_KEN, rail[1] * HALF_KEN, y - 0.03, y + 0.03, 0.05, _wood, false)
 
 
 ## Janela de papel fechada, encostada por dentro na parede.

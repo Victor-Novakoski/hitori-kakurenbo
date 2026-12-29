@@ -136,5 +136,82 @@ def clothesline_small(kit):
     peg(sx)
 
 
+def house_roof(kit):
+    """Telhado de quatro águas da casa toda, já no lugar: a origem é a da casa.
+
+    Telha de barro em fileiras, cumeeira alta e caibros à vista embaixo do beiral. O
+    forro do beiral, que faz sombra, é de house_plan.gd.
+    """
+    ku, pitch, low, over = .91, .42, 2.53, .95
+    west, east, north, south = -2 * ku - over, 14 * ku + over - .2, 6 * ku + over, -5 * ku - over
+    run = (north - south) / 2
+    middle, high = (north + south) / 2, low + run * pitch
+    corners = [(west, south), (east, south), (east, north), (west, north)]
+    ridge = [(west + run, middle), (east - run, middle)]
+
+    top = [Vector((*ridge[0], high)), Vector((*ridge[1], high)), Vector((*ridge[1], high)), Vector((*ridge[0], high))]
+    kit.loft("RoofTile", [[Vector((x, y, low)) for x, y in corners], top], smooth=False)
+    kit.loft("Wood", [[Vector((x, y, z)) for x, y in corners] for z in (low - .10, low + .005)], smooth=False)
+
+    def column(start, way, length):
+        """Uma fileira de telhas, do beiral para cima."""
+        if length < .15:
+            return
+        a = Vector((start[0], start[1], low + .015))
+        b = Vector((start[0] + way[0] * length, start[1] + way[1] * length, low + length * pitch + .015))
+        kit.tube("RoofTile", [a - Vector((way[0], way[1], 0)) * .03, b], .058, 6)
+    step = .28
+    for i in range(1, int((east - west) / step) + 1):
+        x = west + i * step
+        length = min(x - west, east - x, run)
+        column((x, south), (0, 1), length)
+        column((x, north), (0, -1), length)
+    for i in range(1, int((north - south) / step) + 1):
+        y = south + i * step
+        length = min(y - south, north - y)
+        column((west, y), (1, 0), length)
+        column((east, y), (-1, 0), length)
+    # O degrau de cada fiada.
+    lean = math.atan(pitch)
+    rows = int(run / .34)
+    for k in range(1, rows):
+        d = k * run / rows
+        z = low + d * pitch + .012
+        wide, deep = east - west - 2 * d, north - south - 2 * d
+        for s, y in ((1, south + d), (-1, north - d)):
+            kit.box("RoofTile", ((west + east) / 2, y, z), (wide, .05, .035), 0, (s * lean, 0, 0))
+        for s, x in ((-1, west + d), (1, east - d)):
+            kit.box("RoofTile", (x, middle, z), (.05, deep, .035), 0, (0, s * lean, 0))
+    # Cumeeira e espigões, com a peça grande na ponta.
+    for tall, thick in ((.05, .30), (.15, .22), (.25, .16)):
+        kit.box("RoofTile", ((ridge[0][0] + ridge[1][0]) / 2, middle, high + tall), (ridge[1][0] - ridge[0][0] + .3, thick, .09), .01)
+    kit.tube("RoofTile", [(ridge[0][0] - .16, middle, high + .33), (ridge[1][0] + .16, middle, high + .33)], .075, 8)
+    for i, (x, y) in enumerate(corners):
+        end = ridge[0] if x == west else ridge[1]
+        kit.tube("RoofTile", [(x, y, low + .07), (*end, high + .08)], .10, 8)
+        kit.lathe("RoofTile", (x, y, low + .02), [(.10, 0), (.13, .08), (.10, .20), (.03, .27)], sides=10)
+    for x, s in ((ridge[0][0] - .2, -1), (ridge[1][0] + .2, 1)):
+        kit.box("RoofTile", (x, middle, high + .22), (.09, .36, .46), .03)
+        kit.tube("RoofTile", [(x, middle, high + .40), (x + s * .05, middle, high + .58), (x + s * .14, middle, high + .68)], [.06, .04, .012], 6)
+    # Caibros, só onde se passa por baixo.
+    for i in range(int((east - west) / .455)):
+        x = west + .25 + i * .455
+        kit.box("Wood", (x, south + over / 2 + .03, low - .15), (.05, over - .05, .07), 0)
+        kit.box("Wood", (x, north - over / 2 - .03, low - .15), (.05, over - .05, .07), 0)
+    # Os dois sanitários: um puxado cada um, com a telha correndo para fora.
+    for x0, x1, y0, y1 in ((14 * ku + .3, 15.6 * ku + .3, -3 * ku - .3, -2 * ku + .3), (-2.5 * ku - .3, -1 * ku - .2, -6.5 * ku - .3, -5 * ku - .4)):
+        z0, z1 = 2.50, 2.50 + .22
+        if x0 > 0:
+            kit.loft("RoofTile", [[Vector((x0, y, z1)), Vector((x1, y, z0)), Vector((x1, y, z0 - .06)), Vector((x0, y, z0 - .06))] for y in (y0, y1)], smooth=False)
+            for i in range(int((y1 - y0) / step)):
+                y = y0 + .14 + i * step
+                kit.tube("RoofTile", [(x0, y, z1 + .01), (x1 + .03, y, z0 + .01)], .055, 6)
+        else:
+            kit.loft("RoofTile", [[Vector((x, y1, z1)), Vector((x, y0, z0)), Vector((x, y0, z0 - .06)), Vector((x, y1, z0 - .06))] for x in (x0, x1)], smooth=False)
+            for i in range(int((x1 - x0) / step)):
+                x = x0 + .14 + i * step
+                kit.tube("RoofTile", [(x, y1, z1 + .01), (x, y0 - .03, z0 + .01)], .055, 6)
+
+
 if __name__ == "__main__":
-    main([slat_door, ofuro_deep, clothesline_small], {"slat_door": (2.6, .9), "ofuro_deep": (2.4, .35), "clothesline_small": (2.8, 1.2)})
+    main([slat_door, ofuro_deep, clothesline_small, house_roof], {"house_roof": (26, 2),"slat_door": (2.6, .9), "ofuro_deep": (2.4, .35), "clothesline_small": (2.8, 1.2)})
