@@ -1,5 +1,7 @@
 ## Fotografa cômodos de dentro do jogo e mede o tempo de quadro na placa.
 ## Uso: godot --path . --disable-vsync --audio-driver Dummy --script tools/photo.gd -- <pasta> [vista ...]
+## Com --house=new no fim, a casa japonesa: as vistas são as de NEW_VIEWS, e "planta" é de cima e
+## tira o forro (peça por último).
 ## Sem vistas, fotografa todas. Cenas montadas: braco, fileira, arroz, pegadas,
 ## reflexo e reflexo_trocado.
 ## "varanda" tem o boneco a um metro. Para medir, abra uma cópia só de cada vez.
@@ -35,12 +37,51 @@ const VIEWS := {
 	"arvore": [Vector3(3.6, 1.45, 0.8), Vector3(1.4, 1.5, -1.5)],
 }
 
+## Na casa japonesa: [x, y, altura] de onde e para onde, em meio ken, como em house_plan.gd.
+const NEW_VIEWS := {
+	"entrada": [[3.0, -5.6, 1.15], [3.2, -2.0, 0.9]],
+	"sapatos": [[3.4, -3.9, 1.45], [2.9, -5.7, 0.0]],
+	"receber": [[3.7, -3.7, 1.45], [2.2, -0.2, 0.9]],
+	"escritorio": [[1.6, -3.4, 1.45], [0.0, -5.8, 0.8]],
+	"pais": [[1.7, -2.7, 1.45], [-1.4, -0.4, 0.7]],
+	"familia": [[6.7, -2.7, 1.45], [4.4, -0.6, 0.6]],
+	"familia_armario": [[4.3, -2.3, 1.45], [7.0, -1.3, 0.9]],
+	"cozinha": [[7.4, -3.4, 1.45], [4.8, -5.8, 0.8]],
+	"costura": [[8.4, -3.4, 1.45], [10.2, -5.8, 0.7]],
+	"deposito": [[11.3, -4.4, 1.45], [12.6, -4.6, 0.8]],
+	"vestiario": [[7.4, -0.5, 1.45], [10.6, -0.5, 0.7]],
+	"banho": [[8.4, -1.3, 1.45], [10.5, -2.5, 0.4]],
+	"visitas": [[3.7, 0.5, 1.45], [-0.6, 2.6, 0.9]],
+	"tres_salas": [[0.5, 3.6, 1.45], [11.0, 1.4, 0.8]],
+	"altar": [[4.8, 3.4, 1.45], [7.2, 0.3, 0.8]],
+	"criancas": [[8.4, 3.6, 1.45], [11.4, 0.6, 0.5]],
+	"criancas_armario": [[8.5, 0.6, 1.45], [12.0, 3.0, 0.8]],
+	"roupa": [[12.2, 1.75, 1.45], [13.4, 0.4, 0.9]],
+	"varanda": [[13.3, 4.5, 1.45], [-1.0, 4.6, 1.1]],
+	"varanda_jardim": [[5.5, 4.3, 1.45], [5.2, 9.0, 0.0]],
+	"jardim": [[7.0, 11.5, 0.9], [4.5, 4.0, 1.0]],
+	"sanitario": [[13.6, 2.6, 1.45], [15.4, 2.4, 0.3]],
+	"sanitario_oeste": [[-1.3, 4.6, 1.45], [-1.9, 6.3, 0.2]],
+}
+
+
+var _is_new := false
+
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
+	_is_new = "--house=new" in args
+	args = PackedStringArray(Array(args).filter(func(arg: String) -> bool: return not arg.begins_with("--")))
 	Memory.path = args[0] + "/memory_test.json"
 	Settings.path = args[0] + "/settings_test.cfg"
-	_run(args[0], args.slice(1) if args.size() > 1 else PackedStringArray(VIEWS.keys()))
+	_run(args[0], args.slice(1) if args.size() > 1 else PackedStringArray((NEW_VIEWS if _is_new else VIEWS).keys()))
+
+
+## De onde e para onde, no mundo.
+func _view(name: String) -> Array:
+	if not _is_new:
+		return VIEWS[name]
+	return NEW_VIEWS[name].map(func(spot: Array) -> Vector3: return Vector3(spot[0] * 0.91, spot[2], spot[1] * 0.91))
 
 
 func _run(folder: String, names: PackedStringArray) -> void:
@@ -60,14 +101,17 @@ func _run(folder: String, names: PackedStringArray) -> void:
 			await _stage(game, entry)
 			root.get_texture().get_image().save_png("%s/%s.png" % [folder, entry])
 			continue
+		if entry == "planta":
+			await _shoot_plan(game, folder)
+			continue
 		var parts := entry.split(":")
 		var dark := parts.size() > 1
 		game.set_mood(game.Mood.RITUAL if dark else game.Mood.SAFE)
 		game.phone.visible = dark
 		var camera: Camera3D = game.player.camera
-		camera.global_position = VIEWS[parts[0]][0]
-		camera.look_at(VIEWS[parts[0]][1])
-		if parts[0] == "varanda":
+		camera.global_position = _view(parts[0])[0]
+		camera.look_at(_view(parts[0])[1])
+		if parts[0] == "varanda" and not _is_new:
 			game.doll.appear(Vector3(3.62, 0.0, -0.8), 1.35)
 		else:
 			game.doll.vanish()
@@ -81,6 +125,24 @@ func _run(folder: String, names: PackedStringArray) -> void:
 		root.get_texture().get_image().save_png("%s/%s.png" % [folder, entry.replace(":", "_")])
 		print("%s %.1f ms" % [entry, times[75]])
 	quit()
+
+
+## A planta: de cima, sem o que cobre a casa.
+func _shoot_plan(game: Game, folder: String) -> void:
+	for cover in game.house.get_children():
+		if cover.name.begins_with("Ceiling") or cover.name.begins_with("Roof"):
+			cover.visible = false
+	var camera: Camera3D = game.player.camera
+	var night := game.get_node("WorldEnvironment").environment as Environment
+	game.set_light(3.8, 3.0)
+	night.volumetric_fog_enabled = false
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 13.5
+	camera.global_position = Vector3(6.0, 30.0, 0.2)
+	camera.global_rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+	await create_timer(0.6).timeout
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(folder + "/planta.png")
 
 
 ## Monta de improviso o que só aparece no fim da história.

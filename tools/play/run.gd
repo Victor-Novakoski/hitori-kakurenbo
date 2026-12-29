@@ -1,6 +1,6 @@
 ## Joga com teclas simuladas e sai com erro se algo falhar. A memória é um
 ## arquivo temporário, nunca a do jogador.
-## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>] [--half=0|1]
+## Uso: godot --headless --path . --fixed-fps 60 --script tools/play/run.gd -- [o que jogar ...] [--shots=<pasta>] [--half=0|1] [--house=new]
 ## O que jogar: core, places, diary, menu, sound, um capítulo (c3_its_turn), um ramo dele (c3_its_turn:achado),
 ## full (partida inteira, um plano por final, 0 a 4), full:1, continue. Sem nada, joga tudo.
 ## Com janela e --shots, tira fotos (--disable-vsync --audio-driver Dummy): olhe as
@@ -42,6 +42,8 @@ func _initialize() -> void:
 			_shots = arg.trim_prefix("--shots=")
 		elif arg.begins_with("--half="):
 			_half = int(arg.trim_prefix("--half="))
+		elif arg == "--house=new":
+			pass  # Quem lê é Game._enter_tree().
 		else:
 			wanted.append(arg)
 	if wanted.is_empty():

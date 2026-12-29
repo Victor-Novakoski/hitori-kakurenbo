@@ -6,6 +6,8 @@ uniform float base_roughness : hint_range(0.0, 1.0) = 0.9;
 // 0 parede, 1 madeira, 2 tatame, 3 assoalho, 4 azulejo, 5 pedra e terra, 6 tecido,
 // 7 plástico, ferro e laca encardidos
 uniform int kind = 0;
+// Meia largura da faixa entre os tatames; zero onde a faixa é uma peça à parte.
+uniform float mat_band = 0.035;
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -70,7 +72,7 @@ void fragment() {
 	} else if (kind == 2) {
 		vec2 mat_uv = uv / vec2(1.8, 0.9);
 		mat_uv.x += 0.5 * mod(floor(mat_uv.y), 2.0);
-		float border = line(mat_uv.y, 0.035);
+		float border = mat_band > 0.0 ? line(mat_uv.y, mat_band) : 0.0;
 		float weave = 0.5 + 0.5 * sin(uv.y * 900.0) * (1.0 - smoothstep(0.2, 1.2, fwidth(uv.y * 143.0)));
 		shade = mix(0.82, 1.1, weave) * mix(0.8, 1.1, fbm(uv * vec2(3.0, 40.0)));
 		shade = mix(shade, 0.16, border);

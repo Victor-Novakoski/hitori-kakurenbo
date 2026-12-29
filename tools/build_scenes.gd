@@ -32,7 +32,7 @@ func key(action: String, codes: Array) -> void:
 		var e := InputEventKey.new(); e.physical_keycode = c; e.device = -1; ev.append(e)
 	ProjectSettings.set_setting("input/" + action, {"deadzone": 0.2, "events": ev})
 func _init() -> void:
-	house(); make_doll(); game(); menu()
+	house(); new_house(); make_doll(); game(); menu()
 	key("move_forward", [KEY_W, KEY_UP]); key("move_back", [KEY_S, KEY_DOWN]); key("move_left", [KEY_A, KEY_LEFT]); key("move_right", [KEY_D, KEY_RIGHT])
 	key("interact", [KEY_E]); key("restart", [KEY_R]); key("light", [KEY_F])
 	ProjectSettings.set_setting("application/run/main_scene", "res://scenes/menu.tscn")
@@ -165,6 +165,10 @@ func house() -> void:
 	model(h,"Drawings","wall_drawings",Vector3(4.365,0,-1.1),PI/2); model(h,"Calendar","calendar",Vector3(1.0,1.5,-8.285))
 	places(h)
 	save("res://scenes/house.tscn")
+# a casa japonesa, ainda ao lado da antiga: so aparece com --house=new. Ver docs/plano-casa-japonesa.md
+func new_house() -> void:
+	root_node = load("res://tools/house_plan.gd").new().build()
+	save("res://scenes/new_house.tscn")
 # nome: [onde, giro]. O giro e o do movel: +z sai dele para dentro do comodo; o das
 # portas aponta para dentro do comodo. Ver at() em scripts/changing_house.gd
 const PLACES := {
@@ -202,6 +206,7 @@ func places(h: Node3D) -> void:
 	h.soft_floor.assign([Rect2(4.6,-1.8,1.2,1.8),Rect2(4.5,.1,1.6,2.0),Rect2(-6.1,.1,1.6,2.0),Rect2(2.55,6.55,.7,.7),Rect2(-2.5,0,2.0,1.8)])
 	const R := ChangingHouse.RING
 	h.way_points = PackedVector3Array([Vector3(-R,0,-R),Vector3(R,0,-R),Vector3(R,0,R),Vector3(-R,0,R)]); h.way_links = PackedInt32Array([0,1,1,2,2,3,3,0])
+	add(group,Marker3D.new(),"tub_water",PLACES.tub[0]+Vector3(0,.335,0)).rotation.y = PLACES.tub[1]; add(group,Marker3D.new(),"tub_rim",PLACES.tub[0]+Vector3(-.63,.43,0)).rotation.y = PLACES.tub[1]
 	h.bounds = Rect2(-8,-8,16,16); h.garden = Rect2(-2.8,-2.8,5.6,5.6)
 func hide_spot(p: Node, nm: String, pos: Vector3, yaw: float, front: Vector3, seat: Vector3) -> void:
 	var m := Marker3D.new(); add(p,m,nm,pos)

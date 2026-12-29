@@ -12,12 +12,16 @@ signal corridor_entered(count: int)
 enum Side { NORTH, EAST, SOUTH, WEST }
 
 const RING := 3.63
+## Quanto um caminho de outro cômodo parece mais longe, em metros.
+const OTHER_ROOM := 50.0
 const NORMALS: Array[Vector3] = [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, Vector3.LEFT]
 
 ## [área no chão, StepSounds.Floor]: vale a primeira que contém o ponto; fora, tatame.
 @export var floors: Array = []
 ## [área, número]: as partes da casa que o capítulo 5 conta. Ver wing_at().
 @export var wings: Array = []
+## [área, nome]: os cômodos da casa nova. Ver room_at().
+@export var rooms: Array = []
 ## Futons e almofadas: não barram o passo, mas esconderiam as pegadas.
 @export var soft_floor: Array[Rect2] = []
 ## Por onde ela anda: pontos, e pares de pontos ligados.
@@ -209,6 +213,14 @@ func wing_at(point: Vector3) -> int:
 	return -1
 
 
+## O cômodo em que o ponto está, ou "".
+func room_at(point: Vector3) -> String:
+	for zone: Array in rooms:
+		if (zone[0] as Rect2).has_point(Vector2(point.x, point.z)):
+			return zone[1]
+	return ""
+
+
 # --- Caminhos ---------------------------------------------------------------
 
 ## O ponto mais perto por onde ela anda.
@@ -281,15 +293,18 @@ static func along(path: Array[Vector3], distance: float) -> Vector3:
 	return path[-1]
 
 
-## [ponto, começo, fim] do trecho mais perto.
+## [ponto, começo, fim] do trecho mais perto, de preferência no mesmo cômodo: o mais
+## perto em linha reta pode estar do outro lado da parede.
 func _nearest_link(point: Vector3) -> Array:
 	var flat := Vector3(point.x, 0.0, point.z)
 	var best := []
 	var nearest := INF
+	var room := room_at(point)
 	for i in range(0, way_links.size(), 2):
 		var spot := Geometry3D.get_closest_point_to_segment(flat, way_points[way_links[i]], way_points[way_links[i + 1]])
-		if spot.distance_to(flat) < nearest - 0.0001:
-			nearest = spot.distance_to(flat)
+		var away := spot.distance_to(flat) + (0.0 if room.is_empty() or room_at(spot) == room else OTHER_ROOM)
+		if away < nearest - 0.0001:
+			nearest = away
 			best = [spot, way_links[i], way_links[i + 1]]
 	return best
 

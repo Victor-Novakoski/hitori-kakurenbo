@@ -18,8 +18,65 @@ func play() -> void:
 			check(path[0] == from.position and path[-1] == to.position, "caminho de %s a %s" % [from.name, to.name])
 			for i in range(2, path.size() - 1):
 				check(house.on_way(path[i]).distance_to(path[i]) < 0.01, "fora do caminho entre %s e %s" % [from.name, to.name])
+	await _check_new_house()
 	var steps := house.steps_between(house.at("kitchen"), house.at("parents_room"), 6)
 	check(steps.size() == 6 and steps[-1].is_equal_approx(house.at("parents_room")), "os passos chegam ao fim")
+
+
+## Na casa japonesa: os nomes são os da antiga, todo lugar alcança os caminhos sem
+## atravessar parede, e o corpo dela passa em todos eles.
+func _check_new_house() -> void:
+	var house := game.house
+	if house.rooms.is_empty():
+		return
+	var old: Node = (load("res://scenes/house.tscn") as PackedScene).instantiate()
+	for spot in old.get_node("Places").get_children():
+		check(house.has_node("Places/" + spot.name), "a casa nova não tem o lugar " + spot.name)
+	for item in old.get_children():
+		check(house.has_node(String(item.name)) or DROPPED.any(func(start: String) -> bool: return item.name.begins_with(start)), "a casa nova não tem o nó " + item.name)
+	old.free()
+	await tree.physics_frame
+	var body := CapsuleShape3D.new()
+	body.radius = 0.24
+	body.height = 1.4
+	for i in range(0, house.way_links.size(), 2):
+		var from := house.way_points[house.way_links[i]]
+		var to := house.way_points[house.way_links[i + 1]]
+		var hit := _hit_between(from, to, body)
+		check(hit.is_empty(), "o caminho de %s a %s bate em %s" % [_plan(from), _plan(to), hit])
+	for room: Array in house.rooms:
+		var spot: Node3D = house.get_node("Places/" + room[1])
+		check(house.room_at(spot.position) == room[1], "o meio de %s está em %s" % [room[1], house.room_at(spot.position)])
+		var hit := _hit_between(spot.position, house.on_way(spot.position), body)
+		check(hit.is_empty(), "de %s ao caminho bate em %s" % [room[1], hit])
+
+
+## O que a casa nova tem de outro jeito: paredes, vigas, vidros e o anel.
+const DROPPED: Array[String] = [
+	"Floor", "Engawa", "Bath", "Kitchen", "Laundry", "Store", "Garden", "Ceil", "Out", "Line", "Split", "Shoji",
+	"Glass", "Beam", "Frame", "Rafter", "PaperLamp", "LampFrame",
+]
+
+
+## Em que o corpo bate entre dois pontos, ou "".
+func _hit_between(from: Vector3, to: Vector3, body: Shape3D) -> String:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.collision_mask = 3
+	query.exclude = [game.player.get_rid()]
+	var count := maxi(ceili(from.distance_to(to) / 0.1), 1)
+	for i in count + 1:
+		var spot := from.lerp(to, float(i) / count)
+		query.transform.origin = Vector3(spot.x, 0.85, spot.z)
+		for hit in game.get_world_3d().direct_space_state.intersect_shape(query, 1):
+			var item: Node = hit.collider
+			return "%s em %s" % [game.house.get_path_to(item), _plan(spot)]
+	return ""
+
+
+## O ponto na medida da planta, em meio ken.
+func _plan(at: Vector3) -> String:
+	return "(%.2f, %.2f)" % [at.x / 0.91, at.z / 0.91]
 
 
 ## Os nomes pedidos com at("...") e facing("...") em scripts/.

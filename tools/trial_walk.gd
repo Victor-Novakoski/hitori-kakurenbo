@@ -14,8 +14,8 @@ const ROUTES := [
 	["cozinha pela sala de receber", [[1.0, -1.5], [3.0, -1.5], [3.0, -3.52], [5.4, -3.52], [6.8, -3.9]]],
 	["costura", [[8.6, -3.95], [9.5, -4.2]]],
 	["depósito", [[10.4, -4.45], [11.8, -4.45]]],
-	["sala da família", [[10.4, -4.45], [8.6, -3.95], [7.2, -3.95], [5.5, -3.6], [5.0, -2.6], [4.7, -1.8]]],
-	["vestiário", [[4.8, -2.6], [6.6, -2.4], [6.55, -0.5], [7.6, -0.5], [8.55, -0.5]]],
+	["sala da família", [[10.4, -4.45], [8.6, -3.95], [7.2, -3.95], [5.5, -3.6], [5.6, -2.6], [5.7, -1.8]]],
+	["vestiário", [[5.7, -1.8], [6.4, -1.4], [6.55, -0.5], [7.6, -0.5], [8.55, -0.5]]],
 	["banho", [[8.55, -1.5], [9.0, -1.8]]],
 	["quarto das crianças pelo vestiário", [[8.55, -1.4], [8.55, 0.8], [9.2, 1.6]]],
 	["quartinho da roupa", [[11.4, 1.1], [13.0, 1.2]]],
@@ -123,7 +123,8 @@ func _photograph(folder: String) -> void:
 			root.get_texture().get_image().save_png("%s/%s%s.png" % [folder, view, "" if is_lit else "_escuro"])
 	# A planta: de cima, sem o forro.
 	house.set_lit(true)
-	house.roof.visible = false
+	for cover in house.house.get_children():
+		cover.visible = cover.visible and not cover.name.begins_with("Ceiling")
 	house._environment.volumetric_fog_enabled = false
 	house._environment.ambient_light_energy = 3.0
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
