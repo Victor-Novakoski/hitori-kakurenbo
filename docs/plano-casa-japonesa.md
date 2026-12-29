@@ -5,66 +5,45 @@ cômodos que trocam terminando no banho, onde fica a banheira do ritual.
 A casa aprovada e o estudo estão em [casa-japonesa.md](casa-japonesa.md).
 
 ## Onde parou (29/12/2026)
-**Levas 1 e 2 e a parte 4.1 (cap. 4) prontas; falta a leva 3 e o resto da 4.** O jogo ainda abre na casa
-antiga; `--house=new` abre na japonesa. Suíte na antiga: 58 ok. Na nova já passam `places`,
-`core`, `c1_return` e `c2_your_turn` (faltam as fotos dos dois); o resto é das levas 3 e 4.
+**Levas 1 a 4 prontas: os seis capítulos, os cinco finais, o diário e o menu funcionam na
+casa japonesa.** O jogo ainda abre na antiga; `--house=new` abre na nova. Suíte: 66 ok em
+cada casa (`tools/play/all.sh` e `tools/play/all.sh --house=new`). As fotos de todos os
+capítulos foram olhadas. Está tudo na `feat/casa-japonesa`; nada foi para a `develop`.
 
-**Primeira partida do victor na casa nova (29/12/2026):** ela diante do armário deu medo.
-Corrigido: o boneco boia à vista (`tub_water`); o objetivo voltou ao canto da tela; e o
-corredor sem fim antigo, que punha sapatos dentro da parede e nunca acabava, é pulado na
-casa nova. Quando a parte 3.4 existir, ela entra no lugar de `_is_new_house()`, em
-`c3_its_turn.gd`. Na nova passam agora o cap. 3 quase todo, `c4_who_writes:escondido` e os
-finais `venceu`, `queimou` e `saiu`. Falham: a TV que não sossega na porta da rodada 2
-(3.5), `diary`, o boneco do outro lado do jardim (3.2) e o cap. 5 (4.2).
+**Falta o victor jogar**, sobretudo o cap. 3, antes da leva 5:
+`godot --path . -- --house=new` (do começo) ou `-- --house=new --chapter=3`.
+O que só jogando se sabe: o ritmo dela nas rodadas 2 e 3 (na casa nova ela anda no máximo a
+1,5 m/s, `FASTEST` em `hunt.gd`), e se as oito portas cansam ou dão medo.
+Confirmar também: "banheiro" ficou sendo o banho, com a banheira do ritual.
 
-**Capítulo 4 na casa nova (4.1, 29/12/2026):** `c4_who_writes` passa inteiro nas duas casas,
-e as fotos dos dois ramos foram olhadas, do reflexo à fuga. Falta o victor jogar
-(`godot --path . -- --house=new --chapter=4`). O que as fotos mostraram e o teste não via:
-- 2007 escondia a casa inteira: `past.gd` apaga o que foi posto em tempo de jogo, e a casa
-  nova é posta assim. O teste agora confere a casa à vista, e a irmã e quem joga no cômodo
-  certo, fora de parede e móvel.
-- Lugar novo nas duas casas: `counting_wall`, a parede em que ela tapa os olhos.
-- Ela vai para a porta da costura no último ponto (`sewn`, em `nail.gd`), com a câmera
-  fechada nas mãos: na sala menor, depois disso nunca há hora sem ela à vista.
-- Só na casa nova: abajur entre os futons no lugar da luz de teto, luz da entrada mais forte,
-  lua mais fraca com as lâmpadas acesas (parecia sol) e as casas do outro lado da rua.
-- O boneco fica 16 cm mais para o fundo da banheira em 2007: no ofurô a cabeça entrava na
-  borda. Os caps. 2 e 6 ainda usam o desvio antigo (`tub_water`, z -0.12): ver em 3.1 e 4.3.
+**Os cômodos que trocam de lugar (3.3 e 3.4)**
+- `scripts/shuffled_rooms.gd` é só o mecanismo: recorta cópias dos cômodos da casa montada,
+  a partir de `LOOSE` (em `tools/house_plan.gd`), e encosta uma na outra porta a porta.
+  `scripts/rounds/lost_rooms.gd` é o que espera em cada um; a luz de cada porta está em
+  `BRIGHTNESS`.
+- `run.gd rooms --house=new` confere o sorteio, os cômodos fechados, a passagem de porta a
+  porta com a largura de quem joga, e seis passagens inteiras. Com `--seed=N`, outro sorteio:
+  foi assim que apareceu o boneco fora de vista no canto (1 em cada 20). Mexeu no trecho,
+  rode umas 30 sementes.
+- O rolo do tokonoma muda de 待 (esperar) para 居 (estar aqui). O boneco do 6º cômodo só
+  aparece para quem não trocou de lugar com ela.
 
-**O que existe agora**
-- A planta fica em `tools/house_plan.gd`, em meio ken: `ROOMS`, `PLACES`, `WAYS` (por onde
-  ela anda) e `PASSES` (de onde ela vem e para onde vai diante de cada esconderijo). Os
-  modelos só desta casa saem de `tools/blender/house.py`.
-- `places --house=new` confere nomes, caminhos sem parede no meio, os seis esconderijos por
-  dentro e por fora, o boneco boiando no ofurô, cada passo dela na caça e na busca, e o robô
-  andando por todos os cômodos e pelo jardim. Leva 4 segundos.
-- `tools/photo.gd -- <pasta> dentro_KidsWardrobe rua planta --house=new`: de dentro do
-  esconderijo com ela passando, a rua de noite e de dia, e a planta de cima.
-- Pior quadro a 1080 linhas: 8,1 ms (sala de receber, com lanterna). Falta medir com as
-  cenas dos capítulos.
-- Quem joga só alcança um ponto ou esconderijo do próprio cômodo, ou de outro sem parede no
-  meio (`Game._is_behind_wall`).
+**O que as fotos e os testes ensinaram**
+- Peça posta em tempo de jogo some quando um capítulo "apaga a noite": a casa nova também é
+  posta assim, e já sumiu inteira duas vezes (caps. 4 e 5).
+- No ofurô o boneco vai 16 cm mais para o fundo, senão a cabeça entra na borda.
+- Cômodo menor: as câmeras paradas do final da troca atravessavam a parede.
+- Quem joga só alcança um ponto do próprio cômodo, ou de outro sem parede no meio
+  (`Game._is_behind_wall`).
 
-**Para a leva 3**
-- 3.1: a água do ofurô está mais alta: usar os lugares `tub_water` e `tub_rim`, que as duas
-  casas têm, no lugar dos desvios em altura. O `step` está na altura do chão da entrada: os
-  sapatos não levam mais os 6 cm. Folhas do diário com desvio até um móvel vizinho
-  ("convite" sai da TV, "cabana" do balcão); `ROOM` em `diary/rest.gd`; o rangido "fora do
-  banheiro" no cap. 2. Os testes `diary` e `c3` põem o jogador em posição fixa da antiga.
-- 3.2: na rodada 1, o boneco aparece "do outro lado do jardim", e um desvio de `door_kids`.
-- 3.4: `RING`, em `changing_house.gd` e `RING_CORNERS` em `tools/play/c3_its_turn.gd`, ainda
-  são da casa que muda antiga.
-- 3.5: `DOORWAYS` em `rounds/round_2.gd` depende de se ver a mesa. `Hunt._walk` tem tempo
-  fixo: na casa maior ela anda mais depressa. Ouvir e ajustar.
-
-**Para a leva 4**
-- 4.2: caixas no quarto de hóspedes; os 3 passos até a porta, na cena dos desenhos; o lado
-  da luz por baixo das portas; a dica "falta o quarto das visitas". `door_kids_parents` agora
-  é a passagem das crianças para o altar.
-- 4.3: luzes de `unplayed.gd` em pontos fixos e o raio de 2,9 m em volta dela; o relógio
-  supõe parede fina atrás; as câmeras do final da troca não podem cair dentro de parede.
-- A porta da frente, o quintal e o portão já existem na casa: `past.gd` só abre a porta, e
-  `_put_street()` põe a rua.
+**Para a leva 5**
+- 5.1: `main_menu.gd` repete um pedaço de `Game._use_new_house()`; os dois saem juntos. Com a
+  antiga saem os `is_new_house()`, `_japanese` e `rooms.is_empty()`, os `PATH` e `DOORWAYS`
+  antigos, e `RING` em `changing_house.gd` e no teste do cap. 3.
+- 5.4: medir com as cenas dos capítulos. Sem elas, o pior quadro a 1080 linhas deu 8,1 ms
+  (sala de receber, com lanterna).
+- Escuro demais no cap. 5, se incomodar ao jogar: "só os meus" e as mãos no rosto.
+- A neve e a chuva do cap. 5 não aparecem nas fotos, nem na casa antiga: ver jogando.
 
 ## Ponto de partida, medido em 29/12/2026
 - Suíte atual: 57 ok, nenhuma falha, 35 segundos.

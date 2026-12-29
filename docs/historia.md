@@ -210,6 +210,16 @@ Proposta, ainda sem decisão: medir o medo com quem nunca jogou.
 - **O que some, some junto.** Os pontos da boneca de 2007 ficavam no ar depois dela.
 - **Quem viu um final quer os outros.** O menu tem "Finais", com uma pista para cada um.
 
+**Casa japonesa, os cômodos trocados (29/12/2026, falta jogar):**
+- Depois da primeira rodada, toda porta dá num cômodo que não devia estar ali. São oito, e a
+  última é sempre o banho. Entram no lugar do corredor sem fim da casa antiga.
+- As pegadas molhadas vão da porta por onde se entra até outra porta fechada, e no banho
+  acabam na borda da banheira. Ninguém comenta: a ligação com ela só se faz no fim.
+- Do terceiro cômodo em diante os tatames têm os quatro cantos juntos, e o rolo da sala de
+  receber passa de 待 (esperar) para 居 (estar aqui).
+- O nome de quem joga nas paredes é o que foi dado ao computador; o do boneco vem na frase
+  "eu não me chamo...".
+
 ## Arte final
 3D em primeira pessoa. Modelos no Blender, exportados em glTF (`.glb`) para o
 Godot. Até o protótipo ser aprovado, só formas simples e sons gerados por código

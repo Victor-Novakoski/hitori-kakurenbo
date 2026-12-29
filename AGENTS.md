@@ -29,7 +29,8 @@ Siga também `~/projects/AGENTS.md`.
 - Começar num capítulo: `godot --path . -- --chapter=3 --flag=swapped:true`
   (memória de teste). Sem isso, abre o menu (`scripts/menu/`). Continuar do que foi salvo: `-- --continue`.
 - Testes: `godot --headless --path . --fixed-fps 60 --script tools/play/run.gd`
-  joga tudo (`tools/play/all.sh` faz o mesmo em paralelo); `-- c3_its_turn:achado` joga só um ramo. Com janela e
+  joga tudo (`tools/play/all.sh` faz o mesmo em paralelo); `-- c3_its_turn:achado` joga só um ramo. `--house=new` testa a
+  casa japonesa (`all.sh` também aceita) e `--seed=N` sorteia outra partida, para caçar falha rara. Com janela e
   `--shots=<pasta>`, tira fotos: olhe as imagens, o teste não enxerga.
   Com janela, `--fixed-fps 60` também acelera as fotos.
 - Sons são gerados por código (`scripts/sfx.gd` e `scripts/sound/`). Som novo entra no
