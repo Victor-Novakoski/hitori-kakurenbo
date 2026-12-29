@@ -32,6 +32,9 @@ var water: SaltWater
 var place: Marker3D
 
 var _peeked: Marker3D
+## Só durante a procura o armário certo a revela. Antes e depois, ele é como os outros, e a
+## fresta solta quem espia: ninguém mais o soltaria.
+var _can_find := false
 var _steps: Array[Node3D] = []
 var _left_empty := 0
 var _busy_steps := false
@@ -55,6 +58,9 @@ func search(moves: int, meets_her: bool) -> void:
 			game.say("de novo. conta.")
 			await game.wait(2.6)
 			game.say("")
+			# Quem está com o rosto na fresta termina de olhar.
+			while game.busy:
+				await game.next_frame()
 			await _close_eyes_and_count(5)
 		await _go_hide()
 		if tricks[i % tricks.size()] == Trick.FOLLOWS:
@@ -154,6 +160,7 @@ func _follows() -> void:
 func _seek_place(trick: Trick) -> void:
 	game.step = "procurando"
 	_peeked = null
+	_can_find = true
 	radar.source = _front(place)
 	game.call_from(Vector3.ZERO, Callable(), "Perto dela, a TV engrossa e pulsa.\nPode ser um armário que você já olhou.")
 	game.show_goal("olhar nos armários até achar ela")
@@ -163,6 +170,7 @@ func _seek_place(trick: Trick) -> void:
 	while _peeked != place:
 		var near := game.player.global_position.distance_to(_front(place))
 		if trick == Trick.RUNS and near < 3.2 and time > 6.0:
+			_can_find = false
 			game.set_notes("")
 			await _runs_past()
 			return
@@ -175,6 +183,7 @@ func _seek_place(trick: Trick) -> void:
 			_show_steps()
 		time += get_process_delta_time()
 		await game.next_frame()
+	_can_find = false
 	# O lugar é este, mas ela já não está.
 	game.step = "vazio"
 	game.set_notes("")
@@ -229,6 +238,7 @@ func _meet() -> void:
 	var player := game.player
 	game.step = "ultimo_lugar"
 	_peeked = null
+	_can_find = true
 	radar.source = _front(place)
 	var breath := AudioStreamPlayer3D.new()
 	breath.stream = Sfx.breath()
@@ -251,6 +261,7 @@ func _meet() -> void:
 			_show_steps()
 		time += get_process_delta_time()
 		await game.next_frame()
+	_can_find = false
 	game.step = "encontro"
 	radar.quiet = 1.0
 	breath.stop()
@@ -344,8 +355,8 @@ func _peek(spot: Marker3D) -> void:
 	game.play_at(RoundSounds.creak(), spot.global_position, -4.0)
 	player.place_at(Vector3(spot.global_position.x, 0.02, spot.global_position.z) + out * 0.64, atan2(out.x, out.z))
 	player.eye_height = spot.global_position.y
-	_peeked = spot
-	if spot == place:
+	if spot == place and _can_find:
+		_peeked = spot
 		_stand_after(3.0)
 		return
 	await game.wait(1.5)
