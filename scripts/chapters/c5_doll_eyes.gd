@@ -390,6 +390,13 @@ func _someone() -> void:
 	var place: Node3D = game.house.get_node(ward)
 	var player := game.player
 	var you := then.put("you", "you_hiding", place.to_global(Vector3(0.0, -0.085, -0.11)), place.rotation.y)
+	var person := Person.new()
+	# A mão está na boca: a cabeça só treme.
+	person.rest = Vector3(0.03, 0.03, -0.04)
+	person.head_share = 0.08
+	person.pace = 0.55
+	person.fear = 0.5
+	you.add_child(person)
 	_play_on(Sfx.breath(), place.to_global(Vector3(0.0, 1.0, 0.0)), 2.0)
 	_lure.pitch_scale = 0.9
 	_think("você veio.")
@@ -404,22 +411,25 @@ func _someone() -> void:
 	# Igual à rodada 1: ela para na frente e fica. Lá dentro prendem a respiração.
 	await game.wait(1.2)
 	_stop_calling()
+	person.depth = 0.0
+	person.fear = 1.0
+	person.blinks = false
 	var glow := _inner_light(place, Color(0.62, 0.74, 1.0), 0.0)
 	var closer := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	closer.tween_property(glow, "light_energy", 0.5, 5.0)
 	closer.tween_property(player.camera, "fov", 44.0, 7.0)
 	await game.wait(3.4)
-	var eyes := _eyes(you)
+	_light_eyes(person)
 	await game.wait(1.6)
-	eyes.visible = false
-	await game.wait(0.14)
-	eyes.visible = true
-	await game.wait(1.4)
+	person.blink()
+	await game.wait(1.54)
 	game.say("achei você.")
 	await game.wait(2.4)
 	# Quem se mexe é quem está lá dentro. Os braços dela é que levam o susto.
 	var back := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	back.tween_property(you, "global_position", place.to_global(Vector3(0.03, -0.07, -0.17)), 0.16)
+	person.depth = 1.4
+	person.pace = 1.1
 	game.play_at(Sfx.knock(), place.to_global(Vector3(0.0, 0.9, -0.2)), -4.0)
 	then.arms.pose("touch", 16.0)
 	await game.wait(1.5)
@@ -441,11 +451,8 @@ func _last_wardrobe() -> String:
 	return spot if spot in WARDROBES else "KidsWardrobe"
 
 
-## Dois pontos de luz onde estão os olhos dele.
-func _eyes(you: Node3D) -> Node3D:
-	var pair := Node3D.new()
-	you.add_child(pair)
-	pair.position = Vector3(0.0015, 1.1295, 0.0795)
+## Um ponto de luz em cada olho, preso ao globo: a pálpebra o cobre.
+func _light_eyes(person: Person) -> void:
 	var ball := SphereMesh.new()
 	ball.radius = 0.0016
 	ball.height = 0.0032
@@ -455,12 +462,11 @@ func _eyes(you: Node3D) -> Node3D:
 	material.emission = Color(0.65, 0.78, 0.9)
 	material.emission_energy_multiplier = 0.9
 	ball.material = material
-	for side: float in [-1.0, 1.0]:
-		var eye := MeshInstance3D.new()
-		eye.mesh = ball
-		eye.position.x = side * 0.032
-		pair.add_child(eye)
-	return pair
+	for eye in person.eyes():
+		var glint := MeshInstance3D.new()
+		glint.mesh = ball
+		eye.add_child(glint)
+		glint.position = Vector3(0.0025, 0.0022, 0.0118)
 
 
 # --- Procurar -------------------------------------------------------------------

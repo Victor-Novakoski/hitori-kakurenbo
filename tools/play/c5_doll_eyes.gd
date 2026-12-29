@@ -138,7 +138,14 @@ func play() -> void:
 	# Aqui ela para sozinha, antes de chegar.
 	await walk(ward.to_global(Vector3(0, 0, 1.0)), 0.2, 1.2)
 	check(game.step == "olhos_frente", "ela para na frente")
-	await secs(6.2)
+	var person: Person = then.find_children("*", "Person", true, false)[0]
+	var chest := func() -> float: return person._breathing[0].get_blend_shape_value(0)
+	await secs(5.4)
+	var held: float = chest.call()
+	var before_turn := person._head.rotation
+	await secs(0.8)
+	check(absf(chest.call() - held) < 0.02, "lá dentro, prende a respiração")
+	check(person._head.rotation != before_turn, "mas a cabeça treme")
 	await shot("vulto")
 	await secs(1.2)
 	await shot("olhos")

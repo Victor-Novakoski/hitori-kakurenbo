@@ -199,6 +199,8 @@ Proposta, ainda sem decisão: medir o medo com quem nunca jogou.
   refeitos. No armário dos olhos do boneco, vê-se alguém com a mão na boca.
   O primeiro rosto de quem joga ficou "estranho, não sei explicar": pálpebras em rolinho,
   pescoço grosso, boca em bico. Rosto se esculpe com medida real, não com bolas fundidas.
+  Depois ainda ficou "meio duro": gente parada e reta é estátua. `Person` faz respirar,
+  piscar e olhar; no reflexo, ele olha de lado para o que está atrás e disfarça.
 - **O que some, some junto.** Os pontos da boneca de 2007 ficavam no ar depois dela.
 - **Quem viu um final quer os outros.** O menu tem "Finais", com uma pista para cada um.
 

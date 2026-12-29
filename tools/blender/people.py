@@ -389,6 +389,7 @@ def sister_kneel(materials, hair_look):
 
 EYE = Vector((.0312, -.0632, 1.128))
 EYEBALL = .0125
+NECK = Vector((0, .022, .985))
 # A cabeça de baixo para cima: (z, meia largura, frente, nuca), em metros.
 SKULL = ((1.0165, .006, -.050, -.034), (1.0185, .021, -.0655, .000), (1.026, .036, -.0735, .030), (1.040, .0475, -.0775, .056), (1.062, .0580, -.0800, .074), (1.085, .0645, -.0810, .088), (1.105, .0690, -.0805, .097), (1.128, .0715, -.0810, .102), (1.150, .0740, -.0850, .105), (1.175, .0745, -.0825, .104), (1.200, .0690, -.0740, .096), (1.222, .0560, -.0550, .079), (1.235, .0370, -.0300, .054), (1.240, .0080, .0000, .024))
 
@@ -397,15 +398,34 @@ def bump(x, z, cx, cz, sx, sz):
     return math.exp(-((x - cx) / sx) ** 2 - ((z - cz) / sz) ** 2)
 
 
-def opening(x, z, wide):
-    """Olho amendoado: negativo dentro da abertura, em metros até a borda."""
+def rims(x, wide):
+    """Altura da pálpebra de cima e da de baixo em x, ou None fora do olho."""
     t = (abs(x) - EYE.x) / .0148
     if abs(t) >= 1:
-        return .02
+        return None
     tilt = .0012 * t  # o canto de fora um pouco mais alto
     arch = (1 - t * t) ** .75
-    high, low = EYE.z + tilt + (.0050 + wide) * arch, EYE.z + tilt - (.0040 + wide * .35) * arch
-    return max(z - high, low - z)
+    return EYE.z + tilt + (.0050 + wide) * arch, EYE.z + tilt - (.0040 + wide * .35) * arch
+
+
+def opening(x, z, wide):
+    """Olho amendoado: negativo dentro da abertura, em metros até a borda."""
+    edges = rims(x, wide)
+    return max(z - edges[0], edges[1] - z) if edges else .02
+
+
+def shut(spot, wide):
+    """Onde o ponto do rosto fica com o olho fechado: a pálpebra de cima desce."""
+    x, y, z = spot
+    edges = rims(x, wide)
+    if y > -.02 or edges is None or z < edges[1] or z > edges[0] + .009:
+        return spot
+    high, low = edges
+    inside = z < high
+    z = low + .0002 if inside else z - (high - low) * ease(1 - (z - high) / .009)
+    far = (EYEBALL + .0013) ** 2 - (abs(x) - EYE.x) ** 2 - (z - EYE.z) ** 2
+    lid = EYE.y - math.sqrt(max(0, far))
+    return Vector((x, lid + .0012 if inside else min(y, lid), z))
 
 
 def relief(x, z, wide):
@@ -523,7 +543,18 @@ def face(materials, wide):
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
     mesh.color_attributes.active_color = mesh.color_attributes["Tint"]
     mesh.materials.append(materials["Skin"])
-    return ritual.link("Face", mesh)
+    obj = ritual.link("Face", mesh)
+    reshape(obj, "Blink", lambda spot: shut(spot, wide))
+    return obj
+
+
+def reshape(obj, name, move):
+    """Uma forma (shape key) em que cada ponto vai para move(ponto)."""
+    if not obj.data.shape_keys:
+        obj.shape_key_add(name="Basis", from_mix=False)
+    key = obj.shape_key_add(name=name, from_mix=False)
+    for i, v in enumerate(obj.data.vertices):
+        key.data[i].co = move(v.co.copy())
 
 
 def ears(bm):
@@ -549,22 +580,37 @@ def brows(kit, front, wide):
             kit.tube("Scalp", points, [.0005, .0005, .0001], 3)
 
 
-def eyes(kit):
-    for s in (-1, 1):
-        center = Vector((s * EYE.x, EYE.y, EYE.z))
+def eyes(materials):
+    """EyeR e EyeL, cada um com a origem no meio do globo."""
+    made = []
+    for s, name in ((-1, "EyeR"), (1, "EyeL")):
+        kit = Kit(1)
         for material, r, squash, ahead in (("Eye", EYEBALL, 1, 0), ("Iris", .0061, .30, .0111), ("Pupil", .0027, .30, .0124)):
             bm = bmesh.new()
             bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=r)
-            kit.absorb(bm, material, Matrix.Translation(center - Vector((0, ahead, 0))) @ Matrix.Diagonal((1, squash, 1, 1)), True)
+            kit.absorb(bm, material, Matrix.Translation((0, -ahead, 0)) @ Matrix.Diagonal((1, squash, 1, 1)), True)
+        eye = kit.finish(name, materials)
+        eye.location = (s * EYE.x, EYE.y, EYE.z)
+        made.append(eye)
+    return made
+
+
+def breathe(spot):
+    """O peito enche: sobe nos ombros e avança na frente. Os braços quase não vão."""
+    if spot.z > 1.02:
+        return spot
+    trunk = ease((spot.z - .58) / .26) * ease((spot.y + .15) / .06) * ease((.27 - abs(spot.x)) / .08)
+    chest = math.exp(-((spot.z - .80) / .09) ** 2) * ease(-spot.y / .08) * ease((.15 - abs(spot.x)) / .06)
+    return spot + Vector((0, -.007 * chest, .0065 * trunk))
 
 
 def sweater(arms, low):
     """Blusão de lã: o corpo e as mangas numa malha só. arms: (ombro, cotovelo, pulso)."""
     bm = bmesh.new()
-    limb(bm, [(0, .0, low + .05, .118), (0, .004, .62, .108), (0, .002, .74, .114), (0, .0, .855, .108)], .016)
+    limb(bm, [(0, .0, low + .05, .118), (0, .004, .62, .108), (0, .006, .74, .114), (0, .010, .85, .108)], .016)
     for s in (-1, 1):
-        limb(bm, [(s * .050, .0, low + .05, .102), (s * .055, .0, .62, .094), (s * .066, .0, .74, .098), (s * .085, .0, .855, .080), (s * .100, .0, .90, .058)], .014)
-        limb(bm, [(s * .040, .012, .938, .034), (s * .11, .004, .925, .044), (s * .163, .0, .900, .052)], .008)
+        limb(bm, [(s * .050, .0, low + .05, .102), (s * .055, .0, .62, .094), (s * .064, .004, .74, .098), (s * .080, .008, .84, .080), (s * .090, .006, .885, .056)], .014)
+        limb(bm, [(s * .040, .014, .936, .034), (s * .095, .006, .915, .040), (s * .148, -.006, .876 + s * .008, .050)], .008)
     for shoulder, elbow, wrist in arms:
         a, b, c = map(Vector, (shoulder, elbow, wrist))
         limb(bm, [(*a, .056), (*a.lerp(b, .5), .051), (*b, .046), (*b.lerp(c, .4), .044), (*b.lerp(c, .85), .036), (*c, .033)], .008)
@@ -605,24 +651,26 @@ def neck_roll(kit):
 
 def person(name, materials, hair_look, arms, hands, extra, low, wide):
     kit, bm, warm = Kit(5), bmesh.new(), []
-    ears(bm)
     for (_, elbow, wrist), (way, back, side, curl) in zip(arms, hands):
         elbow, wrist = Vector(elbow), Vector(wrist)
         limb(bm, [(*elbow.lerp(wrist, .75), .024), (*wrist, .0195), (*(wrist + (wrist - elbow).normalized() * .012), .018)], .006)
         hand(bm, kit, wrist + (wrist - elbow).normalized() * .020, way, back, side, .98, curl)
         warm.append((wrist + Vector(way).normalized() * .15, .06, .5))
     skin = melt("Skin", bm, .0030, 3, 12000)
-    warm += [((.078, .01, 1.118), .03, .4), ((-.078, .01, 1.118), .03, .4)]
     paint(skin, materials, warm)
+    bm = bmesh.new()
+    ears(bm)
+    sides = melt("Ears", bm, .0022, 3, 3000)
+    paint(sides, materials, [((.078, .01, 1.118), .03, .4), ((-.078, .01, 1.118), .03, .4)])
     front = face(materials, wide)
     # Pele de quem não sai de casa, mas que não estoura na luz da tela.
-    for part in (skin, front):
+    for part in (skin, sides, front):
         for dot in part.data.color_attributes["Tint"].data:
             dot.color = (*(c * .68 for c in dot.color[:3]), 1)
-    brows(kit, front, wide)
-    eyes(kit)
+    hairs, roll = Kit(6), Kit(7)
+    brows(hairs, front, wide)
     cuffs(kit, arms)
-    neck_roll(kit)
+    neck_roll(roll)
     extra(kit)
     wool = sweater(arms, low)
     wool.data.materials.append(materials["Wool"])
@@ -636,12 +684,21 @@ def person(name, materials, hair_look, arms, hands, extra, low, wide):
     dull = hair_look.copy()
     dull.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .62
     locks = hair("Hair", head, (.0775, .0965, .086), reach, torso, dull, 23, ((.001, 70, .8), (.004, 90, .5), (.007, 100, .25), (.011, 90, .05), (.014, 50, .05)), .015, .3, 0, .55)
-    return [skin, front, wool, kit.finish("Clothes", materials), locks]
+    roll = roll.finish("Collar", materials)
+    for part in (wool, roll):
+        reshape(part, "Breath", breathe)
+    # A cabeça gira na base do pescoço; scripts/person.gd é quem mexe.
+    neck = ritual.marker("Head", NECK)
+    tops = [front, sides, locks, hairs.finish("Brows", materials), *eyes(materials)]
+    for part in tops:
+        part.location = part.location - NECK
+        part.parent = neck
+    return [skin, wool, roll, kit.finish("Clothes", materials), neck, *tops]
 
 
 def you(*a):
     """Na cadeira, com as mãos no teclado. Olhos em z=1.128."""
-    arms = (((.166, 0, .896), (.212, -.045, .655), (.118, -.285, .735)), ((-.166, 0, .896), (-.212, -.045, .655), (-.118, -.285, .735)))
+    arms = (((.158, -.010, .884), (.212, -.045, .655), (.118, -.285, .735)), ((-.156, -.010, .866), (-.212, -.045, .655), (-.118, -.285, .735)))
     hands = (((-.12, -1, -.06), (0, -.1, 1), -1, .45), ((.12, -1, -.06), (0, -.1, 1), 1, .45))
 
     def lap(kit):
@@ -652,7 +709,7 @@ def you(*a):
 
 def you_hiding(*a):
     """Encolhido no armário, com a mão na boca para não respirar. Olhos em z=1.128."""
-    arms = (((.163, -.010, .890), (.205, -.155, .800), (.112, -.150, .985)), ((-.163, -.010, .890), (-.185, -.130, .660), (.020, -.185, .735)))
+    arms = (((.158, -.020, .882), (.205, -.155, .800), (.112, -.150, .985)), ((-.155, -.020, .868), (-.185, -.130, .660), (.020, -.185, .735)))
     hands = (((-.88, .10, .50), (.10, -1, .05), 1, .22), ((1, .02, .18), (.05, -1, .15), -1, .35))
 
     def crouch(kit):
@@ -711,10 +768,11 @@ def main():
         for piece in pieces:
             piece.select_set(True)
         bpy.context.view_layer.objects.active = pieces[0]
-        bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", use_selection=True, export_yup=True, export_animations=False)
-        for piece in pieces:
+        bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", use_selection=True, export_yup=True, export_animations=False, export_morph_normal=True)
+        solid = [p for p in pieces if p.type == "MESH"]
+        for piece in solid:
             piece.data.calc_loop_triangles()
-        print("TRI", name, [len(p.data.loop_triangles) for p in pieces])
+        print("TRI", name, [len(p.data.loop_triangles) for p in solid])
         if ARGS:
             photograph(name, pieces, ARGS[0])
         for piece in pieces:
