@@ -145,9 +145,33 @@ def yard_plants(kit):
         kit.bm.faces.new([kit.bm.verts.new(p) for p in points]).material_index = index
 
 
+def pane(kit, x, y, z, wide, along_x):
+    """Janela apagada: vidro escuro, caixilho e peitoril. A casa está de um lado dela."""
+    def part(material, across, up, size, tall, thick):
+        kit.box(material, (x + across, y, z + up) if along_x else (x, y + across, z + up), (size, thick, tall) if along_x else (thick, size, tall), 0)
+    part("Dark", 0, 0, wide, 1.0, .06)
+    for across in (-wide / 2, 0, wide / 2):
+        part("Wood", across, 0, .06, 1.08, .11)
+    for up in (-.52, .52):
+        part("Wood", 0, up, wide + .1, .06, .16)
+
+
 def neighbour(kit, x, y, wide, deep, wall, high):
-    """Casa do outro lado do muro: só o volume e o telhado, contra o céu."""
+    """Casa do outro lado do muro: paredes, janelas apagadas e o telhado contra o céu."""
     kit.box("OldWall", (x, -y, GROUND + wall / 2), (wide, deep, wall), 0)
+    for z in [GROUND + wall - 1.05] + ([GROUND + 1.7] if wall > 4 else []):
+        for along_x, size in ((True, wide), (False, deep)):
+            count = max(int(size / 2.4), 1)
+            for i in range(count):
+                at = (i + .5) * size / count - size / 2 + kit.rng.uniform(-.2, .2)
+                glass = kit.rng.choice((1.1, 1.5, 1.7))
+                for s in (-1, 1):
+                    if along_x:
+                        pane(kit, x + at, -y + s * deep / 2, z, glass, True)
+                    else:
+                        pane(kit, x + s * wide / 2, -y + at, z, glass, False)
+    if wall > 4:  # a cinta entre os dois andares
+        kit.box("Wood", (x, -y, GROUND + 2.75), (wide + .08, deep + .08, .12), 0)
     low = GROUND + wall
     over, run = .55, min(wide, deep) / 2
     outer = [(-wide / 2 - over, -deep / 2 - over), (wide / 2 + over, -deep / 2 - over), (wide / 2 + over, deep / 2 + over), (-wide / 2 - over, deep / 2 + over)]
@@ -173,10 +197,12 @@ def cedar(kit, x, y, tall, wide):
 
 
 def yard_beyond(kit):
-    """Os vizinhos por cima do muro. Ao norte é a rua, que é de outra peça."""
-    for house in ((-4.5, 19.5, 8.0, 5.5, 2.9, 4.4), (6.0, 21.5, 9.5, 6.0, 2.8, 4.5), (17.5, 19.0, 7.0, 5.5, 3.0, 4.6), (-15.0, 6.5, 5.5, 8.5, 2.9, 4.6), (26.5, 7.5, 5.5, 9.0, 2.8, 4.5)):
+    """Os vizinhos por cima do muro. Do outro lado da rua, ao norte, é ending_street."""
+    for house in ((-4.5, 19.5, 8.0, 5.5, 2.9, 4.4), (6.0, 21.5, 9.5, 6.0, 2.8, 4.5), (17.5, 19.0, 7.0, 5.5, 3.0, 4.6), (-15.0, 6.5, 5.5, 8.5, 2.9, 4.6), (26.5, 7.5, 5.5, 9.0, 2.8, 4.5),
+                  # Dos lados, na mesma calçada: sobrados, como os do outro lado da rua.
+                  (25.3, -6.2, 7.0, 6.4, 5.2, 6.7), (33.6, -6.0, 6.6, 6.6, 5.0, 6.6), (-13.4, -6.2, 7.0, 6.4, 5.2, 6.7), (-21.5, -6.0, 6.4, 6.6, 2.9, 4.6)):
         neighbour(kit, *house)
-    for x, y, tall, wide in ((.9, 17.0, 4.3, 2.0), (12.0, 16.6, 4.7, 2.2), (13.3, 17.8, 3.8, 1.9), (-10.5, 14.5, 4.8, 2.4), (23.3, 14.6, 4.9, 2.4), (-11.0, 1.0, 4.0, 2.0), (23.0, 1.2, 4.2, 2.0)):
+    for x, y, tall, wide in ((.9, 17.0, 4.3, 2.0), (12.0, 16.6, 4.7, 2.2), (13.3, 17.8, 3.8, 1.9), (-10.5, 14.5, 4.8, 2.4), (23.3, 14.6, 4.9, 2.4), (-10.6, .2, 4.0, 2.0), (22.6, .6, 4.2, 2.0)):
         cedar(kit, x, y, tall, wide)
 
 

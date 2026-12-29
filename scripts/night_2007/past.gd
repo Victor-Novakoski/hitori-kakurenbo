@@ -70,7 +70,6 @@ func stage() -> void:
 	_furnish()
 	_warm_lights()
 	_open_front_door()
-	_put_street()
 	_clock = _hum(Sounds.clock(), game.house.at("wall_clock", Vector3(0.6, 1.7, 0.285)), -10.0, 3.0)
 	_fridge = _hum(Sounds.fridge(), game.house.at("fridge", Vector3(0.0, 0.4, 0.0)), -10.0, 3.0)
 	_garden = _hum(Sounds.frogs(), game.house.at("garden", Vector3(0.0, 0.5, 0.0)), -14.0, 5.0)
@@ -102,15 +101,6 @@ func lights_off() -> void:
 	var lit: StandardMaterial3D = lamp.material_override.duplicate()
 	lit.emission_energy_multiplier = 1.4
 	change(lamp, "material_override", lit)
-
-
-## As casas do outro lado, de janelas apagadas.
-func _put_street() -> void:
-	var street := put("ending_street", game.house.at("front_door", Vector3(-0.35, 0.0, -6.03)), game.house.facing("front_door"))
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.012, 0.016, 0.026)
-	dark.roughness = 0.4
-	_paint(street, "Window", dark)
 
 
 ## Troca o material [param name] do modelo [param item].

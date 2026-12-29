@@ -13,13 +13,9 @@ var _screens: Array[AudioStreamPlayer3D] = []
 func stage() -> void:
 	change(_house.get_node("FrontDoorModel"), "visible", false)
 	_open_front_door()
-	var street := put("ending_street", game.house.at("front_door", Vector3(-0.35, 0.0, -6.03)), game.house.facing("front_door"))
 	_windows = ShaderMaterial.new()
 	_windows.shader = load("res://scripts/endings/window.gdshader")
-	for part: MeshInstance3D in street.find_children("*", "MeshInstance3D", true, false):
-		for i in part.mesh.get_surface_count():
-			if part.mesh.surface_get_material(i).resource_name == "Window":
-				part.set_surface_override_material(i, _windows)
+	change(game.house, "street_glass", _windows)
 
 
 ## O céu e a casa clareiam em [param seconds]. Não é preciso esperar.

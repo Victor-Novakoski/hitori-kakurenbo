@@ -33,10 +33,26 @@ var props_parent: Node3D
 ## Se os cômodos estão fora do lugar agora.
 var changed := false
 
+## O vidro das janelas da rua. De madrugada, apagadas; o final em que amanhece troca.
+var street_glass: Material:
+	set(value):
+		street_glass = value
+		for part: MeshInstance3D in $StreetModel.find_children("*", "MeshInstance3D", true, false):
+			for i in part.mesh.get_surface_count():
+				if part.mesh.surface_get_material(i).resource_name == "Window":
+					part.set_surface_override_material(i, value)
+
 var _props: Array[Node3D] = []
 var _graph: AStar3D
 
 @onready var _places: Node3D = $Places
+
+
+func _ready() -> void:
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.012, 0.016, 0.026)
+	dark.roughness = 0.4
+	street_glass = dark
 
 
 func put_model(file: String, spot: Vector3, yaw := 0.0) -> Node3D:

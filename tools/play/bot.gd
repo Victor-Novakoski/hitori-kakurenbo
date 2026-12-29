@@ -149,6 +149,7 @@ func through_rooms(photos := true) -> void:
 	while game.step == "labirinto" and rooms.count < ShuffledRooms.LAST:
 		await until(func() -> bool: return not rooms._is_moving and rooms._spots_of != null, 8.0, "as portas responderem")
 		var here := rooms._room_of_player()
+		check(here.node.get_children().all(func(item: Node) -> bool: return not item.name.begins_with("Yard") and not item.name.begins_with("Street")), "o quintal não entra em %s" % here.name)
 		var doors := here.doors.filter(func(door: ShuffledRooms.Door) -> bool: return door != rooms.way and not (rooms.beyond == here and door == here.entry))
 		if doors.is_empty():
 			# Só há a porta por onde ele entrou: basta dar as costas, e ela se fecha.

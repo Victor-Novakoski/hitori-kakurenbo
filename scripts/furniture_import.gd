@@ -30,7 +30,7 @@ const LOOKS := {
 	"Wicker": [Color(0.4, 0.28, 0.15), 0.8, 1],
 	"Foliage": [Color(0.075, 0.11, 0.06), 1.0, 5],
 	"DeadLeaf": [Color(0.24, 0.13, 0.065), 1.0, 6],
-	"OldWall": [Color(0.2, 0.18, 0.15), 1.0, 7],
+	"OldWall": [Color(0.3, 0.275, 0.235), 1.0, 7],
 	"Tile": [Color(0.4, 0.48, 0.48), 0.3, 4],
 	"Ceramic": [Color(0.5, 0.52, 0.52), 0.3, 7],
 	"BookBlue": [Color(0.09, 0.13, 0.2), 0.8, 7],

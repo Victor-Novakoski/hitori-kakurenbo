@@ -417,6 +417,8 @@ func _make_front() -> void:
 	var door := _spot("front_door")
 	var wall := -6.055 * HALF_KEN
 	var fence := door.z - 5.8
+	# A mesma rua do final e de 2007. O vidro é de changing_house.gd (street_glass).
+	_model("StreetModel", "ending_street", _spot("front_door", Vector3(-0.35, 0.0, -6.03)), _yaw("front_door"))
 	_strip(false, 6.0, fence - 3.0, wall, GROUND - 0.1, YARD, 28.0, _front_soil).name = "Yard"
 	for i in 6:
 		var shift := 0.09 * (i % 2) - 0.39
