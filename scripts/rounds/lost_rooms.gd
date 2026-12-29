@@ -36,7 +36,7 @@ func play() -> void:
 	rooms.entered.connect(_on_entered)
 	add_child(rooms)
 	await game.blackout(0.2)
-	change_scroll(game)
+	leave_signs(game)
 	game.house.changed = true
 	game.suspend_spots()
 	game.tv_sound.stop()
@@ -54,9 +54,11 @@ func _exit_tree() -> void:
 	_set_silence(false)
 
 
-## O kanji do rolo, que ninguém comenta.
-static func change_scroll(of: Game) -> void:
+## O que fica trocado na casa, e ninguém comenta: o kanji do rolo, e os chinelos do sanitário
+## do leste, virados para dentro, como se houvesse alguém lá.
+static func leave_signs(of: Game) -> void:
 	(of.house.get_node("ScrollInk") as Label3D).text = SCROLL
+	(of.house.get_node("ToiletSlippers") as Node3D).rotation.y = PI / 2.0 + 0.04
 
 
 ## Batidas no cômodo mais perto, para quem está na varanda ou onde os cômodos não trocam.

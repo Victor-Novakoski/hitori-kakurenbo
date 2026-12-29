@@ -47,7 +47,7 @@ func settle() -> void:
 ## Como a primeira rodada termina: no banho, com a casa de volta, a TV calada, a luz fria e
 ## o boneco sem o braço que ficou no caminho.
 func _settle_first_round() -> void:
-	LostRooms.change_scroll(game)
+	LostRooms.leave_signs(game)
 	game.player.place_at(game.house.at("bath", Vector3.UP * 0.02), game.house.facing("bath", PI))
 	game.tv_sound.stop()
 	game.drone.play()
