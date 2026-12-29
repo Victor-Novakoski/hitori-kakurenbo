@@ -9,10 +9,10 @@ A casa aprovada e o estudo estão em [casa-japonesa.md](casa-japonesa.md).
 cena de teste saíram. Quem salvou na casa antiga continua de onde estava. Está tudo na
 `feat/casa-japonesa`, só em git local; nada foi para a `develop`.
 
-**Falta o victor jogar:** `godot --path .` (do começo) ou `godot --path . -- --chapter=3`.
-O que só jogando se sabe: o ritmo dela nas rodadas 2 e 3 (anda no máximo a 1,5 m/s,
-`FASTEST` em `hunt.gd`), se as oito portas cansam ou dão medo, e quanto dura cada capítulo.
-Confirmar também: "banheiro" ficou sendo o banho, com a banheira do ritual.
+**O victor jogou até o fim (29/12/2026).** O que ele viu e o que falta fazer estão em
+[plano-retorno-casa-japonesa.md](plano-retorno-casa-japonesa.md). Sem resposta ainda: o ritmo
+dela nas rodadas 2 e 3 (`FASTEST` em `hunt.gd`), se as oito portas cansam, e se "banheiro" é
+mesmo o banho, com a banheira do ritual.
 
 **Conferido na leva 5**
 - Suíte (`tools/play/all.sh`): 67 ok. `rooms` com 30 sementes, sem falha.

@@ -329,7 +329,7 @@ func _last_light() -> void:
 	game.play_at(_sounds.sliding_door, game.house.at("front_door", Vector3(0.0, 1.0, 0.07)), 0.0, 8.0)
 	await game.wait(1.8)
 	await game.knock(game.house.at("front_door", Vector3(0.0, 1.0, 0.07)), 1)
-	then.later([game.house.at("step", Vector3(0.45, 0.1, 0.62))], _shoes_left)
+	then.later([game.house.at("step", HouseThen.SHOES_WOMAN + Vector3.UP * 0.1)], _shoes_left)
 	_hint("falta o armário da sala.")
 	game.show_goal("olhar no armário da sala")
 	await then.next_corner()
