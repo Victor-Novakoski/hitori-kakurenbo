@@ -378,7 +378,9 @@ func _count_again() -> void:
 	game.begin_scene()
 	game.player.snap_look_at(then.tv_at, 0.8)
 	await game.wait(0.6)
+	# As mãos chegam ao rosto antes de os olhos se fecharem.
 	then.arms.pose("cover", 3.0)
+	await game.wait(0.7)
 	await _close_eyes(1.1)
 	var years: Array[AudioStream] = [_sounds.rain, null, _sounds.cicadas, null, _sounds.wind, null, _sounds.rain, null, _sounds.wind, null]
 	for i in Game.COUNT_WORDS.size():

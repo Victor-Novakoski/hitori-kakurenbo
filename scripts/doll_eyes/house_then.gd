@@ -30,7 +30,7 @@ const LIGHTS := {
 	"autumn": [2.8, 0.85, Color(0.38, 0.40, 0.42), {"Kitchen": 1.3, "Laundry": 1.1, "Parents": 1.0, "Altar": 0.4, "Bath": 0.35}],
 	"winter": [2.5, 0.9, Color(0.36, 0.41, 0.52), {"Kids": 1.0, "Parents": 1.0, "Kitchen": 0.3, "Bath": 0.35}],
 	"years": [2.0, 0.85, Color(0.34, 0.38, 0.47), {"Altar": 1.3, "AltarRoom": 0.8, "Genkan": 0.35}],
-	"empty": [1.5, 1.0, Color(0.29, 0.34, 0.46), {"Family": 0.35}],
+	"empty": [1.5, 1.0, Color(0.29, 0.34, 0.46), {"Family": 0.5, "Genkan": 1.0}],
 	"nobody": [1.1, 0.95, Color(0.25, 0.31, 0.44), {}],
 	"today": [0.7, 1.0, Color(0.27, 0.34, 0.48), {"Altar": 0.5}],
 }
@@ -291,6 +291,8 @@ func weather(kind: String) -> void:
 	_season = GPUParticles3D.new()
 	_season.amount = look[0]
 	_season.lifetime = look[1]
+	# Já caindo quando se olha: do beiral ao chão, um floco leva uns sete segundos.
+	_season.preprocess = look[1]
 	_season.process_material = process
 	_season.draw_pass_1 = flake
 	_season.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

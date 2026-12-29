@@ -70,6 +70,8 @@ func shot(name: String) -> void:
 		return
 	# A casa só é desenhada para a foto; neblina e brilho levam alguns quadros.
 	tree.root.disable_3d = false
+	# A janela pode ter qualquer tamanho: desenha e mede como se fosse 1920x1080.
+	tree.root.scaling_3d_scale = clampf(1080.0 / tree.root.size.y, 0.25, 2.0)
 	var view := tree.root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view, true)
 	var cost := 0.0
