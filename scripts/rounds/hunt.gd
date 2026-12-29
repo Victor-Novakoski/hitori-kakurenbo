@@ -40,6 +40,8 @@ var _threads: Array[Node3D] = []
 var _omens: Array[Callable] = [_knocks_far, _steps_on_roof, _tv_stops]
 var _told_old_place := false
 var _resting := false
+## Se ela já fingiu ir embora nesta rodada.
+var _teased := false
 
 
 func _exit_tree() -> void:
@@ -65,6 +67,7 @@ func begin() -> void:
 func hunt(visits: Array) -> bool:
 	allow_hiding(true)
 	game.set_mood(Game.Mood.DARK)
+	_glimpses(2)
 	for i in visits.size():
 		game.step = "longe"
 		_omen_in_a_while()
@@ -178,14 +181,14 @@ func _visit(kind: Visit) -> bool:
 	var target := haunt
 	if kind == Visit.YOUR_PLACE and game.player.is_hidden:
 		target = game.hideout
-	await _walk(front_of(target), randf_range(11.0, 15.0))
+	await _walk(_arrival(target), randf_range(11.0, 15.0))
 	if not game.player.is_hidden:
 		# Ela ouviu os seus passos. Ainda dá para se esconder, mas ela vai junto.
 		await _walk(game.player.global_position, 3.0)
 		if not game.player.is_hidden:
 			return not await caught()
 		target = game.hideout
-		await _walk(front_of(target), 2.5)
+		await _walk(_arrival(target), 2.5)
 	var goes_on := true
 	if has_hidden_in(target):
 		goes_on = await _at_your_door()
@@ -230,19 +233,46 @@ func _leave_steps(spot: Marker3D, front: Vector3) -> void:
 		game.house.put_model("wet_foot_right" if side > 0.0 else "wet_foot_left", place, atan2(inward.x, inward.z))
 
 
-## Ela para diante das ripas. Com água na boca, espera e vai embora. Devolve false
+## O lado por onde ela chega à frente de [param spot].
+func _arrival(spot: Marker3D) -> Vector3:
+	return sides_of(front_of(spot), spot)[0]
+
+
+## Ela cruza as ripas como quem não sabe, e os passos vão embora. Depois volta, sem
+## barulho. Uma vez por rodada, e nem sempre: a esperança tem que poder ser verdade.
+func _pretends_to_leave(sides: Array[Vector3]) -> void:
+	_teased = true
+	await she_walks(sides[0], sides[1], 0.8)
+	game.doll.vanish()
+	for i in 4:
+		at = sides[1].lerp(_on_ring(sides[1]), i / 4.0)
+		game.footstep(at + Vector3.UP * 0.1)
+		await game.wait(PACE)
+	await game.wait(randf_range(2.5, 4.5))
+	at = sides[1]
+	await she_walks(sides[1], game.hideout_front(), 0.45, false)
+	game.doll.watching = true
+	game.doll.lit = true
+	await game.doll.turn_to_player(1.0)
+
+
+## Ela chega andando e para diante das ripas. Com água na boca, espera e vai embora. Devolve false
 ## se o jogador virou quem procura.
 func _at_your_door() -> bool:
-	game.step = "na_porta"
 	game.must_stay_hidden = true
 	var front := game.hideout_front()
-	game.say(WORDS)
-	await game.knock(front.lerp(game.player.global_position, 0.6) + Vector3.UP, 3, 0.7)
-	await game.blackout(0.25)
-	game.doll.appear(front, 1.25)
-	game.set_mood(Game.Mood.DARK)
+	var sides := sides_of(front, game.hideout)
 	water.spat = false
-	var time := 2.35
+	if not _teased and randf() < 0.6:
+		await _pretends_to_leave(sides)
+	else:
+		await she_stops_at(sides[0], front)
+	at = front
+	game.step = "na_porta"
+	if not water.spat:
+		game.say(WORDS)
+		await game.knock(front.lerp(game.player.global_position, 0.6) + Vector3.UP, 3, 0.7)
+	var time := 2.1
 	var patience := GRACE + randf_range(5.0, 6.5)
 	while time < patience and not water.spat:
 		if time > 4.0:
@@ -254,9 +284,9 @@ func _at_your_door() -> bool:
 	if water.spat:
 		await _driven_off()
 	else:
-		await game.blackout(0.3)
-		game.doll.vanish()
-		game.set_mood(Game.Mood.DARK)
+		game.say("")
+		await she_leaves(sides[1])
+		at = sides[1]
 	game.say("")
 	game.must_stay_hidden = false
 	return true
@@ -289,10 +319,17 @@ func caught() -> bool:
 		return true
 	game.say("")
 	var inside := game.player.is_hidden
-	await game.blackout(0.6)
-	if inside:
-		# Agora encostada nas ripas.
-		game.doll.appear(game.hideout_front().lerp(game.player.global_position, 0.42), 1.25)
+	if inside and game.doll.visible:
+		# Sem pressa: ela vem até encostar nas ripas.
+		game.doll.watching = true
+		game.doll.lit = true
+		await game.doll.walk_to(_against_slats(), 0.4)
+	else:
+		await game.blackout(0.6)
+	if inside and game.doll.visible:
+		pass
+	elif inside:
+		game.doll.appear(_against_slats(), AT_SLATS)
 	else:
 		game.player.can_walk = false
 		var from := clearest_direction(game.player.global_basis.z)
@@ -315,6 +352,11 @@ func caught() -> bool:
 	game.player.can_walk = true
 	release()
 	return false
+
+
+## Encostada nas ripas, abaixada para olhar pela fresta.
+func _against_slats() -> Vector3:
+	return game.hideout_front().lerp(game.player.global_position, 0.42) + Vector3.DOWN * 0.1
 
 
 func _switch_roles() -> void:
@@ -422,6 +464,26 @@ func _corner(number: int) -> Vector3:
 
 
 # --- Entre as visitas -------------------------------------------------------
+
+## Até [param count] vultos na rodada, só enquanto ela está longe e quem joga anda.
+## Ela está mesmo ali: a TV pulsa junto.
+func _glimpses(count: int) -> void:
+	while count > 0:
+		await game.wait(randf_range(6.0, 14.0))
+		var time := 0.0
+		while time < 20.0:
+			time += get_process_delta_time()
+			await game.next_frame()
+			if game.step != "longe" or game.player.is_hidden or game.doll.visible or game.player.velocity.length() < 0.5:
+				continue
+			var way := glimpse_way()
+			if way.is_empty():
+				continue
+			at = way[0]
+			count -= 1
+			await game.doll.cross(way[0], way[1], 1.25, 2.3)
+			break
+
 
 ## Uma coisa estranha por intervalo, e nem sempre.
 func _omen_in_a_while() -> void:

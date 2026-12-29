@@ -117,6 +117,8 @@ func _beside_you() -> void:
 	player.can_look = false
 	game.step = "susto"
 	glow.light_energy = 0.5
+	# Enquanto você olha, ela termina de virar a cabeça.
+	game.doll.awake = true
 	game.play(RoundSounds.beside_you(), -4.0)
 	await game.wait(1.3)
 	await game.blackout(0.5)

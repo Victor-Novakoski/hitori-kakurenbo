@@ -631,6 +631,78 @@ def assemble(lows, parts):
         low.data.name = name
 
 
+# --- Formas que mexem (shape keys), para scripts/doll.gd ----------------------
+
+def ease(t):
+    t = max(0, min(1, t))
+    return t * t * (3 - 2 * t)
+
+
+def lean(p, side):
+    """Peso numa perna só: o quadril vai para um lado e o peito cai para o outro."""
+    t = max(0, (p.z - .40) / .36)
+    hip = math.sin(math.pi * max(0, min(1, p.z / .70)))
+    return p + Vector((.050 * t * t - .016 * hip, 0, -.006 * t * t))
+
+
+def slump(p, side):
+    """O tronco pende para a frente, como se a barriga pesasse."""
+    t = max(0, (p.z - .40) / .36)
+    return p + Vector((0, -.055 * t * t, -.010 * t * t))
+
+
+def breathe(p, side):
+    """O pano enche na barriga e no peito."""
+    belly = math.exp(-((p.z - .50) / .09) ** 2) * ease((.115 - abs(p.x)) / .05)
+    out = Vector((p.x, p.y, 0))
+    return p + out.normalized() * .010 * belly if out.length > .001 else p
+
+
+def step(p, side):
+    """Uma perna inteira balança do quadril, sem joelho."""
+    much = ease((.41 - p.z) / .09) * ease((p.x * side + .006) / .016)
+    y, z = p.y, p.z - .42
+    c, s = math.cos(.42 * much), math.sin(.42 * much)
+    return Vector((p.x, y * c + z * s, .42 + z * c - y * s))
+
+
+def grip(p, side):
+    """Os dedos se fecham para dentro."""
+    k = ease((.195 - p.z) / .10)
+    return p + Vector((-side * .042 * k * k, 0, .030 * k * k))
+
+
+def fall_x(p, side):
+    """O cabelo cai de lado: 1 de peso é uma queda de 45 graus."""
+    return p + Vector((ease((.90 - p.z) / .16) * max(0, .84 - p.z), 0, 0))
+
+
+def fall_front(p, side):
+    return p + Vector((0, -ease((.90 - p.z) / .16) * max(0, .84 - p.z), 0))
+
+
+def made_of(low, word):
+    """Índices dos vértices do material cujo nome começa com word."""
+    slots = {i for i, m in enumerate(low.data.materials) if m.name.startswith(word)}
+    return {v for face in low.data.polygons if face.material_index in slots for v in face.vertices}
+
+
+def reshape(lows):
+    """Depois de juntar tudo: cada forma leva pano, costura e linha juntos."""
+    for name, shapes in (("Body", (("Lean", lean, 0), ("Slump", slump, 0), ("Breath", breathe, 0), ("StepLeft", step, -1), ("StepRight", step, 1))), ("ArmLeft", (("Grip", grip, -1),)), ("ArmRight", (("Grip", grip, 1),)), ("Head", (("FallX", fall_x, 0), ("FallFront", fall_front, 0)))):
+        low, pivot = lows[name], Vector(PIVOTS[name])
+        low.shape_key_add(name="Basis", from_mix=False)
+        loose, hair_only = made_of(low, "RedThread"), made_of(low, "Hair") if name == "Head" else None
+        for shape, move, side in shapes:
+            key = low.shape_key_add(name=shape, from_mix=False)
+            for i, v in enumerate(low.data.vertices):
+                # A linha pendurada não vai com a perna, e só o cabelo cai.
+                if (move is step and i in loose) or (hair_only is not None and i not in hair_only):
+                    continue
+                key.data[i].co = move(v.co + pivot, side) - pivot
+            key.value = 0
+
+
 # --- Fotos -------------------------------------------------------------------
 
 def photograph(folder):
@@ -686,9 +758,10 @@ def main():
     for high in highs.values():
         bpy.data.objects.remove(high)
     assemble(lows, parts)
+    reshape(lows)
     select(lows.values(), lows["Body"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(OUT), export_format="GLB", use_selection=True, export_yup=True, export_image_format="AUTO", export_animations=False)
+    bpy.ops.export_scene.gltf(filepath=str(OUT), export_format="GLB", use_selection=True, export_yup=True, export_image_format="AUTO", export_animations=False, export_morph_normal=True)
     for low in lows.values():
         low.data.calc_loop_triangles()
         print("TRI", low.name, len(low.data.loop_triangles))
