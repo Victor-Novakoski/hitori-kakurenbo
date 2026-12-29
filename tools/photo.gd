@@ -46,6 +46,8 @@ const VIEWS := {
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	Memory.path = args[0] + "/memory_test.json"
+	# Com um nome lembrado, a partida não passa pelas frases em tela preta da abertura.
+	Memory.save_all({"name": "Teste"})
 	Settings.path = args[0] + "/settings_test.cfg"
 	_run(args[0], args.slice(1) if args.size() > 1 else PackedStringArray(VIEWS.keys()))
 
