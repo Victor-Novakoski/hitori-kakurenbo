@@ -36,6 +36,7 @@ func dawn(seconds: float) -> void:
 		sky.set_shader_parameter("low_color", from[0].lerp(Color(0.62, 0.5, 0.44), t))
 		sky.set_shader_parameter("high_color", from[1].lerp(Color(0.2, 0.27, 0.4), t))
 		_ambient(from[2].lerp(Color(0.5, 0.52, 0.6), t))
+		_windows.set_shader_parameter("day", t)
 		_light("Moon").light_color = Color(0.5, 0.62, 0.95).lerp(Color(1.0, 0.78, 0.62), t)
 		game.set_light(lerpf(from[4], 1.6, t), lerpf(from[3], 0.75, t))
 	if seconds <= 0.0:

@@ -17,7 +17,9 @@ Siga também `~/projects/AGENTS.md`.
   O resto da casa (lavanderia, cozinha, jardim, sapatos) sai de
   `tools/blender/props.py`, na mesma pasta e com as mesmas regras.
   O que é de um capítulo só tem script próprio ali (`ritual.py`, `rounds.py`,
-  `night_2007.py`, `diary.py`). As pessoas (a irmã e quem joga) saem de `people.py`.
+  `night_2007.py`, `diary.py`, `endings.py`). A rua sai de `street.py`. As pessoas (a irmã
+  e quem joga) saem de `people.py`. Mãos: `Digit`, `skin` e `nails`, em `ritual.py`; a pele
+  usa `shaders/skin.gdshader`, que não é StandardMaterial3D.
   `scripts/furniture_import.gd` põe os materiais da casa; móvel novo precisa dele
   em `import_script/path` no `.glb.import`. O Godot não nota mudança só no
   `.import` nem nesse script: apague `.godot/imported/<móvel>.glb-*` e importe.

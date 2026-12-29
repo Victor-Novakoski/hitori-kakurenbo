@@ -1,7 +1,7 @@
 # Retorno da casa japonesa e o que fazer
 
-De 29/12/2026, depois de o victor jogar até o fim. Contém spoilers. As partes 2 e 3
-estão em sessões próprias. Regras que continuam valendo: ela nunca mente e nunca pede para terminar o ritual
+De 29/12/2026, depois de o victor jogar até o fim. Contém spoilers. A parte 3
+está em sessão própria. Regras que continuam valendo: ela nunca mente e nunca pede para terminar o ritual
 ([historia.md](historia.md)).
 
 | O que ele viu | Causa | Situação |
@@ -10,20 +10,20 @@ estão em sessões próprias. Regras que continuam valendo: ela nunca mente e nu
 | Ela fala dos sapatos dos pais, e só há os dela | Na casa nova, os dois pares ficaram dentro do degrau | Corrigido, com teste |
 | Nada explica estar ali às 3 da manhã, nem fazer o ritual | Só uma frase: "Amanhã ela é de outra pessoa." | Feito, falta ele jogar |
 | Por que ela escreveu em japonês? | 私の勝ち aparece uma vez só, sem ter sido mostrada antes | Feito: agora é "eu venci" |
-| Mão e unha estranhas | Unhas claras demais e saltadas, dedos em gomos | Parte 2 |
-| Casas da rua pouco realistas | Paredes lisas, janelas coladas, nada em volta | Parte 2 |
+| Mão e unha estranhas | Unhas claras demais e saltadas, dedos em gomos | Refeitas; o victor viu as fotos e aprovou |
+| Casas da rua pouco realistas | Paredes lisas, janelas coladas, nada em volta | Refeitas; o victor viu as fotos e aprovou |
 | Passos ainda não agradam | São sintetizados por código; já foram refeitos | Parte 3 |
 
 ## Parte 1. O motivo (feita)
 Ver "O motivo de estar ali" em [historia.md](historia.md). Mudou da proposta: em vez de dormir
 na casa, você chega às 3h por causa da mensagem, porque o jogo começa na porta da entrada.
 
-## Parte 2. Mãos e rua
+## Parte 2. Mãos e rua (feita em 29/12/2026)
 - Mãos e unhas de quem joga e dela, refeitas com medida real e unha encaixada no dedo:
-  `tools/blender/people.py` (`hand`), `ritual.py` (`nail_plate`), `endings.py`. Fotos de perto
+  `tools/blender/people.py` (`hand`), `ritual.py` (`Digit`, `nails`), `endings.py`. Fotos de perto
   do armário (cap. 5) e da borda da banheira (cap. 6).
 - Casas da rua: esquadria funda, beiral, calha, varal, ar-condicionado, medidor, manchas,
-  plantas, carro ou bicicleta. `scripts/endings/outside.gd` e o modelo da rua. Até 10 ms.
+  plantas, carro ou bicicleta. `scripts/endings/outside.gd` e `tools/blender/street.py`. Até 10 ms.
 
 ## Parte 3. Passos e sons
 - Trocar os passos sintetizados por gravações de licença CC0, com origem e licença anotadas:

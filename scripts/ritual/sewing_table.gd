@@ -260,13 +260,6 @@ func _dress() -> void:
 		for i in item.mesh.get_surface_count():
 			if item.mesh.surface_get_material(i).resource_name == "RawCloth":
 				item.set_surface_override_material(i, cloth)
-	for hand: Node3D in [resting_hand, needle_hand, other_hand]:
-		var item := hand.get_node("Hand") as MeshInstance3D
-		var skin := item.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
-		skin.roughness = 0.55
-		skin.subsurf_scatter_enabled = true
-		skin.subsurf_scatter_strength = 0.12
-		item.set_surface_override_material(0, skin)
 	var red := StandardMaterial3D.new()
 	red.albedo_color = THREAD_COLOR
 	red.roughness = 0.8

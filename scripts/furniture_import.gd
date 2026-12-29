@@ -7,6 +7,13 @@ extends EditorScenePostImport
 ## é a do forro do beiral, em tools/house_plan.gd.
 const NO_SHADOW: Array[String] = ["garden", "wall_drawings", "calendar", "house_roof"]
 const SURFACE := preload("res://shaders/surface.gdshader")
+const STAIN := preload("res://shaders/stain.gdshader")
+const SKIN := preload("res://shaders/skin.gdshader")
+## Pele e unha: a cor vem pintada nos vértices; aqui, o branco dela e a aspereza.
+const SKINS := {
+	"Skin": [Color(1.0, 1.0, 1.0), 0.58, false],
+	"Fingernail": [Color(0.8, 0.735, 0.665), 0.36, true],
+}
 # nome: [cor, aspereza, tipo de superfície]
 const LOOKS := {
 	"Wood": [Color(0.2, 0.115, 0.07), 0.65, 1],
@@ -37,6 +44,19 @@ const LOOKS := {
 	"Stone": [Color(0.34, 0.35, 0.35), 0.95, 5],
 	"Silhouette": [Color(0.02, 0.02, 0.023), 1.0, 6],
 	"Bark": [Color(0.15, 0.115, 0.09), 1.0, 5],
+	"WallCream": [Color(0.6, 0.55, 0.45), 0.95, 8],
+	"WallGrey": [Color(0.52, 0.52, 0.5), 0.95, 8],
+	"WallBrown": [Color(0.37, 0.28, 0.21), 0.9, 10],
+	"Siding": [Color(0.43, 0.45, 0.43), 0.8, 10],
+	"Blocks": [Color(0.4, 0.4, 0.38), 0.95, 9],
+	"Asphalt": [Color(0.27, 0.275, 0.285), 0.95, 5],
+	"Earth": [Color(0.38, 0.34, 0.28), 1.0, 5],
+	"Sash": [Color(0.15, 0.125, 0.105), 0.45, 7],
+	"Silver": [Color(0.44, 0.45, 0.46), 0.42, 7],
+	"White": [Color(0.55, 0.55, 0.52), 0.6, 7],
+	"Gutter": [Color(0.2, 0.15, 0.12), 0.5, 7],
+	"Terracotta": [Color(0.34, 0.16, 0.1), 0.85, 7],
+	"Yellow": [Color(0.5, 0.36, 0.05), 0.6, 7],
 }
 
 
@@ -45,6 +65,20 @@ func _post_import(scene: Node) -> Object:
 		if get_source_file().get_file().get_basename() in NO_SHADOW:
 			item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in item.mesh.get_surface_count():
+			if item.mesh.surface_get_material(i).resource_name == "Stain":
+				var stain := ShaderMaterial.new()
+				stain.shader = STAIN
+				item.mesh.surface_set_material(i, stain)
+				continue
+			var body: Array = SKINS.get(item.mesh.surface_get_material(i).resource_name, [])
+			if not body.is_empty():
+				var flesh := ShaderMaterial.new()
+				flesh.shader = SKIN
+				flesh.set_shader_parameter("base_color", body[0])
+				flesh.set_shader_parameter("base_roughness", body[1])
+				flesh.set_shader_parameter("nail", body[2])
+				item.mesh.surface_set_material(i, flesh)
+				continue
 			var look: Array = LOOKS.get(item.mesh.surface_get_material(i).resource_name, [])
 			if look.is_empty():
 				continue

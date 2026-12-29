@@ -7,7 +7,10 @@ extends Chapter
 
 const Handwriting := preload("res://scripts/endings/handwriting.gd")
 const Sounds := preload("res://scripts/sound/endings.gd")
+const SKIN := preload("res://shaders/skin.gdshader")
 const PHRASE := "eu venci"
+## Do fundo da banheira até a água.
+const WATER := 0.405
 ## As posições daqui são medidas na banheira (_tub): +x corre pela borda, -z vai para dentro.
 const STAND := Vector3(0.03, 0.02, 1.01)
 ## Da marca "tub_rim" até a linha do que se escreve.
@@ -213,7 +216,7 @@ func _third() -> void:
 ## A mão sai da água de uma vez, e segura. Não puxa, não machuca: só não deixa.
 func _grab() -> void:
 	_grip = load("res://assets/furniture/ending_grip.glb").instantiate()
-	_tone(_grip, Color(0.54, 0.53, 0.54), 0.36)
+	_tone(_grip, Color(0.54, 0.53, 0.54), 1.0)
 	_arm.add_child(_grip)
 	# O pulso do braço de ritual_hand_flat, já espelhado.
 	var wrist := Vector3(-0.045, 0.030, 0.205)
@@ -272,15 +275,17 @@ func _she_counts() -> void:
 	game.open_eyes(2.4)
 
 
-## Escurece a pele, que a um palmo da luz ficaria branca. A dela está molhada.
-func _tone(limb: Node3D, tint: Color, roughness: float) -> void:
+## Escurece a pele, que a um palmo da luz ficaria branca. A dela está molhada: [param wet].
+func _tone(limb: Node3D, tint: Color, wet: float) -> void:
 	for part: MeshInstance3D in limb.find_children("*", "MeshInstance3D", true, false):
 		for i in part.mesh.get_surface_count():
-			var skin := part.mesh.surface_get_material(i).duplicate() as StandardMaterial3D
-			if skin == null:
+			var skin := part.mesh.surface_get_material(i).duplicate() as ShaderMaterial
+			if skin == null or skin.shader != SKIN:
 				continue
-			skin.albedo_color = skin.albedo_color * tint
-			skin.roughness = roughness
+			skin.set_shader_parameter("base_color", (skin.get_shader_parameter("base_color") as Color) * tint)
+			skin.set_shader_parameter("wet", wet)
+			if wet > 0.0:
+				skin.set_shader_parameter("water_height", _tub.global_position.y + WATER)
 			part.set_surface_override_material(i, skin)
 
 
@@ -317,7 +322,7 @@ func _make_arm() -> void:
 	_arm = load("res://assets/furniture/ritual_hand_flat.glb").instantiate()
 	_tub.add_child(_arm)
 	_arm.visible = false
-	_tone(_arm, Color(0.62, 0.58, 0.56), 0.5)
+	_tone(_arm, Color(0.62, 0.58, 0.56), 0.0)
 	_arm.basis = Basis(Vector3.UP, 0.42) * Basis.from_scale(Vector3(-1.0, 1.0, 1.0))
 
 

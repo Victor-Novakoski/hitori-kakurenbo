@@ -4,7 +4,8 @@ shader_type spatial;
 uniform vec3 base_color : source_color = vec3(0.4);
 uniform float base_roughness : hint_range(0.0, 1.0) = 0.9;
 // 0 parede, 1 madeira, 2 tatame, 3 assoalho, 4 azulejo, 5 pedra e terra, 6 tecido,
-// 7 plástico, ferro e laca encardidos
+// 7 plástico, ferro e laca encardidos, 8 reboco de fora, 9 blocos de concreto,
+// 10 tábuas de fora deitadas
 uniform int kind = 0;
 // Meia largura da faixa entre os tatames; zero onde a faixa é uma peça à parte.
 uniform float mat_band = 0.035;
@@ -101,6 +102,27 @@ void fragment() {
 		shade = mix(1.12, 0.55, smoothstep(0.35, 0.8, grime));
 		shade *= facing.y > 0.7 ? 0.85 : 1.0;
 		rough = base_roughness + (grime - 0.45) * 0.5;
+	} else if (kind == 8 || kind == 10) {
+		// A chuva escorre de cima e respinga embaixo.
+		float grit = fbm(uv * 55.0);
+		float runs = fbm(vec2(uv.x * 7.0, uv.y * 0.45));
+		shade = mix(0.7, 1.12, fbm(uv * vec2(1.1, 0.6) + 9.0)) * mix(0.86, 1.06, grit) * mix(1.06, 0.74, smoothstep(0.42, 0.72, runs));
+		shade *= mix(0.5, 1.0, smoothstep(0.05, 0.75, world_position.y + runs * 0.4));
+		height = grit * 0.002;
+		if (kind == 10 && upright) {
+			float board = fract(world_position.y / 0.18);
+			float lap = 1.0 - smoothstep(0.0, 0.07, board);
+			shade *= mix(1.0, 0.45, lap) * mix(0.9, 1.08, hash(vec2(floor(world_position.y / 0.18), 5.0)));
+			height += (1.0 - board) * 0.012;
+		}
+	} else if (kind == 9) {
+		float row = world_position.y / 0.2;
+		vec2 cell = vec2(uv.x / 0.4 + 0.5 * mod(floor(row), 2.0), row);
+		float joint = upright ? max(line(cell.x, 0.012), line(cell.y, 0.024)) : 0.0;
+		float rock = fbm(uv * 40.0);
+		shade = mix(0.75, 1.2, rock) * mix(0.8, 1.12, hash(floor(cell + vec2(0.5, 0.0)))) * mix(0.55, 1.08, fbm(uv * vec2(3.0, 1.2)));
+		shade *= mix(0.55, 1.0, smoothstep(0.0, 0.45, world_position.y + rock * 0.2)) * mix(1.0, 0.6, joint);
+		height = rock * 0.004 - joint * 0.004;
 	} else {
 		float thread = fbm(uv * 120.0);
 		shade = mix(0.85, 1.08, thread) * mix(0.7, 1.08, fbm(uv * 3.5));
