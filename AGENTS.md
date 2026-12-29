@@ -7,10 +7,9 @@ Siga também `~/projects/AGENTS.md`.
   `godot --headless --path . --import` e `godot --headless --path . --quit-after 5`.
 - Cenas geradas por `tools/build_scenes.gd` (sobrescreve `scenes/*.tscn`).
 - Posição na casa se pede pelo nome: `game.house.at("tub", desvio)` e `facing("tub", giro)`.
-  Os nomes ficam em `PLACES`, no mesmo arquivo. Nunca escreva a coordenada no script.
-- A casa japonesa, que vai substituir a antiga, abre com `--house=new` (no jogo, em
-  `run.gd` e em `photo.gd`). A planta é `tools/house_plan.gd`, e os modelos só dela,
-  `tools/blender/house.py`. Ver "Onde parou" em `docs/plano-casa-japonesa.md`.
+  Os nomes ficam em `PLACES`, em `tools/house_plan.gd`. Nunca escreva a coordenada no script.
+- A planta da casa é `tools/house_plan.gd`, chamada por `build_scenes.gd`, e os modelos só
+  dela, `tools/blender/house.py`. Ver "Onde parou" em `docs/plano-casa-japonesa.md`.
 - Boneco: `blender --background --factory-startup --python tools/blender/doll.py`
   gera `assets/doll/doll.glb` (feito por código, sem material de terceiros);
   depois rode o `--import`. Com `-- <pasta>` no fim, tira fotos.
@@ -29,10 +28,11 @@ Siga também `~/projects/AGENTS.md`.
 - Começar num capítulo: `godot --path . -- --chapter=3 --flag=swapped:true`
   (memória de teste). Sem isso, abre o menu (`scripts/menu/`). Continuar do que foi salvo: `-- --continue`.
 - Testes: `godot --headless --path . --fixed-fps 60 --script tools/play/run.gd`
-  joga tudo (`tools/play/all.sh` faz o mesmo em paralelo); `-- c3_its_turn:achado` joga só um ramo. `--house=new` testa a
-  casa japonesa (`all.sh` também aceita) e `--seed=N` sorteia outra partida, para caçar falha rara. Com janela e
+  joga tudo (`tools/play/all.sh` faz o mesmo em paralelo); `-- c3_its_turn:achado` joga só um ramo. `--seed=N`
+  sorteia outra partida, para caçar falha rara. Com janela e
   `--shots=<pasta>`, tira fotos: olhe as imagens, o teste não enxerga.
   Com janela, `--fixed-fps 60` também acelera as fotos.
+  Tempo de quadro das cenas (até 10 ms): some `--measure`, um ramo e uma cópia por vez.
 - Sons são gerados por código (`scripts/sfx.gd` e `scripts/sound/`). Som novo entra no
   catálogo de `tools/sound_report.gd` e em `_warm()` de `scripts/sound/ambience.gd`; confira com
   `godot --headless --path . --script tools/sound_report.gd -- <pasta>`.
