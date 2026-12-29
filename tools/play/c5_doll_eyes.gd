@@ -20,6 +20,7 @@ func play() -> void:
 	await until(func() -> bool: return not game.busy, 40.0, "abrir os olhos")
 	var then: HouseThen = chapter.then
 	check(game.player.eye_height < 1.0, "câmera baixa")
+	check(game.house.visible, "a casa está à vista")
 	check(not game.house.changed and not game.house.get_node("Maze").visible, "o jardim voltou")
 	check(_seen("Drawings") and not _seen("CrateModel0") and not _seen("ShoesMan"), "a casa é a de 2007")
 	await secs(1.8)
@@ -29,7 +30,8 @@ func play() -> void:
 		await use("espiar_ParentsWardrobe")
 		await until(func() -> bool: return not game.busy, 10.0, "espiar fora de hora")
 		check(game.step == "olhos_criancas", "o tempo só anda na hora")
-	await route(game.house.at("kids_room", Vector3(0.0, 0.0, -1.2)))
+	# Diante do armário: na japonesa, um ponto contado do cômodo cairia na escrivaninha.
+	await route(game.house.at("kids_wardrobe", Vector3(-0.1, 0.0, 1.65)))
 	await aim(game.house.at("kids_wardrobe", Vector3(0.0, 0.8, 0.05)))
 	await shot("chamado")
 	await use("espiar_KidsWardrobe")
@@ -38,7 +40,7 @@ func play() -> void:
 	await until(func() -> bool: return game.step == "olhos_sapatos", 25.0, "os pais chegarem")
 	await aim(game.house.at("door_kids_parents", Vector3(0.0, 0.2, 0.0)))
 	await shot("luz_sob_a_porta")
-	check(then.has("door_kids") and then.has("man"), "os pais chegaram")
+	check(then.has("door_kids") and then.has("door_hall") and then.has("man"), "os pais chegaram")
 
 	await route(game.house.at("genkan", Vector3(0.0, 0.0, -0.7)))
 	await aim(game.house.at("step", Vector3(0.1, 0.3, -0.2)))
@@ -100,6 +102,9 @@ func play() -> void:
 
 	await route(game.house.at("veranda", Vector3(3.6, 0.0, 0.0)))
 	await use("altar")
+	# De frente para a foto: de onde o robô mira, o móvel aparece de lado.
+	await route(game.house.at("altar", Vector3(0.0, 0.0, 0.95)))
+	await aim(game.house.at("altar", Vector3(0.0, 0.7, 0.2)))
 	await shot("altar")
 	check(then.has("photo") and not then.has("altar") and not then.has("door_hall"), "anos: retrato deitado, porta aberta")
 	await use("retrato")
@@ -117,7 +122,9 @@ func play() -> void:
 	check(then.has("boxes") and game.room_light < 2.0, "casa vazia e escura")
 	await aim(game.house.at("guest_room", Vector3(1.4, 0.4, 1.6)))
 	await shot("vazia")
-	await route(game.house.at("veranda", Vector3(-3.6, 0.0, -7.2)))
+	# Na japonesa, quem joga vai direto da sala à TV, sem sair do cômodo.
+	if game.house.rooms.is_empty():
+		await route(game.house.at("veranda", Vector3(-3.6, 0.0, -7.2)))
 	await use("contar")
 	check(not _seen("LowTableModel"), "a sala ficou vazia")
 	await secs(1.0)
@@ -125,6 +132,7 @@ func play() -> void:
 	await until(func() -> bool: return _seen("TvScreen"), 45.0, "a conta acabar em hoje")
 	check(game.black.color.a == 1.0 and _seen("LowTableModel"), "hoje volta na tela preta")
 	await until(func() -> bool: return not game.busy, 25.0, "abrir os olhos hoje")
+	check(game.house.visible, "a casa de hoje está à vista")
 	await shot("tv_ligada")
 
 	# Na partida inteira, o armário depende de onde o robô se escondeu.
@@ -132,7 +140,13 @@ func play() -> void:
 	check(plan.get("last", last) == last, "o armário do fim: " + last)
 	var ward: Node3D = game.house.get_node(last)
 	await until(func() -> bool: return then.has("you"), 5.0, "alguém no armário")
-	await route(ward.to_global(Vector3(0.1, 0, 2.1)))
+	# Na japonesa, o ponto de frente passa da mesa baixa, na sala, e da porta, nos lençóis:
+	# chega-se pelo lado, sem cruzar a frente do armário.
+	var far := Vector3(0.1, 0, 2.1)
+	if not game.house.rooms.is_empty():
+		far = {"GuestWardrobe": Vector3(0.75, 0, 1.9), "LaundryWardrobe": Vector3(-0.98, 0, 0.93)}.get(last, far)
+	await route(ward.to_global(far))
+	check(game.step == "olhos_armario", "de longe, ela ainda anda")
 	await aim(ward.to_global(Vector3(0, 1.0, 0.3)))
 	await shot("armario_longe")
 	# Aqui ela para sozinha, antes de chegar.

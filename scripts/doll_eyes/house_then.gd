@@ -1,6 +1,7 @@
 class_name HouseThen
 extends Node3D
-## A casa entre abril de 2007 e hoje, como ela a viu. Cada quina virada leva a casa um
+## A casa entre abril de 2007 e hoje, como ela a viu. Cada quina virada (na casa japonesa,
+## cada parte da casa em que ela entra) leva a casa um
 ## tempo adiante, com turn_year(): uma mudança que se nota e outra que quase não.
 ## Nada muda à vista: o que está sendo olhado espera em later().
 ## Tudo o que muda na casa e no jogo passa por change(), e restore() devolve como estava.
@@ -31,6 +32,13 @@ const LIGHTS := {
 	"empty": [1.5, 1.0, Color(0.29, 0.34, 0.46), {"Guest": 0.35}],
 	"nobody": [1.1, 0.95, Color(0.25, 0.31, 0.44), {}],
 	"today": [0.7, 1.0, Color(0.27, 0.34, 0.48), {"Altar": 0.5}],
+}
+## O que muda nas luzes da casa japonesa: nela a sala e o altar têm lâmpada própria, e o
+## armário das visitas fica na sala.
+const NEW_HOUSE_LAMPS := {
+	"home": {"Family": 1.0, "AltarRoom": 0.7},
+	"years": {"AltarRoom": 0.8},
+	"empty": {"Guest": 0.0, "Family": 0.35},
 }
 
 var game: Game
@@ -67,6 +75,10 @@ func _process(_delta: float) -> void:
 
 
 # --- Mudar e devolver ----------------------------------------------------------
+
+func is_new_house() -> bool:
+	return not game.house.rooms.is_empty()
+
 
 ## Muda [param property] de [param object], guardando o valor para restore().
 func change(object: Object, property: StringName, value: Variant, list := _kept) -> void:
@@ -113,7 +125,8 @@ func is_seen(point: Vector3) -> bool:
 
 
 ## Espera (await) o jogador chegar a outra parte da casa: uma quina depois, pela varanda
-## ou pelos cômodos.
+## ou pelos cômodos. Na japonesa as partes são frente, fundos, banho, salas do sul e
+## varanda.
 func next_corner() -> void:
 	var start := _wing()
 	while _wing() in [-1, start]:
@@ -122,7 +135,7 @@ func next_corner() -> void:
 		await game.next_frame()
 
 
-## A parte da casa onde o jogador está, de 0 a 3, ou -1.
+## A parte da casa onde o jogador está, de 0 a 4, ou -1.
 func _wing() -> int:
 	return game.house.wing_at(game.player.global_position)
 
@@ -140,9 +153,11 @@ func stage() -> void:
 	put("altar", "altar_early", _house.get_node("AltarModel").position, game.house.facing("altar"))
 	hide_item("KidsFutonFolded")
 	_show_item("KidsFuton")
-	put("futon", "futon", game.house.at("kids_futon", Vector3(1.15, 0.0, -0.05)), game.house.facing("kids_futon", -0.06))
+	put("futon", "futon", _second_futon(0.0, -0.05), game.house.facing("kids_futon", -0.06))
 	_put_door("door_kids", "door_kids_parents", -1.0)
-	_put_door("door_hall", "door_parents", -1.0)
+	# Na casa japonesa é a única porta do quarto deles: só se fecha quando eles chegam.
+	if not is_new_house():
+		_put_door("door_hall", "door_parents", -1.0)
 	_own_lamps()
 	_outside.unit_size = 6.0
 	_outside.bus = Game.WORLD_BUS
@@ -158,6 +173,8 @@ func stage() -> void:
 ## Eles chegaram. Tudo se acende, e a porta do quarto deles se fecha.
 func parents_home() -> void:
 	set_lights("home", 0.0)
+	if is_new_house():
+		_put_door("door_hall", "door_parents", -1.0)
 	_light_under("door_kids", true)
 	_light_under("door_hall", true)
 	put("man", "shoes_man", game.house.at("step", Vector3(-0.58, 0.0, 0.48)), game.house.facing("step", 1.15 - PI))
@@ -180,7 +197,7 @@ func turn_year(year: String) -> void:
 			later([game.house.at("sewing", Vector3(-0.46, 0.75, 0.19))], take.bind("tea"))
 		"winter":
 			later(_drawing_points(), _take_drawings_down)
-			later([game.house.at("kids_futon", Vector3(1.15, 0.2, -0.05)), game.house.at("kids_futon", Vector3(1.15, 0.2, -0.7))], take.bind("futon"))
+			later([_second_futon(0.2, -0.05), _second_futon(0.2, -0.7)], take.bind("futon"))
 			_show_crate(2)
 		"years":
 			later([game.house.at("cushion", Vector3(0.0, 0.15, 0.0)), game.house.at("altar", Vector3(0.0, 0.9, 0.2))], _change_altar)
@@ -190,11 +207,11 @@ func turn_year(year: String) -> void:
 			_show_crate(3)
 		"empty":
 			later([game.house.at("lantern", Vector3(0.0, 0.9, 0.0))], change.bind(_light("Lantern"), "light_color", NONE))
-			later([game.house.at("guest_room", Vector3(1.1, 0.3, 1.7)), game.house.at("guest_room", Vector3(1.5, 0.7, 1.4))], _put_boxes)
+			later(_box_points(), _put_boxes)
 		"nobody":
 			for item: String in ["LowTableModel", "BasketModel", "WashtubModel", "ParentsFuton", "Clothesline", "TubWater"]:
 				later([(_house.get_node(item) as Node3D).global_position + Vector3.UP * 0.4], hide_item.bind(item))
-			later([game.house.at("guest_room", Vector3(1.1, 0.3, 1.7)), game.house.at("guest_room", Vector3(1.5, 0.7, 1.4))], take.bind("boxes"))
+			later(_box_points(), take.bind("boxes"))
 			later([game.house.at("cushion", Vector3(0.0, 0.15, 0.0))], _clear_cushion)
 
 
@@ -231,8 +248,9 @@ func set_lights(year: String, seconds: float) -> void:
 		_light_tween.tween_property(game, "ambient_light", look[1], seconds)
 		_light_tween.tween_property(_environment(), "ambient_light_color", look[2], seconds)
 	arms.dim(0.05 + 0.13 * look[1])
+	var powers: Dictionary = look[3].merged(NEW_HOUSE_LAMPS.get(year, {}), true) if is_new_house() else look[3]
 	for lamp: String in _lamps:
-		var power: float = look[3].get(lamp, 0.0)
+		var power: float = powers.get(lamp, 0.0)
 		if seconds <= 0.0:
 			light(lamp, power)
 		else:
@@ -392,7 +410,7 @@ func drawing_sheet(number: int) -> MeshInstance3D:
 
 
 func _drawing_points() -> Array[Vector3]:
-	var points: Array[Vector3] = [game.house.at("drawings", Vector3(-0.77, 0.3, 0.285))]
+	var points: Array[Vector3] = [game.house.at("drawings", _drawings_box() + Vector3(0.0, 0.3, 0.02))]
 	for spot in DRAWINGS:
 		points.append(game.house.at("drawings", Vector3(spot.x, spot.y, 0.03)))
 	return points
@@ -406,7 +424,7 @@ func _take_drawings_down() -> void:
 	wall.position = game.house.at("drawings")
 	wall.rotation.y = game.house.facing("drawings")
 	_things.drawings = wall
-	var box := put("drawings_box", "carton", game.house.at("drawings", Vector3(-0.77, 0.0, 0.265)), game.house.facing("drawings", 0.2 - PI / 2.0), 0.75)
+	var box := put("drawings_box", "carton", game.house.at("drawings", _drawings_box()), game.house.facing("drawings", 0.2 - PI / 2.0), 0.75)
 	_sheets.clear()
 	for i in DRAWINGS.size():
 		var sheet := drawing_sheet(i)
@@ -419,6 +437,11 @@ func _take_drawings_down() -> void:
 	box.add_child(loose)
 	loose.position = Vector3(0.02, 0.515, 0.03)
 	loose.rotation = Vector3(-PI / 2.0 + 0.03, 0.0, 0.5)
+
+
+## Onde fica a caixa dos desenhos. Na japonesa, a escrivaninha ocupa o lado esquerdo.
+func _drawings_box() -> Vector3:
+	return Vector3(0.4, 0.0, 0.265) if is_new_house() else Vector3(-0.77, 0.0, 0.265)
 
 
 ## O pai entra no altar. O outro retrato fica deitado na almofada.
@@ -437,12 +460,27 @@ func _put_boxes() -> void:
 	var group := Node3D.new()
 	add_child(group)
 	_things.boxes = group
-	for entry: Array in [["carton", Vector3(1.05, 0.0, 1.75), 0.1], ["carton", Vector3(1.58, 0.0, 1.7), -0.12], ["crate", Vector3(1.3, 0.5, 1.73), 0.3]]:
+	# Na casa japonesa o quarto é menor: empilhadas no canto, fora da passagem.
+	var spots: Array[Vector3] = [Vector3(1.05, 0.0, 1.75), Vector3(1.58, 0.0, 1.7), Vector3(1.3, 0.5, 1.73)]
+	if is_new_house():
+		spots = [Vector3(0.4, 0.0, 1.32), Vector3(0.4, 0.0, 0.8), Vector3(0.4, 0.5, 1.06)]
+	for entry: Array in [["carton", spots[0], 0.1], ["carton", spots[1], -0.12], ["crate", spots[2], 0.3]]:
 		var box: Node3D = load("res://assets/furniture/%s.glb" % entry[0]).instantiate()
 		group.add_child(box)
 		box.global_position = game.house.at("guest_room", entry[1])
 		box.rotation.y = game.house.facing("guest_room", entry[2])
 		_solid(box, Vector3(0.0, 0.25, 0.0), Vector3(0.5, 0.5, 0.5))
+
+
+func _box_points() -> Array[Vector3]:
+	if is_new_house():
+		return [game.house.at("guest_room", Vector3(0.4, 0.3, 1.3)), game.house.at("guest_room", Vector3(0.4, 0.7, 0.8))]
+	return [game.house.at("guest_room", Vector3(1.1, 0.3, 1.7)), game.house.at("guest_room", Vector3(1.5, 0.7, 1.4))]
+
+
+## O futon do outro filho, ao lado do dela. Na japonesa, do lado esquerdo não há armário.
+func _second_futon(height: float, along: float) -> Vector3:
+	return game.house.at("kids_futon", Vector3(-1.15 if is_new_house() else 1.15, height, along))
 
 
 func _turn_tv_off() -> void:
@@ -539,7 +577,8 @@ func _undo_tonight() -> void:
 		change(wall.get_node("Body"), "collision_layer", 0)
 	for holder: Node in [game, _house]:
 		for node in holder.get_children():
-			if node is Node3D and node.owner == null and node != self and node is not AudioStreamPlayer3D:
+			# A casa japonesa também é posta em tempo de jogo: ela fica.
+			if node is Node3D and node.owner == null and node not in [self, _house] and node is not AudioStreamPlayer3D:
 				change(node, "visible", false)
 
 

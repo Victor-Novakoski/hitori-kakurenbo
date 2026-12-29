@@ -1,6 +1,7 @@
 extends Chapter
 ## 5. Os olhos do boneco. Quem joga é ela: continua a brincadeira de 2007, procura em
-## cada esconderijo e não há ninguém. A cada quina da casa passam meses.
+## cada esconderijo e não há ninguém. A cada quina da casa (na japonesa, a cada parte dela
+## em que entra) passam meses.
 ##
 ## Vindo do capítulo 4, começa na tela preta; aberto direto, a casa clareia sozinha.
 ## close_eyes() no começo iguala os dois.
@@ -236,7 +237,8 @@ func _cup() -> void:
 	game.play_at(_sounds.cup_break, at + Vector3.UP * 0.1, 0.0, 9.0)
 	await game.wait(1.3)
 	# Passos que se afastam da cozinha para o quarto deles.
-	await _steps_away(game.house.steps_between(game.house.at("kitchen"), game.house.at("door_kids_parents", Vector3(0.0, 0.0, -0.6)), 6))
+	var theirs := "door_parents" if then.is_new_house() else "door_kids_parents"
+	await _steps_away(game.house.steps_between(game.house.at("kitchen"), game.house.at(theirs, Vector3(0.0, 0.0, -0.6)), 6))
 	_hint("foi na cozinha.")
 	game.show_goal("ver o que caiu na cozinha")
 	await game.wait_for_spot("xicara", at + Vector3.UP * 0.03, "Olhar")
@@ -329,8 +331,9 @@ func _last_light() -> void:
 	await game.wait(1.8)
 	await game.knock(game.house.at("front_door", Vector3(0.0, 1.0, 0.07)), 1)
 	then.later([game.house.at("step", Vector3(0.45, 0.1, 0.62))], _shoes_left)
-	_hint("falta o quarto das visitas.")
-	game.show_goal("olhar no armário das visitas")
+	# Na casa japonesa o armário das visitas é o embutido da sala.
+	_hint("falta o armário da sala." if then.is_new_house() else "falta o quarto das visitas.")
+	game.show_goal("olhar no armário da sala" if then.is_new_house() else "olhar no armário das visitas")
 	await then.next_corner()
 	then.turn_year("empty")
 	then.arms.age(0.85)
@@ -365,7 +368,9 @@ func _count_again() -> void:
 	_call_from(_sounds.wood_creak, then.tv_at, 9.0, -6.0)
 	_hint("quem procura conta na sala da tv.")
 	game.show_goal("contar na sala da TV")
-	await then.next_corner()
+	# Na casa japonesa a TV e o armário da sala são o mesmo cômodo: não há para onde virar.
+	if game.house.wing_at(game.player.global_position) != game.house.wing_at(then.tv_at):
+		await then.next_corner()
 	then.turn_year("nobody")
 	then.arms.age(1.0)
 	then.outside(_sounds.wind, -9.0)
