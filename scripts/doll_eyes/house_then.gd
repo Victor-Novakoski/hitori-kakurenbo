@@ -10,8 +10,6 @@ const NONE := Color(0.0, 0.0, 0.0)
 const WARM := Color(1.0, 0.77, 0.52)
 const DOLL_EYES := 0.8
 const DOLL_SPEED := 1.55
-const TV_AT := Vector3(-2.6, 0.7, -7.76)
-const DRAWINGS_AT := Vector3(4.365, 0.0, -1.1)
 ## Meio e giro de cada desenho na parede, como em tools/blender/props.py.
 const DRAWINGS: Array[Vector3] = [Vector3(-0.50, 1.10, 0.04), Vector3(-0.17, 1.16, -0.05), Vector3(0.17, 1.09, 0.02), Vector3(0.50, 1.13, -0.09)]
 ## O que ainda não estava na casa em abril de 2007.
@@ -53,6 +51,8 @@ var _light_tween: Tween
 var _outside_tween: Tween
 
 @onready var _house: Node3D = game.house
+## A tela da TV.
+@onready var tv_at := game.house.at("tv", Vector3(0.0, 0.7, 0.24))
 
 
 func _exit_tree() -> void:
@@ -112,23 +112,19 @@ func is_seen(point: Vector3) -> bool:
 	return game.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
-## Espera (await) o jogador dobrar uma quina da casa, pela varanda ou pelos cômodos.
+## Espera (await) o jogador chegar a outra parte da casa: uma quina depois, pela varanda
+## ou pelos cômodos.
 func next_corner() -> void:
-	var start := _corner()
-	while _corner() in [-1, start]:
-		if _corner() == -1:
+	var start := _wing()
+	while _wing() in [-1, start]:
+		if _wing() == -1:
 			start = -1
 		await game.next_frame()
 
 
-## A quina onde o jogador está, de 0 a 3, ou -1.
-func _corner() -> int:
-	var at := game.player.global_position
-	var near := minf(absf(at.x), absf(at.z))
-	var far := maxf(absf(at.x), absf(at.z))
-	if near < 3.05 or near < 4.35 and far > 4.35:
-		return -1
-	return int(at.x > 0.0) + 2 * int(at.z > 0.0)
+## A parte da casa onde o jogador está, de 0 a 3, ou -1.
+func _wing() -> int:
+	return game.house.wing_at(game.player.global_position)
 
 
 # --- Os tempos ------------------------------------------------------------------
@@ -141,17 +137,17 @@ func stage() -> void:
 		hide_item(item)
 	for i in 4:
 		hide_item("CrateModel%d" % i)
-	put("altar", "altar_early", _house.get_node("AltarModel").position, PI)
+	put("altar", "altar_early", _house.get_node("AltarModel").position, game.house.facing("altar"))
 	hide_item("KidsFutonFolded")
 	_show_item("KidsFuton")
-	put("futon", "futon", Vector3(6.35, 0.0, -0.95), -0.06)
-	_put_door("door_kids", Vector3(7.2, 0.0, 0.0), 0.0, -1.0)
-	_put_door("door_hall", Vector3(4.3, 0.0, 2.2), PI / 2.0, -1.0)
+	put("futon", "futon", game.house.at("kids_futon", Vector3(1.15, 0.0, -0.05)), game.house.facing("kids_futon", -0.06))
+	_put_door("door_kids", "door_kids_parents", -1.0)
+	_put_door("door_hall", "door_parents", -1.0)
 	_own_lamps()
 	_outside.unit_size = 6.0
 	_outside.bus = Game.WORLD_BUS
 	add_child(_outside)
-	_outside.position = Vector3(0.0, 1.5, 0.0)
+	_outside.position = game.house.at("garden", Vector3(0.0, 1.5, 0.0))
 	change(game.tv_sound, "volume_db", -18.0)
 	change(game.tv_sound, "playing", true)
 	_show_item("TvScreen")
@@ -164,8 +160,8 @@ func parents_home() -> void:
 	set_lights("home", 0.0)
 	_light_under("door_kids", true)
 	_light_under("door_hall", true)
-	put("man", "shoes_man", Vector3(-2.02, 0.0, 7.12), 1.15)
-	put("woman", "shoes_woman", Vector3(-3.05, 0.0, 6.98), -0.5)
+	put("man", "shoes_man", game.house.at("step", Vector3(-0.58, 0.0, 0.48)), game.house.facing("step", 1.15 - PI))
+	put("woman", "shoes_woman", game.house.at("step", Vector3(0.45, 0.0, 0.62)), game.house.facing("step", PI - 0.5))
 
 
 ## Uma quina virada: [param year] é a chave de LIGHTS.
@@ -174,32 +170,32 @@ func turn_year(year: String) -> void:
 	match year:
 		"home":
 			# Dias. A TV já não está ligada.
-			later([TV_AT], _turn_tv_off)
+			later([tv_at], _turn_tv_off)
 		"summer":
-			later([Vector3(-7.78, 0.75, -2.72)], put.bind("tea", "tea_cup", Vector3(-7.76, 0.70, -2.74)))
-			later([Vector3(-2.02, 0.1, 7.12)], take.bind("man"))
+			later([game.house.at("sewing", Vector3(-0.48, 0.75, 0.17))], put.bind("tea", "tea_cup", game.house.at("sewing", Vector3(-0.46, 0.7, 0.19))))
+			later([game.house.at("step", Vector3(-0.58, 0.1, 0.48))], take.bind("man"))
 			_show_crate(0)
 		"autumn":
-			later([Vector3(-6.3, 1.2, -7.4), Vector3(-7.0, 1.2, -7.4), Vector3(-5.6, 1.2, -7.4)], _show_item.bind("Clothesline"))
-			later([Vector3(-7.76, 0.75, -2.74)], take.bind("tea"))
+			later([game.house.at("clothesline", Vector3(0.025, 1.2, 0.0)), game.house.at("clothesline", Vector3(-0.675, 1.2, 0.0)), game.house.at("clothesline", Vector3(0.725, 1.2, 0.0))], _show_item.bind("Clothesline"))
+			later([game.house.at("sewing", Vector3(-0.46, 0.75, 0.19))], take.bind("tea"))
 		"winter":
 			later(_drawing_points(), _take_drawings_down)
-			later([Vector3(6.35, 0.2, -0.95), Vector3(6.35, 0.2, -1.6)], take.bind("futon"))
+			later([game.house.at("kids_futon", Vector3(1.15, 0.2, -0.05)), game.house.at("kids_futon", Vector3(1.15, 0.2, -0.7))], take.bind("futon"))
 			_show_crate(2)
 		"years":
-			later([Vector3(2.9, 0.15, 6.9), Vector3(2.9, 0.9, 7.8)], _change_altar)
-			later([Vector3(4.3, 1.0, 2.2)], _open_door.bind("door_hall"))
-			later([Vector3(7.2, 1.0, 0.0)], _open_door.bind("door_kids"))
+			later([game.house.at("cushion", Vector3(0.0, 0.15, 0.0)), game.house.at("altar", Vector3(0.0, 0.9, 0.2))], _change_altar)
+			later([game.house.at("door_parents", Vector3(0.0, 1.0, 0.0))], _open_door.bind("door_hall"))
+			later([game.house.at("door_kids_parents", Vector3(0.0, 1.0, 0.0))], _open_door.bind("door_kids"))
 			_show_crate(1)
 			_show_crate(3)
 		"empty":
-			later([Vector3(1.7, 0.9, 1.5)], change.bind(_light("Lantern"), "light_color", NONE))
-			later([Vector3(-5.2, 0.3, 3.9), Vector3(-4.8, 0.7, 3.6)], _put_boxes)
+			later([game.house.at("lantern", Vector3(0.0, 0.9, 0.0))], change.bind(_light("Lantern"), "light_color", NONE))
+			later([game.house.at("guest_room", Vector3(1.1, 0.3, 1.7)), game.house.at("guest_room", Vector3(1.5, 0.7, 1.4))], _put_boxes)
 		"nobody":
 			for item: String in ["LowTableModel", "BasketModel", "WashtubModel", "ParentsFuton", "Clothesline", "TubWater"]:
 				later([(_house.get_node(item) as Node3D).global_position + Vector3.UP * 0.4], hide_item.bind(item))
-			later([Vector3(-5.2, 0.3, 3.9), Vector3(-4.8, 0.7, 3.6)], take.bind("boxes"))
-			later([Vector3(2.9, 0.15, 6.9)], _clear_cushion)
+			later([game.house.at("guest_room", Vector3(1.1, 0.3, 1.7)), game.house.at("guest_room", Vector3(1.5, 0.7, 1.4))], take.bind("boxes"))
+			later([game.house.at("cushion", Vector3(0.0, 0.15, 0.0))], _clear_cushion)
 
 
 ## A casa desta noite, com a TV ligada e o monitor aceso: alguém voltou. Na tela preta.
@@ -268,9 +264,11 @@ func weather(kind: String) -> void:
 		"snow": [1100, 8.0, 0.55, 22.0, Vector2(0.026, 0.024), Color(0.8, 0.85, 0.95)],
 	}
 	var look: Array = LOOK[kind]
+	var garden := game.house.garden
+	var half := garden.size / 2.0
 	var process := ParticleProcessMaterial.new()
 	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	process.emission_box_extents = Vector3(2.8, 0.1, 2.8)
+	process.emission_box_extents = Vector3(half.x, 0.1, half.y)
 	process.direction = Vector3.DOWN
 	process.spread = look[3]
 	process.initial_velocity_min = look[2] * 0.8
@@ -293,9 +291,9 @@ func weather(kind: String) -> void:
 	_season.process_material = process
 	_season.draw_pass_1 = flake
 	_season.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_season.visibility_aabb = AABB(Vector3(-3.2, -4.5, -3.2), Vector3(6.4, 5.0, 6.4))
+	_season.visibility_aabb = AABB(Vector3(-half.x - 0.4, -4.5, -half.y - 0.4), Vector3(garden.size.x + 0.8, 5.0, garden.size.y + 0.8))
 	add_child(_season)
-	_season.position = Vector3(0.0, 3.7, 0.0)
+	_season.position = Vector3(garden.get_center().x, 3.7, garden.get_center().y)
 
 
 func _soft_dot() -> Texture2D:
@@ -394,9 +392,9 @@ func drawing_sheet(number: int) -> MeshInstance3D:
 
 
 func _drawing_points() -> Array[Vector3]:
-	var points: Array[Vector3] = [Vector3(4.65, 0.3, -0.33)]
+	var points: Array[Vector3] = [game.house.at("drawings", Vector3(-0.77, 0.3, 0.285))]
 	for spot in DRAWINGS:
-		points.append(DRAWINGS_AT + Vector3(0.03, spot.y, -spot.x))
+		points.append(game.house.at("drawings", Vector3(spot.x, spot.y, 0.03)))
 	return points
 
 
@@ -405,10 +403,10 @@ func _take_drawings_down() -> void:
 	change(_house.get_node("Drawings"), "visible", false)
 	var wall := Node3D.new()
 	add_child(wall)
-	wall.position = DRAWINGS_AT
-	wall.rotation.y = PI / 2.0
+	wall.position = game.house.at("drawings")
+	wall.rotation.y = game.house.facing("drawings")
 	_things.drawings = wall
-	var box := put("drawings_box", "carton", Vector3(4.63, 0.0, -0.33), 0.2, 0.75)
+	var box := put("drawings_box", "carton", game.house.at("drawings", Vector3(-0.77, 0.0, 0.265)), game.house.facing("drawings", 0.2 - PI / 2.0), 0.75)
 	_sheets.clear()
 	for i in DRAWINGS.size():
 		var sheet := drawing_sheet(i)
@@ -427,7 +425,7 @@ func _take_drawings_down() -> void:
 func _change_altar() -> void:
 	take("altar")
 	change(_house.get_node("AltarModel"), "visible", true)
-	put("photo", "photo_down", Vector3(2.93, 0.098, 6.93), 0.35)
+	put("photo", "photo_down", game.house.at("cushion", Vector3(0.03, 0.098, 0.03)), game.house.facing("cushion", 0.35))
 
 
 func _clear_cushion() -> void:
@@ -439,11 +437,11 @@ func _put_boxes() -> void:
 	var group := Node3D.new()
 	add_child(group)
 	_things.boxes = group
-	for entry: Array in [["carton", Vector3(-5.25, 0.0, 3.95), 0.1], ["carton", Vector3(-4.72, 0.0, 3.9), -0.12], ["crate", Vector3(-5.0, 0.5, 3.93), 0.3]]:
+	for entry: Array in [["carton", Vector3(1.05, 0.0, 1.75), 0.1], ["carton", Vector3(1.58, 0.0, 1.7), -0.12], ["crate", Vector3(1.3, 0.5, 1.73), 0.3]]:
 		var box: Node3D = load("res://assets/furniture/%s.glb" % entry[0]).instantiate()
 		group.add_child(box)
-		box.position = entry[1]
-		box.rotation.y = entry[2]
+		box.global_position = game.house.at("guest_room", entry[1])
+		box.rotation.y = game.house.facing("guest_room", entry[2])
 		_solid(box, Vector3(0.0, 0.25, 0.0), Vector3(0.5, 0.5, 0.5))
 
 
@@ -456,8 +454,8 @@ func _turn_tv_off() -> void:
 # --- As portas do quarto dos pais -------------------------------------------------
 
 ## Porta fechada com um risco de luz no chão. [param side]: de que lado se vê a luz.
-func _put_door(id: String, at: Vector3, yaw: float, side: float) -> void:
-	var door := put(id, "fusuma", at, yaw)
+func _put_door(id: String, place: String, side: float) -> void:
+	var door := put(id, "fusuma", game.house.at(place), game.house.facing(place))
 	_solid(door, Vector3(0.0, 0.975, 0.0), Vector3(0.96, 1.95, 0.05))
 	var glow := Node3D.new()
 	glow.name = "Glow"
