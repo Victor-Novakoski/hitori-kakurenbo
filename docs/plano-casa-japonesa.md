@@ -58,6 +58,11 @@ Confirmar também: "banheiro" ficou sendo o banho, com a banheira do ritual.
 
 As seções abaixo são o plano como foi aprovado, com `--house=new` e tudo.
 
+**Queda rara do Godot nos testes:** uma vez, entre centenas de passagens, o processo caiu
+(sinal 11) na linha que mistura o áudio, dentro do Godot 4.8, sem GDScript na pilha. Não se
+repetiu em mais de 500. Os testes tocam sons muito mais depressa que o jogo. Se acontecer
+jogando, guardar a mensagem do terminal.
+
 ## Ponto de partida, medido em 29/12/2026
 - Suíte atual: 57 ok, nenhuma falha, 35 segundos.
 - Casa aprovada: os 19 caminhos passam. Com 1080 linhas e as lâmpadas acesas, o pior

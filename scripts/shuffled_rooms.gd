@@ -461,8 +461,9 @@ func _make_shell(room: Room, doors: Array) -> void:
 		var to: float = room.area.end.x if is_across else room.area.end.y
 		var holes: Array = doors.filter(func(door: Array) -> bool: return door[0] == side)
 		holes.sort_custom(func(a: Array, b: Array) -> bool: return a[1] < b[1])
-		var start := from
-		for hole: Array in holes + [[side, to, 0.0]]:
+		# Um centímetro além das quinas, para as duas paredes se cruzarem sem vão.
+		var start := from - 0.01
+		for hole: Array in holes + [[side, to + 0.01, 0.0]]:
 			var end: float = hole[1] - hole[2] / 2.0
 			_add_shell(room, side, start, end, -0.5, CEILING)
 			_add_shell(room, side, end, hole[1] + hole[2] / 2.0, DOOR_TOP, CEILING)
