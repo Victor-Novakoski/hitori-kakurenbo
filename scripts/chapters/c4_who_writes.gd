@@ -84,9 +84,9 @@ func show_reflection() -> void:
 	if swapped:
 		# O esconderijo dela era a sua cadeira.
 		viewport.get_node("You").visible = false
-		game.doll.appear(Vector3(-7.1, 0.12, 6.85), 1.2, 0.75)
+		game.doll.appear(game.house.at("computer", Vector3(0.1, 0.12, 1.1)), 1.2, 0.75)
 	else:
-		game.doll.appear(Vector3(-6.5, 0.0, 6.35), 1.5)
+		game.doll.appear(game.house.at("computer", Vector3(-0.5, 0.0, 1.6)), 1.5)
 		_notice_her(viewport.get_node("You"))
 	# O vidro a mostra, mesmo que a câmera de quem joga não.
 	game.doll.still = true

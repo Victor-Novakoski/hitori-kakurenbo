@@ -4,9 +4,8 @@ extends Node3D
 
 const Sounds := preload("res://scripts/sound/night_2007.gd")
 const StuffedDoll := preload("res://scripts/night_2007/stuffed_doll.gd")
-const DOOR := Vector3(-2.6, 0.0, 8.27)
-## O vão com a porta aberta, do lado da folha que corre.
-const DOORWAY := Vector3(-2.215, 0.0, 8.27)
+## O vão com a porta aberta, do lado da folha que corre, visto de "front_door".
+const DOORWAY_OFFSET := Vector3(-0.385, 0.0, 0.0)
 const WARM := Color(1.0, 0.77, 0.52)
 ## O que não é de 2007, ou está em outro lugar.
 const GONE: Array[String] = [
@@ -31,6 +30,8 @@ var _fridge: AudioStreamPlayer3D
 var _garden: AudioStreamPlayer3D
 var _panel: Node3D
 var _tv_room := Node3D.new()
+## A parede da frente e a rua, no referencial da porta.
+var _front := Node3D.new()
 
 @onready var _house: Node3D = game.house
 
@@ -67,11 +68,11 @@ func stage() -> void:
 	_furnish()
 	_warm_lights()
 	_open_front_wall()
-	_clock = _hum(Sounds.clock(), Vector3(-0.4, 1.7, -5.0), -10.0, 3.0)
-	_fridge = _hum(Sounds.fridge(), Vector3(3.95, 0.4, -5.0), -10.0, 3.0)
-	_garden = _hum(Sounds.frogs(), Vector3(0.0, 0.5, 0.0), -14.0, 5.0)
+	_clock = _hum(Sounds.clock(), game.house.at("wall_clock", Vector3(0.6, 1.7, 0.285)), -10.0, 3.0)
+	_fridge = _hum(Sounds.fridge(), game.house.at("fridge", Vector3(0.0, 0.4, 0.0)), -10.0, 3.0)
+	_garden = _hum(Sounds.frogs(), game.house.at("garden", Vector3(0.0, 0.5, 0.0)), -14.0, 5.0)
 	# Estes ficam do lado de fora e nunca param: chamam para a porta.
-	_hum(Sounds.frogs(), DOOR + Vector3(0.5, 0.5, 2.5), -9.0, 3.0)
+	_hum(Sounds.frogs(), game.house.at("front_door", Vector3(-0.5, 0.5, -2.5)), -9.0, 3.0)
 
 
 func put(file: String, spot: Vector3, yaw := 0.0) -> Node3D:
@@ -103,7 +104,7 @@ func lights_off() -> void:
 ## A lanterna que ela deixou no canto da banheira, virada para o boneco. É o que
 ## ilumina o banheiro depois de apagada a luz de teto.
 func leave_flashlight() -> void:
-	var torch := put("flashlight", Vector3(7.03, 0.434, -6.63), 2.45)
+	var torch := put("flashlight", game.house.at("tub", Vector3(0.75, 0.434, 0.6)), game.house.facing("tub", PI / 2.0 + 2.45))
 	var beam := SpotLight3D.new()
 	beam.light_color = Color(1.0, 0.86, 0.6)
 	beam.light_energy = 3.2
@@ -157,12 +158,12 @@ func hush() -> void:
 
 
 func open_door(seconds := 1.4) -> void:
-	game.play_at(Sounds.sliding_door(seconds, false), DOORWAY + Vector3.UP, -4.0)
+	game.play_at(Sounds.sliding_door(seconds, false), game.house.at("front_door", DOORWAY_OFFSET + Vector3.UP), -4.0)
 	await _slide(0.385, seconds)
 
 
 func shut_door(seconds := 3.2) -> void:
-	game.play_at(Sounds.sliding_door(seconds, true), DOORWAY + Vector3.UP, -2.0)
+	game.play_at(Sounds.sliding_door(seconds, true), game.house.at("front_door", DOORWAY_OFFSET + Vector3.UP), -2.0)
 	await _slide(-0.385, seconds)
 
 
@@ -211,11 +212,11 @@ func _clean_house() -> void:
 
 
 func _furnish() -> void:
-	put("futon_hers", Vector3(6.22, 0.0, -0.92), -0.05)
-	put("altar_2007", _house.get_node("AltarModel").position, PI)
-	your_shoes = put("shoes_yours", Vector3(-2.86, 0.06, 7.6), PI - 0.03)
-	put("telephone", Vector3(-3.29, 0.4, -5.47))
-	put("rice", Vector3(-8.0, 0.0, -2.35), 0.9)
+	put("futon_hers", game.house.at("kids_futon", Vector3(1.02, 0.0, -0.02)), game.house.facing("kids_futon", -0.05))
+	put("altar_2007", _house.get_node("AltarModel").position, game.house.facing("altar"))
+	your_shoes = put("shoes_yours", game.house.at("step", Vector3(0.26, 0.06, 0.0)), game.house.facing("step", -0.03))
+	put("telephone", game.house.at("low_table", Vector3(0.21, 0.4, -0.17)), game.house.facing("low_table"))
+	put("rice", game.house.at("sewing", Vector3(-0.85, 0.0, -0.05)), game.house.facing("sewing", 0.9 - PI / 2.0))
 
 
 func _warm_lights() -> void:
@@ -230,7 +231,7 @@ func _warm_lights() -> void:
 	keep(_environment(), "ambient_light_color")
 	_ambient(Color(0.55, 0.42, 0.3))
 	# A sala da TV não tem luz de teto na casa de hoje.
-	var at := Vector3(-2.1, 2.16, -6.0)
+	var at := game.house.at("tv_room", Vector3(0.1, 2.16, 0.3))
 	var lamp: MeshInstance3D = _house.get_node("PaperLamp").duplicate()
 	var frame: Node3D = load("res://assets/furniture/lamp_frame.glb").instantiate()
 	var light := OmniLight3D.new()
@@ -252,22 +253,25 @@ func _open_front_wall() -> void:
 	var stone: Material = (_house.get_node("Step") as MeshInstance3D).material_override
 	var wood: Material = (_house.get_node("RafterS0") as MeshInstance3D).material_override
 	change(wall.get_node("Body"), "collision_layer", 0)
-	_box(Vector3(-8.4, 0.0, 8.3), Vector3(-3.4, 2.4, 8.4), plaster, true)
-	_box(Vector3(-1.8, 0.0, 8.3), Vector3(8.4, 2.4, 8.4), plaster, true)
-	_box(Vector3(-3.4, 2.0, 8.3), Vector3(-1.8, 2.4, 8.4), plaster)
-	_box(Vector3(-8.4, 2.36, 8.4), Vector3(8.4, 2.46, 9.3), wood)
-	_box(Vector3(-9.0, -0.3, 8.4), Vector3(5.0, -0.08, 17.0), stone)
+	add_child(_front)
+	_front.position = game.house.at("front_door")
+	_front.rotation.y = game.house.facing("front_door")
+	_box(Vector3(0.8, 0.0, -0.13), Vector3(5.8, 2.4, -0.03), plaster, true)
+	_box(Vector3(-11.0, 0.0, -0.13), Vector3(-0.8, 2.4, -0.03), plaster, true)
+	_box(Vector3(-0.8, 2.0, -0.13), Vector3(0.8, 2.4, -0.03), plaster)
+	_box(Vector3(-11.0, 2.36, -1.03), Vector3(5.8, 2.46, -0.13), wood)
+	_box(Vector3(-7.6, -0.3, -8.73), Vector3(6.4, -0.08, -0.13), stone)
 	for i in 5:
-		_box(Vector3(-2.65 - 0.05 * (i % 2), -0.1, 8.75 + i * 0.85), Vector3(-1.8 - 0.07 * (i % 2), -0.03, 9.4 + i * 0.85), stone)
-	_box(Vector3(-9.0, -0.1, 14.0), Vector3(-3.2, 1.5, 14.15), wood)
-	_box(Vector3(-1.3, -0.1, 14.0), Vector3(5.0, 1.5, 14.15), wood)
+		_box(Vector3(-0.8 + 0.07 * (i % 2), -0.1, -1.13 - i * 0.85), Vector3(0.05 + 0.05 * (i % 2), -0.03, -0.48 - i * 0.85), stone)
+	_box(Vector3(0.6, -0.1, -5.88), Vector3(6.4, 1.5, -5.73), wood)
+	_box(Vector3(-7.6, -0.1, -5.88), Vector3(-1.3, 1.5, -5.73), wood)
 	var street := OmniLight3D.new()
 	street.light_color = Color(0.6, 0.72, 1.0)
 	street.light_energy = 0.9
 	street.omni_range = 8.0
-	add_child(street)
-	street.position = Vector3(-0.6, 3.4, 12.4)
-	var holder := put("door_frame", DOOR, PI)
+	_front.add_child(street)
+	street.position = Vector3(-2.0, 3.4, -4.13)
+	var holder := put("door_frame", game.house.at("front_door"), game.house.facing("front_door"))
 	for side: float in [-1.0, 1.0]:
 		var panel: Node3D = load("res://assets/furniture/door_panel.glb").instantiate()
 		holder.add_child(panel)
@@ -282,7 +286,7 @@ func _box(from: Vector3, to: Vector3, material: Material, solid := false) -> voi
 	mesh.size = to - from
 	item.mesh = mesh
 	item.material_override = material
-	add_child(item)
+	_front.add_child(item)
 	item.position = (from + to) / 2.0
 	if solid:
 		item.create_convex_collision()

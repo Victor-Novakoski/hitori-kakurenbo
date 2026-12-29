@@ -4,8 +4,6 @@ extends Chapter
 ## No capítulo 2 ela lembra: "da outra vez foram mais."
 
 const Past := preload("res://scripts/night_2007/past.gd")
-const STAND := Vector3(6.64, 0.02, -7.25)
-const BELLY := Vector3(7.47, 0.4, -7.35)
 const CLOSE_FOV := 48.0
 ## Quantas o jogador dá.
 const ASKED := 3
@@ -20,21 +18,24 @@ var total := 0
 var _knife: Node3D
 var _rice: Node3D
 
+@onready var _stand := game.house.at("tub", Vector3(0.13, 0.02, 0.99))
+@onready var _belly := game.house.at("tub", Vector3(0.03, 0.4, 0.16))
+
 
 func play() -> void:
 	var player := game.player
 	var fov := player.camera.fov
 	var on_edge: Node3D = game.house.get_node("Knife")
 	game.begin_scene()
-	create_tween().tween_property(player, "global_position", STAND, 0.6)
+	create_tween().tween_property(player, "global_position", _stand, 0.6)
 	await game.wait(0.65)
-	player.snap_look_at(BELLY, 0.6)
+	player.snap_look_at(_belly, 0.6)
 	_lean(fov, CLOSE_FOV)
 	on_edge.visible = false
-	_knife = past.put("knife", BELLY + Vector3(0.0, 0.36, 0.0))
+	_knife = past.put("knife", _belly + Vector3(0.0, 0.36, 0.0))
 	# Lâmina para baixo.
-	_knife.rotation = Vector3(PI / 2.0, 0.4, 0.0)
-	_rice = past.put("loose_rice", Vector3(BELLY.x, 0.347, BELLY.z))
+	_knife.rotation = Vector3(PI / 2.0, game.house.facing("tub", PI / 2.0 + 0.4), 0.0)
+	_rice = past.put("loose_rice", Vector3(_belly.x, 0.347, _belly.z), game.house.facing("tub", PI / 2.0))
 	_rice.visible = false
 	await game.wait(0.7)
 	for i in ASKED:
@@ -60,7 +61,7 @@ func play() -> void:
 
 func _stab() -> void:
 	total += 1
-	var above := BELLY + Vector3(randf_range(-0.05, 0.05), 0.33, randf_range(-0.025, 0.025))
+	var above := _belly + Vector3(randf_range(-0.05, 0.05), 0.33, randf_range(-0.025, 0.025))
 	var tween := create_tween().set_trans(Tween.TRANS_SINE)
 	tween.tween_property(_knife, "position", above, 0.12)
 	tween.tween_property(_knife, "position", above - Vector3(0.0, 0.18, 0.0), 0.09)

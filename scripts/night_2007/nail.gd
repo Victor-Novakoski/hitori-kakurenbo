@@ -4,13 +4,11 @@ extends Chapter
 
 const Sounds := preload("res://scripts/sound/night_2007.gd")
 const StuffedDoll := preload("res://scripts/night_2007/stuffed_doll.gd")
-const HANKY := Vector3(-7.75, 0.733, -3.02)
 ## A câmera fecha no que as mãos fazem.
 const CLOSE_FOV := 36.0
-## Onde o jogador fica, para ver o lenço e o boneco de cima.
-const STAND := Vector3(-7.36, 0.02, -2.88)
 ## Para onde o boneco vai quando o jogador o pega da mesa: embaixo da câmera.
-const TAKEN := Vector3(0.35, -0.12, 0.0)
+## No referencial da mesa de costura.
+const TAKEN := Vector3(0.0, -0.12, 0.35)
 
 ## O boneco em cima da mesa (stuffed_doll.gd). Quem chama preenche.
 var doll: StuffedDoll
@@ -22,16 +20,22 @@ func play() -> void:
 	game.step = "unha"
 	game.begin_scene()
 	add_child(_things)
+	var hanky: Vector3 = game.house.at("sewing", Vector3(-0.18, 0.733, 0.2))
+	# Onde o jogador fica, para ver o lenço e o boneco de cima.
+	var stand: Vector3 = game.house.at("sewing", Vector3(-0.32, 0.02, 0.59))
+	var table := Basis(Vector3.UP, game.house.facing("sewing", -PI / 2.0))
 	var belly := doll.nail_rest()
-	var folded := _put("hanky_folded", HANKY)
-	create_tween().tween_property(game.player, "global_position", STAND, 0.7)
+	var folded := _put("hanky_folded", hanky)
+	create_tween().tween_property(game.player, "global_position", stand, 0.7)
 	await game.wait(0.75)
-	game.player.snap_look_at(HANKY.lerp(belly, 0.5), 0.6)
+	game.player.snap_look_at(hanky.lerp(belly, 0.5), 0.6)
 	var fov := game.player.camera.fov
 	_lean(CLOSE_FOV)
 	await _hands("Abrir o lenço")
 	game.play(Sounds.cloth(), -6.0)
-	var open := _put("hanky_open", HANKY)
+	var open := _put("hanky_open", hanky)
+	folded.rotation = table.get_euler()
+	open.rotation = table.get_euler()
 	# O pano da máquina sobe um pouco atrás; o lenço acompanha.
 	open.rotation.z = -0.16
 	open.scale = Vector3(0.35, 1.0, 0.35)
@@ -42,7 +46,7 @@ func play() -> void:
 	await _hands("Pegar uma")
 	nail.reparent(_things)
 	var lift := create_tween().set_trans(Tween.TRANS_SINE)
-	lift.tween_property(nail, "position", belly + Vector3(0.065, 0.045, -0.012), 1.4)
+	lift.tween_property(nail, "position", belly + table * Vector3(0.065, 0.045, -0.012), 1.4)
 	await lift.finished
 	await _hands("Pôr no boneco")
 	var drop := create_tween().set_trans(Tween.TRANS_SINE)
@@ -61,7 +65,7 @@ func play() -> void:
 	game.play(Sounds.cloth(), -8.0)
 	open.visible = false
 	var take := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	take.tween_property(doll, "global_position", doll.global_position + TAKEN, 0.45)
+	take.tween_property(doll, "global_position", doll.global_position + table * TAKEN, 0.45)
 	take.tween_callback(doll.hide)
 	await _lean(fov)
 	game.end_scene()

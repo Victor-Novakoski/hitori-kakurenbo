@@ -51,11 +51,11 @@ func _night_2007() -> void:
 	await until(func() -> bool: return game.step == "unha", 3.0, "o gesto da unha")
 	await _press_until("mao", ["lenco_na_mesa", "lenco_aberto", "unha", "", "ponto", "pontos"])
 	await secs(1.0)
-	await route(Vector3(-6.2, 0, -2.2))
+	await route(game.house.at("door_sewing", Vector3(0.0, 0.0, 1.9)))
 	await secs(2.5)
-	await aim(Vector3(-5.0, 0.8, -2.15))
+	await aim(game.house.at("door_sewing", Vector3(0.05, 0.8, 0.7)))
 	await shot("2007_mao")
-	await route(Vector3(-5.8, 0, -2.2))
+	await route(game.house.at("door_sewing", Vector3(0.0, 0.0, 1.5)))
 	await aim(game.find_spot("mao").at)
 	await tap(KEY_E)
 	await until(func() -> bool: return game.step == "banheira" and not game.busy, 20.0, "chegar ao banheiro")
@@ -67,8 +67,8 @@ func _night_2007() -> void:
 	await secs(1.5)
 	await shot("2007_na_agua")
 	await secs(1.5)
-	await route(Vector3(0.7, 0, -7.2))
-	await aim(Vector3(-2.6, 0.7, -7.2))
+	await route(game.house.at("tv", Vector3(3.3, 0.0, 0.8)))
+	await aim(game.house.at("tv", Vector3(0.0, 0.7, 0.8)))
 	await secs(2.0)
 	await shot("2007_sala")
 	check(sister.visible, "ela está na sala da TV")
@@ -110,7 +110,7 @@ func _night_2007() -> void:
 ## O jogador dá três; a criança passa disso sozinha. Só o boneco e a faca.
 func _stab_the_doll() -> void:
 	check(not game.can_hide, "primeiro o boneco, depois se esconder")
-	await route(Vector3(6.3, 0, -6.1))
+	await route(game.house.at("tub", Vector3(1.28, 0.0, 1.33)))
 	await use("furar")
 	await secs(1.8)
 	await shot("2007_furar")
@@ -128,8 +128,8 @@ func _stab_the_doll() -> void:
 
 
 func _hide_and_go() -> void:
-	await route(Vector3(-6.6, 0, 2.8))
-	await aim(Vector3(-7.95, 1.0, 2.8))
+	await route(game.house.at("guest_wardrobe", Vector3(0.0, 0.0, 1.35)))
+	await aim(game.house.at("guest_wardrobe", Vector3(0.0, 1.0, 0.0)))
 	await tap(KEY_E)
 	check(game.player.is_hidden, "entrou no esconderijo")
 	await until(func() -> bool: return "mou ii kai" in game._her_text.text, 30.0, "o chamado")
