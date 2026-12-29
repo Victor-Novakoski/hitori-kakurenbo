@@ -44,10 +44,12 @@ func settle() -> void:
 		game.drop_part(part)
 
 
-## Como a primeira rodada termina: corredor sem fim, portas já abertas.
+## Como a primeira rodada termina: corredor sem fim, portas já abertas. Na casa japonesa,
+## no banho, com a casa de volta.
 func _settle_first_round() -> void:
 	if _is_new_house():
-		game.player.place_at(game.house.at("veranda", Vector3.UP * 0.02), game.house.facing("veranda"))
+		LostRooms.change_scroll(game)
+		game.player.place_at(game.house.at("bath", Vector3.UP * 0.02), game.house.facing("bath", PI))
 	else:
 		game.house.set_changed(true)
 		game.house.open_doors()
@@ -64,8 +66,7 @@ func _after_change() -> void:
 		game.doll.lose_arm().free()
 
 
-## O corredor sem fim é a planta da casa antiga. Na japonesa ele cairia dentro das
-## paredes: até os cômodos que trocam ficarem prontos (parte 3.4 do plano), não há trecho.
+## O corredor sem fim é a planta da casa antiga. Na japonesa, quem troca são os cômodos.
 func _is_new_house() -> bool:
 	return not game.house.rooms.is_empty()
 
@@ -75,10 +76,7 @@ func _is_new_house() -> bool:
 ## Da varanda que chama até as portas abrirem de novo, no oitavo corredor.
 func _house_changes() -> void:
 	if _is_new_house():
-		while game.player.is_hidden:
-			await game.next_frame()
-		await game.blackout(0.6)
-		_after_change()
+		await run_part("res://scripts/rounds/lost_rooms.gd")
 		return
 	game.step = "mudar"
 	# Só as batidas chamam.

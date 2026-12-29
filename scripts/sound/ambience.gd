@@ -196,6 +196,7 @@ func _warm() -> void:
 		[DollEyesSound.cup_break, 1], [DollEyesSound.tape, 3], [DollEyesSound.wind, 1], [DollEyesSound.altar_bell, 1],
 		[EndingSounds.chime, 1], [EndingSounds.finger, 4], [EndingSounds.grab, 1], [EndingSounds.rice_pop, 5],
 		[EndingSounds.fire, 1], [EndingSounds.birds, 1], [EndingSounds.underwater, 1],
+		[NIGHT.sliding_door.bind(1.0, false), 1], [NIGHT.sliding_door.bind(0.5, true), 1],
 		[NIGHT.sliding_door.bind(1.6, true), 1], [NIGHT.sliding_door.bind(1.4, true), 1],
 		[NIGHT.sliding_door.bind(1.2, false), 1], [NIGHT.sliding_door.bind(1.0, true), 1], [DiarySound.paper.bind(0.45), 5],
 		# A linha da costura: cada puxada dura de 1,6 a 2 segundos, e a volta menos.

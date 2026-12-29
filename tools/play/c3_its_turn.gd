@@ -128,9 +128,10 @@ func _changing_house() -> void:
 		await tap(KEY_E)
 		await secs(0.3)
 	if not game.house.rooms.is_empty():
-		# A casa japonesa ainda não tem o trecho: só não pode prender ninguém.
-		await secs(2.0)
-		check(not game.house.changed and game.step != "labirinto", "sem corredor antigo na casa nova")
+		await secs(0.3)
+		if game.step == "mudar":
+			await route(game.house.at("tv_room"))
+		await through_rooms()
 		check(game.doll._arm_left.visible == game.flags.swapped, "o braço só fica para quem se escondeu")
 		return
 	await route(game.house.at("door_guest", Vector3(0.0, 0.0, 0.6)))

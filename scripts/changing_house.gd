@@ -22,6 +22,9 @@ const NORMALS: Array[Vector3] = [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, V
 @export var wings: Array = []
 ## [área, nome]: os cômodos da casa nova. Ver room_at().
 @export var rooms: Array = []
+## Os cômodos que trocam de lugar: nome -> [área, portas, vãos a tapar], em metros. Porta:
+## [lado, meio, largura]. Ver shuffled_rooms.gd.
+@export var loose_rooms := {}
 ## Futons e almofadas: não barram o passo, mas esconderiam as pegadas.
 @export var soft_floor: Array[Rect2] = []
 ## Por onde ela anda: pontos, e pares de pontos ligados.
@@ -32,6 +35,10 @@ const NORMALS: Array[Vector3] = [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, V
 @export var garden := Rect2()
 
 var player: Player
+## Enquanto os cômodos trocam: do ponto no mundo ao mesmo ponto na casa montada.
+var to_house := Callable()
+## Onde entra o que put_model() e as outras põem. Nulo, na própria casa.
+var props_parent: Node3D
 var changed := false
 var corridors := 0
 
@@ -49,7 +56,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not changed or player == null:
+	# Na casa japonesa quem conta são as portas.
+	if not changed or player == null or not rooms.is_empty():
 		return
 	var now := _side_of(player.global_position)
 	if now == -1 or now == _side:
@@ -110,12 +118,21 @@ func write_on_wall(side: int, along: float, height: float, text: String, size: i
 	_props.append(label)
 
 
-func put_model(file: String, spot: Vector3, yaw := 0.0) -> void:
-	_put(load("res://assets/furniture/%s.glb" % file).instantiate(), spot, yaw)
+func put_model(file: String, spot: Vector3, yaw := 0.0) -> Node3D:
+	var item: Node3D = load("res://assets/furniture/%s.glb" % file).instantiate()
+	_put(item, spot, yaw)
+	return item
 
 
 ## Grãos de arroz espalhados pelo corredor, num desenho só.
 func scatter_rice(side: int, count: int) -> void:
+	var spots: Array[Vector3] = []
+	for i in count:
+		spots.append(point_on(side, randf_range(-0.9, 1.0), 0.0015) + NORMALS[side] * clampf(randfn(0.0, 0.16), -0.5, 0.5))
+	_put(rice_mesh(spots), Vector3.ZERO, 0.0)
+
+
+static func rice_mesh(spots: Array[Vector3]) -> MultiMeshInstance3D:
 	var shape := SphereMesh.new()
 	shape.radius = 0.5
 	shape.height = 1.0
@@ -127,14 +144,18 @@ func scatter_rice(side: int, count: int) -> void:
 	var grains := MultiMesh.new()
 	grains.transform_format = MultiMesh.TRANSFORM_3D
 	grains.mesh = shape
-	grains.instance_count = count
-	for i in count:
+	grains.instance_count = spots.size()
+	for i in spots.size():
 		var turned := Basis(Vector3.UP, randf() * TAU) * Basis.from_scale(Vector3(0.004, 0.0036, 0.01))
-		var spot := point_on(side, randf_range(-0.9, 1.0), 0.0015) + NORMALS[side] * clampf(randfn(0.0, 0.16), -0.5, 0.5)
-		grains.set_instance_transform(i, Transform3D(turned, spot))
+		grains.set_instance_transform(i, Transform3D(turned, spots[i]))
 	var item := MultiMeshInstance3D.new()
 	item.multimesh = grains
-	_put(item, Vector3.ZERO, 0.0)
+	return item
+
+
+## Se o ponto fica no piso baixo da entrada.
+func is_low(point: Vector3) -> bool:
+	return room_at(point) == "genkan"
 
 
 ## O braço arrancado, com a mão virada para quem chega e a linha solta atrás.
@@ -170,15 +191,16 @@ func put_wet_steps(feet: Vector3, from: Vector3, clear: float) -> void:
 
 
 func _put(item: Node3D, spot: Vector3, yaw: float) -> void:
-	add_child(item)
+	(props_parent if is_instance_valid(props_parent) else self).add_child(item)
 	item.global_position = spot
 	item.rotation.y = yaw
 	_props.append(item)
 
 
 func clear_props() -> void:
-	for prop in _props:
-		prop.queue_free()
+	for prop: Variant in _props:
+		if is_instance_valid(prop):
+			prop.queue_free()
 	_props.clear()
 
 
@@ -200,6 +222,8 @@ func _place(place: String) -> Node3D:
 
 
 func floor_at(point: Vector3) -> StepSounds.Floor:
+	if to_house.is_valid():
+		point = to_house.call(point)
 	for zone: Array in floors:
 		if (zone[0] as Rect2).has_point(Vector2(point.x, point.z)):
 			return zone[1]

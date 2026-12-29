@@ -126,6 +126,89 @@ func walk(target: Vector3, stop := 0.2, limit := 14.0) -> bool:
 	return arrived
 
 
+## Atravessa os cômodos que trocam, de porta em porta, até a casa voltar. Às vezes volta
+## pela mesma porta. Ver scripts/rounds/lost_rooms.gd.
+func through_rooms(photos := true) -> void:
+	var part: LostRooms
+	for child in game.get_children():
+		for inner in [child] + child.get_children():
+			if inner is LostRooms and not inner.is_queued_for_deletion():
+				part = inner
+	await until(func() -> bool: return part.rooms != null and part.rooms.current != null and not game._spots.is_empty() and game.room_light > 0.0, 5.0, "a casa mudar")
+	if part.rooms == null:
+		return
+	var rooms := part.rooms
+	var seen: Array[String] = [rooms.current.name]
+	check(not game.house.visible and game.house.changed, "só o cômodo avulso está à vista")
+	await secs(0.3)
+	if photos:
+		await shot("fechado")
+	while game.step == "labirinto" and rooms.count < ShuffledRooms.LAST:
+		await until(func() -> bool: return not rooms._is_moving and rooms._spots_of != null, 8.0, "as portas responderem")
+		var here := rooms._room_of_player()
+		var doors := here.doors.filter(func(door: ShuffledRooms.Door) -> bool: return door != rooms.way and not (rooms.beyond == here and door == here.entry))
+		if doors.is_empty():
+			# Só há a porta por onde ele entrou: basta dar as costas, e ela se fecha.
+			game.player.rotation.y += 0.5
+			await walk_in(rooms, game.house.at(here.name) if here.name != "hall" else rooms.inside(here.entry, 1.3))
+			var way_out := here.to_world(here.entry)
+			await aim(game.player.global_position - way_out.basis.z * 2.0 + Vector3.UP)
+			await until(func() -> bool: return rooms.beyond == null, 5.0, "a porta se fechar sozinha")
+			continue
+		var door: ShuffledRooms.Door = doors.pick_random()
+		if rooms.beyond == null and here.entry in doors and randf() < 0.3:
+			door = here.entry
+		if not await walk_in(rooms, rooms.inside(door, 0.6)):
+			check(false, "não chega à porta em %s, cômodo %d" % [here.name, here.number])
+			return
+		await aim(here.to_world(door) * Vector3(0.0, 1.05, 0.0))
+		# A de trás pode estar se fechando agora.
+		await until(func() -> bool: return not rooms._is_moving and rooms._spots_of == here, 3.0, "a porta responder")
+		var spot := game.spot_in_reach()
+		check(spot.get("label", "") == "Abrir", "a porta não responde em %s: %s" % [here.name, spot])
+		var before := rooms.count
+		await tap(KEY_E)
+		await until(func() -> bool: return rooms.count > before and not rooms._is_moving, 6.0, "a porta abrir")
+		if rooms.count == before:
+			return
+		var next := rooms.beyond
+		check(next.name not in seen, "cômodo repetido: %s em %s" % [next.name, seen])
+		seen.append(next.name)
+		await secs(0.2)
+		if photos:
+			await shot("porta%d_%s" % [rooms.count, next.name])
+		if rooms.count == 6:
+			check(game.doll.visible != game.flags.swapped, "o boneco espera no sexto cômodo")
+		if not await walk(here.to_world(door) * Vector3(0.0, 0.0, 0.75), 0.15, 5.0):
+			check(false, "não passa de %s a %s: parou em %s" % [here.name, next.name, next.node.transform.affine_inverse() * game.player.global_position])
+			return
+		check(rooms._room_of_player() == next, "entrou no cômodo que se via")
+		await secs(0.4)
+		if photos:
+			await aim(next.node.transform * Vector3(next.area.get_center().x, 0.7, next.area.get_center().y))
+			await shot("dentro%d_%s" % [rooms.count, next.name])
+	if rooms.count >= ShuffledRooms.LAST:
+		await walk_in(rooms, game.house.at("tub", Vector3(-0.2, 0.0, 1.35)))
+		await aim(rooms._room_of_player().node.transform * game.house.at("tub", Vector3(0.0, 0.4, 0.0)))
+		if photos:
+			await secs(0.5)
+			await shot("banho")
+	await until(func() -> bool: return not is_instance_valid(rooms) or rooms.is_queued_for_deletion() or game.house.visible, 25.0, "a casa voltar")
+	check(game.house.visible and not game.house.changed, "a casa voltou")
+	check(game.house.room_at(game.player.global_position) == "bath", "quem joga continua no banho")
+	await secs(1.2)
+
+
+## Anda dentro do cômodo avulso até um ponto nas medidas da casa.
+func walk_in(rooms: ShuffledRooms, target: Vector3) -> bool:
+	var room := rooms._room_of_player()
+	var here := room.node.transform.affine_inverse() * game.player.global_position
+	for point in rooms.path_in(room, here, target):
+		if not await walk(room.node.transform * point, 0.2, 6.0):
+			return false
+	return true
+
+
 ## Onde parar para usar o ponto [param id], que está em NEAR.
 func near(id: String) -> Vector3:
 	return game.house.at(NEAR[id][0], NEAR[id][1])

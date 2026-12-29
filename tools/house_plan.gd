@@ -45,6 +45,23 @@ const ROOMS := {
 	"toilet_west": [Rect2(-2.5, 5, 1.5, 1.5), Vector2(-1.7, 5.4), 4],
 }
 
+## Os cômodos que trocam de lugar no capítulo 3 (scripts/shuffled_rooms.gd): [retângulo,
+## portas, vãos a tapar]. Porta: [lado, meio, largura]; vão: [lado, de, até]. O lado é 0 ao
+## norte, 1 a leste, 2 ao sul e 3 a oeste. As portas são as da casa. A entrada vai com a sala
+## de receber, e o escritório, sem o armário embutido.
+const LOOSE := {
+	"hall": [Rect2(2, -6, 2, 6), [[3, -3.5, 1.0], [3, -1.5, 1.0], [1, -3.525, 0.85], [1, -2.5, 1.0], [2, 3.5, 1.0]], []],
+	"study": [Rect2(-1, -6, 3, 3), [[1, -3.5, 1.0]], []],
+	"parents_room": [Rect2(-2, -3, 4, 3), [[1, -1.5, 1.0]], []],
+	"tv_room": [Rect2(4, -3, 3, 3), [[3, -2.5, 1.0], [0, 5.5, 1.0], [2, 5.5, 1.0], [1, -0.5, 0.8]], []],
+	"kitchen": [Rect2(4, -6, 4, 3), [[3, -3.525, 0.85], [2, 5.5, 1.0], [1, -3.95, 0.9]], []],
+	"sewing_room": [Rect2(8, -6, 3, 3), [[3, -3.95, 0.9], [1, -4.45, 0.9]], []],
+	"altar_room": [Rect2(4, 0, 4, 4), [[0, 5.5, 1.0], [3, 2.5, 1.0], [1, 2.5, 1.0], [2, 5.5, 1.0]], [[3, 1.0, 2.0]]],
+	"guest_room": [Rect2(-1, 0, 5, 4), [[0, 3.5, 1.0], [1, 2.5, 1.0], [2, 2.5, 1.0]], [[1, 1.0, 2.0]]],
+	"kids_room": [Rect2(8, 0, 4, 4), [[3, 2.5, 1.0], [0, 8.55, 0.9], [1, 1.45, 0.9], [2, 11.5, 1.0]], []],
+	"bath": [Rect2(8, -3, 3, 2), [[2, 8.55, 0.9]], []],
+}
+
 ## Luzes: nome -> [x, y, alcance]. As de papel no teto. Os nomes são os da casa antiga;
 ## Hall-1 e Hall1 são as passagens, que ela tinha na varanda.
 const LAMPS := {
@@ -189,6 +206,9 @@ func _make_places() -> void:
 		_mark(group, room, _at(middle.x, middle.y, GENKAN_FLOOR if room == "genkan" else 0.0), 0.0)
 		root.rooms.append([_area(ROOMS[room][0]), room])
 		root.wings.append([_area(ROOMS[room][0]), ROOMS[room][2]])
+	for room: String in LOOSE:
+		var scaled := func(entry: Array) -> Array: return [entry[0], entry[1] * HALF_KEN, entry[2] * HALF_KEN]
+		root.loose_rooms[room] = [_area(LOOSE[room][0]), LOOSE[room][1].map(scaled), LOOSE[room][2].map(scaled)]
 	# A água e a borda da banheira, para as mãos e o rosto no lugar certo.
 	_mark(group, "tub_water", _spot("tub") + Vector3.UP * 0.405, _yaw("tub"))
 	_mark(group, "tub_rim", _spot("tub", Vector3(0.0, 0.5, 0.44)), _yaw("tub"))
@@ -358,8 +378,8 @@ func _make_leaves() -> void:
 	# A do escritório é de papel, como as da sala de receber: corre por fora da vizinha.
 	_strip(false, 2.075 * HALF_KEN, -2.98 * HALF_KEN, -2.02 * HALF_KEN, 0.02, DOOR_TOP - 0.01, 0.03, _door_paper, false).name = "LeafStudy"
 	for y: float in [-2.96, -2.04]:
-		_strip(false, 2.075 * HALF_KEN, y * HALF_KEN - 0.015, y * HALF_KEN + 0.015, 0.02, DOOR_TOP - 0.01, 0.036, _wood, false)
-	_strip(false, 2.075 * HALF_KEN, -2.16 * HALF_KEN - 0.03, -2.16 * HALF_KEN + 0.03, 0.85, 0.93, 0.038, _wood, false)
+		_strip(false, 2.075 * HALF_KEN, y * HALF_KEN - 0.015, y * HALF_KEN + 0.015, 0.02, DOOR_TOP - 0.01, 0.036, _wood, false).name = "LeafStudyEdge"
+	_strip(false, 2.075 * HALF_KEN, -2.16 * HALF_KEN - 0.03, -2.16 * HALF_KEN + 0.03, 0.85, 0.93, 0.038, _wood, false).name = "LeafStudyPull"
 
 
 func _make_garden() -> void:

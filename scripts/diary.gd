@@ -25,7 +25,7 @@ const PAGES := {
 	"convite": [3, "tv", Vector3(-0.02, 0.004, 1.25), Vector3(0.0, -0.2, 0.0)],
 }
 ## Na casa japonesa o futon das visitas está dobrado: a folha fica em cima, ao lado do travesseiro.
-const ON_FOLDED_FUTON := Vector3(0.32, 0.26, 0.05)
+const ON_FOLDED_FUTON := Vector3(0.29, 0.26, 0.05)
 ## A folha que cada respiro traz.
 const REST_PAGES: Array[String] = ["achou", "convite"]
 ## [lugar, desvio, giro]
