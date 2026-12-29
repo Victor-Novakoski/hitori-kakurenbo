@@ -16,6 +16,10 @@ const DRAWINGS: Array[Vector3] = [Vector3(-0.50, 1.10, 0.04), Vector3(-0.17, 1.1
 const DRAWINGS_BOX := Vector3(0.4, 0.0, 0.265)
 ## O que ainda não estava na casa em abril de 2007.
 const NOT_YET: Array[String] = ["ShoesMan", "ShoesWoman", "Clothesline", "Knife", "ItemDoll", "ItemRice", "ItemThread", "AltarModel", "TvScreen", "ComputerScreen", "ComputerLight", "GuestFuton"]
+## Os sapatos dos pais, tirados com pressa, a partir de "step": no chão da entrada, entre a
+## porta e o degrau.
+const SHOES_MAN := Vector3(-0.36, 0.0, -0.2)
+const SHOES_WOMAN := Vector3(0.0, 0.0, -0.1)
 ## Peças que têm a colisão à parte.
 const BODIES := {
 	"CrateModel0": "Crate0", "CrateModel1": "Crate1", "CrateModel2": "Crate2", "CrateModel3": "Crate3",
@@ -162,8 +166,8 @@ func parents_home() -> void:
 	_put_door("door_hall", "door_parents", -1.0)
 	_light_under("door_kids", true)
 	_light_under("door_hall", true)
-	put("man", "shoes_man", game.house.at("step", Vector3(-0.58, 0.0, 0.48)), game.house.facing("step", 1.15 - PI))
-	put("woman", "shoes_woman", game.house.at("step", Vector3(0.45, 0.0, 0.62)), game.house.facing("step", PI - 0.5))
+	put("man", "shoes_man", game.house.at("step", SHOES_MAN), game.house.facing("step", 1.15 - PI))
+	put("woman", "shoes_woman", game.house.at("step", SHOES_WOMAN), game.house.facing("step", PI - 0.5))
 
 
 ## Outra parte da casa: [param year] é a chave de LIGHTS.
@@ -175,7 +179,7 @@ func turn_year(year: String) -> void:
 			later([tv_at], _turn_tv_off)
 		"summer":
 			later([game.house.at("sewing", Vector3(-0.48, 0.75, 0.17))], put.bind("tea", "tea_cup", game.house.at("sewing", Vector3(-0.46, 0.7, 0.19))))
-			later([game.house.at("step", Vector3(-0.58, 0.1, 0.48))], take.bind("man"))
+			later([game.house.at("step", SHOES_MAN + Vector3.UP * 0.1)], take.bind("man"))
 			_show_crate(0)
 		"autumn":
 			later([game.house.at("clothesline", Vector3(0.025, 1.2, 0.0)), game.house.at("clothesline", Vector3(-0.675, 1.2, 0.0)), game.house.at("clothesline", Vector3(0.725, 1.2, 0.0))], _show_item.bind("Clothesline"))

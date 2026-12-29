@@ -45,6 +45,10 @@ func play() -> void:
 	await route(game.house.at("genkan", Vector3(0.0, 0.0, -0.7)))
 	await aim(game.house.at("step", Vector3(0.1, 0.3, -0.2)))
 	await shot("entrada")
+	for pair: String in ["man", "woman"]:
+		# Meio sapato de folga até o degrau e até a porta: já ficaram enterrados nele.
+		var z: float = then._things[pair].global_position.z
+		check(z < game.house.get_node("Step").global_position.z - 0.31 and z > game.house.at("front_door").z + 0.17, "sapatos no chão da entrada: " + pair)
 	await use("sapatos")
 	await secs(1.0)
 	await shot("sapatos")
