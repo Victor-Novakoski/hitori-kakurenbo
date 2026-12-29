@@ -3,7 +3,7 @@
 ## moves (troca de lugar e usa a água), dry (fica no mesmo lugar, sem água), salt
 ## (cospe nela), early (solta a água cedo) ou open (nunca se esconde). tub fica
 ## na banheira com água de sobra. blind: procura de armário em armário, sem saber
-## onde ela está.
+## onde ela está. peeks_early: olha o armário certo enquanto ela ainda se esconde.
 extends "res://tools/play/bot.gd"
 
 const BRANCHES := {
@@ -17,6 +17,7 @@ const BRANCHES := {
 	"r2_solta_cedo": {"flags": {"round": 2}, "style": "early", "found": true},
 	"r2_no_aberto": {"flags": {"round": 2}, "style": "open", "found": true},
 	"r2_trocado": {"flags": {"round": 2, "swapped": true}, "blind": true, "found": true},
+	"r2_espia_cedo": {"flags": {"round": 2, "swapped": true}, "peeks_early": true, "found": true},
 	"r3_escondido": {"flags": {"round": 3, "hideouts": ["GuestWardrobeSpot", "KidsWardrobeSpot"]}, "found": false},
 	"r3_banheira": {"flags": {"round": 3, "gulps": 6, "hideouts": ["TubSpot"]}, "style": "tub", "found": false},
 	"r3_nao_olha": {"flags": {"round": 3, "gulps": 1}, "looks": false, "found": false},
@@ -241,6 +242,10 @@ func _react(hunt: Hunt) -> void:
 				await use("contar")
 		"olhos_fechados":
 			await tap(KEY_E)
+		"se_escondendo", "atras":
+			if plan.get("peeks_early", false) and _seen.count("espiou_" + game.step) == 0:
+				_seen.append("espiou_" + game.step)
+				await _peek_early()
 		"procurando", "ultimo_lugar":
 			await _seek()
 		"encontro":
@@ -364,3 +369,20 @@ func _seek() -> void:
 	await secs(0.5)
 	await shot("fresta")
 	await secs(1.0)
+
+
+## Olha no armário para onde ela está indo, antes de a procura começar. Não pode prender.
+func _peek_early() -> void:
+	var search: Search
+	for child in game.get_children():
+		if child is Search:
+			search = child
+	var place := search.place
+	game.player.place_at(place.get_node("Front").global_position, 0.0)
+	await secs(0.1)
+	await aim(place.global_position)
+	await tap(KEY_E)
+	await secs(0.3)
+	check(game.busy, "espiou cedo em " + place.name)
+	await secs(4.0)
+	check(not game.busy and game.player.can_walk, "a fresta devolve quem espiou cedo")
