@@ -16,7 +16,8 @@ partes estão feitas. Regras que continuam valendo: ela nunca mente e nunca pede
 
 ## Parte 1. O motivo (feita)
 Ver "O motivo de estar ali" em [historia.md](historia.md). Mudou da proposta: em vez de dormir
-na casa, você chega às 3h por causa da mensagem, porque o jogo começa na porta da entrada.
+na casa, você chegava às 3h por causa da mensagem. O victor estranhou (dormindo, e na entrada, com
+a porta destrancada), e valeu a proposta: você acorda no quarto, com a porta já trancada.
 
 ## Parte 2. Mãos e rua (feita em 29/12/2026)
 - Mãos e unhas de quem joga e dela, refeitas com medida real e unha encaixada no dedo:

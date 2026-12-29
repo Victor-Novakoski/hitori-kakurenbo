@@ -30,8 +30,8 @@ const CHAPTERS: Array[String] = [
 const DEFAULT_FLAGS := {
 	"your_name": "",
 	"doll_name": "",
-	"door_locked": false,
-	"lies": [],  # mentiras contadas a ela, por assunto: "door"
+	"saw_wardrobe": false,  # olhou no armário do quarto antes da primeira conversa
+	"lies": [],  # mentiras contadas a ela, por assunto: "wardrobe"
 	"used_own_nail": false,  # na costura: a sua (true) ou a dela, do lenço (false)
 	"stabs": 0,
 	"looked_back": 0,
@@ -513,29 +513,15 @@ func _interact() -> void:
 ## O que sempre está na casa. Os capítulos trocam pelo id.
 func _build_spots() -> void:
 	add_spot("pc", house.at("computer", Vector3(0.0, 0.95, 0.35)), "Usar o computador", _use_computer)
-	if flags.door_locked:
-		_add_locked_door()
-	else:
-		add_spot("porta", house.at("front_door", Vector3(0.0, 1.0, 0.07)), "Trancar a porta", _lock_door)
+	add_note("porta", house.at("front_door", Vector3(0.0, 1.0, 0.07)), "Olhar", "Trancada, por dentro.\nFoi você, antes de deitar.")
 	add_note("sapatos", house.at("step", Vector3(0.3, 0.1, 0.0)), "Olhar", "Três pares. O menor nunca saiu daqui.")
 	add_note("altar", house.at("altar", Vector3(0.0, 0.9, 0.3)), "Olhar", "Os avós. O papai.\nEla não está aqui. Ninguém teve coragem de pôr a foto.")
-	add_note("futon", house.at("kids_futon", Vector3(0.0, 0.1, 0.0)), "Olhar", "Eram dois futons. Este ninguém dobrou desde aquela noite.")
+	add_note("futon", house.at("kids_futon", Vector3(0.0, 0.1, 0.0)), "Olhar", "Eram dois futons. Este é o seu.\nO dela não está mais aqui.")
 	add_note("manequim", house.at("mannequin", Vector3(0.0, 1.1, 0.0)), "Olhar", "A mamãe costurava as nossas roupas nele.\nParou no tamanho 10.")
 	add_note("tv", house.at("tv", Vector3(0.0, 0.7, 0.2)), "Olhar", "Desligada. Desde que acabou o sinal antigo, ela só chiaria.")
 	add_note("geladeira", house.at("fridge", Vector3(0.0, 1.0, 0.0)), "Olhar", "Vazia. Na porta, um desenho: duas crianças e um boneco.\nAs três figuras de mãos dadas.")
 	add_note("rolo", house.get_node("ScrollInk").global_position, "Olhar", "O rolo da vovó, com uma palavra só.\nEla dizia que era \"esperar\".")
-	add_note("banheira", house.at("tub", Vector3(0.08, 0.5, 0.13)), "Olhar", "Cheia até a borda. A água está limpa.\nA casa está fechada há anos.")
-
-
-func _lock_door() -> void:
-	flags.door_locked = true
-	play(Sfx.knock(), -10.0)
-	think("Trancada.", 2.0)
-	_add_locked_door()
-
-
-func _add_locked_door() -> void:
-	add_note("porta", house.at("front_door", Vector3(0.0, 1.0, 0.07)), "Olhar", "Trancada. Por dentro.")
+	add_note("banheira", house.at("tub", Vector3(0.08, 0.5, 0.13)), "Olhar", "Cheia até a borda. A água está limpa.\nVocê não encheu.")
 
 
 # --- Esconderijos -----------------------------------------------------------

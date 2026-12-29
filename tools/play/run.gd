@@ -132,7 +132,7 @@ func _play_chapters(names: Array, branch: String, plan: Dictionary, failures: Ar
 	var game: Game = current_scene
 	game.terminal.haste = 0.35
 	# A abertura é do capítulo 1; os outros testes começam com o jogador já solto.
-	while names[0] != "c1_return" and game.step == "antes":
+	while names[0] != "c1_return" and game.step in ["antes", "deitado"]:
 		await create_timer(0.1).timeout
 	var folder := ""
 	if not _shots.is_empty():

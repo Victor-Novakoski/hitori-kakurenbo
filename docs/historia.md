@@ -98,10 +98,14 @@ e obra com classificação indicativa, então não serve bem aqui.
 
 ## O motivo de estar ali
 Decidido em 29/12/2026: o victor jogou até o fim sem saber por que estava lá às 3 da manhã.
-- **Na tela preta do começo** ([E] adianta; quem ela já conhece não vê de novo): às 2h10 chega
-  uma resposta no tópico parado desde 2007. Foi ali que vocês acharam a brincadeira, e ela
-  sumiu naquela noite. No celular a resposta não abre; talvez abra no computador do papai.
-  Às nove as chaves são entregues: tem de ser agora.
+- **Na tela preta do começo** ([E] adianta; quem ela já conhece não vê de novo): a casa foi
+  vendida, de manhã você entrega as chaves e quis dormir a última noite no quarto que dividia
+  com ela, de luz acesa. Às 2h58 chega uma resposta no tópico parado desde 2007: "acorda".
+- **Você acorda no seu futon** (mudou no mesmo dia: antes o jogo abria na entrada, com a porta
+  destrancada, e o victor estranhou). O tópico só abre inteiro no computador do papai. A porta
+  da frente já está trancada, por você; no capítulo 6 ela aparece destrancada.
+- **A primeira frase dela** é "você acordou.". A primeira mentira possível é sobre o armário
+  do quarto: ela pergunta se você olhou, e sabe a resposta porque "ouviu a porta".
 - **Depois da conversa:** "Se você brincar de novo, ela tem de aparecer."
 - **A regra do fim** vem do tópico: quem acha o outro vence (capítulo 1), e "eu venci" é de
   quem achou o outro (capítulo 6). A unha continua guardada para o capítulo 4.
