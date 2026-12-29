@@ -9,7 +9,10 @@ const RANGE := 12.0
 ## Colada no jogador.
 const TOUCH := 1.6
 const CALM_VOLUME := -19.0
-const LOUD_VOLUME := -8.0
+const LOUD_VOLUME := -10.0
+## Quanto a distância pode somar ao volume. Sem este teto, ao lado da TV o chiado
+## chegava ao máximo e nem pulsava mais: só se ouvia barulho.
+const NEAR_GAIN := 4.0
 
 var game: Game
 ## Onde ela está.
@@ -25,6 +28,7 @@ var _phase := 0.0
 @onready var _light: OmniLight3D = game.house.get_node("Lights/Tv")
 @onready var _screen: ShaderMaterial = game.house.get_node("TvScreen").material_override
 @onready var _unit_size := _sound.unit_size
+@onready var _ceiling := _sound.max_db
 
 
 func _ready() -> void:
@@ -38,6 +42,7 @@ func _exit_tree() -> void:
 	_screen.set_shader_parameter("unrest", 0.0)
 	if is_instance_valid(_sound):
 		_sound.unit_size = _unit_size
+		_sound.max_db = _ceiling
 		_sound.pitch_scale = 1.0
 		_sound.volume_db = -12.0
 
@@ -56,6 +61,7 @@ func _process(delta: float) -> void:
 	_phase = fmod(_phase + delta * TAU * lerpf(0.25, 5.0, level * level), TAU)
 	var gap := pow(0.5 + 0.5 * sin(_phase), 2.0) * level
 	_sound.volume_db = lerpf(CALM_VOLUME, LOUD_VOLUME, level) - 20.0 * gap - 60.0 * quiet
+	_sound.max_db = maxf(_sound.volume_db + NEAR_GAIN, -24.0)
 	_sound.pitch_scale = lerpf(1.0, 0.5, level)
 	_screen.set_shader_parameter("unrest", level)
 	# O núcleo já escreveu a luz deste quadro; aqui ela só pulsa.

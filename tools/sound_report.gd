@@ -15,7 +15,7 @@ const SCARE_PEAK_DB := -6.0
 const AMBIENT_MARGIN := 6.0
 
 ## O que cada som faz no jogo.
-enum Use { STEP, HERS, HAND, LOOP, ALERT, SCARE, HOUSE }
+enum Use { STEP, HERS, HAND, LOOP, ALERT, SCARE, HOUSE, NIGHT }
 
 var _sounds: Array[Dictionary] = []
 
@@ -37,6 +37,8 @@ func _initialize() -> void:
 	for sound in _sounds:
 		if sound.use == Use.HOUSE and sound.heard > step_level - AMBIENT_MARGIN:
 			sound.defects.append("ambiente alto demais perto do passo do jogador")
+		if sound.use == Use.NIGHT and sound.heard > step_level:
+			sound.defects.append("voz da noite mais alta que o passo do jogador")
 		print("%-16s %6.2f %6.1f %6.1f %6.1f %7.1f %7.0f %5.0f-%-5.0f %7.1f" % [
 			sound.name, sound.seconds, sound.peak, sound.average, sound.level, sound.heard,
 			sound.center, sound.low, sound.high, sound.cost])
@@ -68,8 +70,11 @@ func _catalog() -> void:
 	for ground: String in FLOORS:
 		_add("hers_" + ground, Use.HERS, _far(0.0, 4.0, 3.0), StepSounds.step.bind(FLOORS[ground], true))
 	_add("knock", Use.ALERT, _far(-4.0, 5.0, 4.0), Sfx.knock)
-	_add("tv_static", Use.LOOP, _far(-12.0, 5.0, 3.0), Sfx.tv_static, false)
-	_add("tv_radar", Use.LOOP, _far(Radar.LOUD_VOLUME, 15.0, 6.0), Sfx.tv_static, false)
+	_add("tv_static", Use.LOOP, minf(_far(-12.0, 5.0, 3.0), Game.TV_CEILING), Sfx.tv_static, false)
+	# Ao lado dela, onde o som é mais forte.
+	_add("tv_near", Use.LOOP, Game.TV_CEILING, Sfx.tv_static, false)
+	_add("tv_radar_calm", Use.LOOP, Radar.CALM_VOLUME + Radar.NEAR_GAIN, Sfx.tv_static, false)
+	_add("tv_radar_loud", Use.LOOP, Radar.LOUD_VOLUME + Radar.NEAR_GAIN, Sfx.tv_static, false)
 	_add("drone", Use.LOOP, -24.0, Sfx.drone, false)
 	_add("breath", Use.LOOP, -20.0, Sfx.breath, false)
 	_add("rice", Use.ALERT, _far(-12.0, 1.0, 0.5), Sfx.rice)
@@ -91,7 +96,9 @@ func _catalog() -> void:
 	_add("paper", Use.HAND, -10.0, DiarySound.paper)
 	_add("lamp_switch", Use.HAND, -6.0, DiarySound.lamp_switch, false)
 	_add("settle", Use.HOUSE, _far(HouseAmbience.SETTLE_DB, 3.0, 4.0), HouseSounds.settle)
-	_add("cricket", Use.HOUSE, _far(HouseAmbience.CRICKET_DB, 4.0, 4.0), HouseSounds.cricket)
+	for voice: String in HouseAmbience.VOICES:
+		var how: Array = HouseAmbience.VOICES[voice]
+		_add(voice, Use.NIGHT, _far(how[0], how[1], {"mole_cricket": 6.0, "train": 40.0}.get(voice, 16.0)), Callable(NightSounds, voice), voice != "train")
 	for spot: Array in HouseAmbience.LOOPS:
 		_add(spot[0], Use.HOUSE, _far(spot[2], spot[3], 2.0), Callable(HouseSounds, spot[0]), false)
 	_add("2007_clock", Use.LOOP, _far(-10.0, 3.0, 2.0), Night.clock, false)

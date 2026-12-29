@@ -67,6 +67,8 @@ const LIGHT := {
 }
 const REACH := 1.5
 const WORLD_BUS := "World"
+## O mais alto que o chiado da TV chega, mesmo de cara para ela.
+const TV_CEILING := -14.0
 ## A esta distância, em metros, o que chama em call_from() se cala.
 const CALL_HUSH := 1.8
 ## Quanto o chamado cresce para quem não vai, em dB.
@@ -994,6 +996,7 @@ func _setup_audio() -> void:
 		source.bus = WORLD_BUS
 	Sfx.make_together([Sfx.tv_static, Sfx.breath, Sfx.drone, Sfx.ping, Sfx.knock])
 	tv_sound.stream = Sfx.tv_static()
+	tv_sound.max_db = TV_CEILING
 	_knock.stream = Sfx.knock()
 	_echo.stream = Sfx.footstep()
 	_ping.stream = Sfx.ping()
