@@ -3,7 +3,6 @@ extends Node3D
 
 const Past := preload("res://scripts/sound/night_2007.gd")
 const Sounds := preload("res://scripts/sound/endings.gd")
-const PLACE := Vector3(-0.115, 1.62, -5.6)
 
 var game: Game
 
@@ -16,8 +15,8 @@ var _time := 0.0
 
 func _ready() -> void:
 	add_child(load("res://assets/furniture/ending_clock.glb").instantiate())
-	position = PLACE
-	rotation.y = -PI / 2.0
+	position = game.house.at("wall_clock", Vector3(0.0, 1.62, 0.0))
+	rotation.y = game.house.facing("wall_clock")
 	_make_hand(_hour, 0.062, 0.010, 0.0275)
 	_make_hand(_minute, 0.098, 0.006, 0.0300)
 	_make_pendulum()

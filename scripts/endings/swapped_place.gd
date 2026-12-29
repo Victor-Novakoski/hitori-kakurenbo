@@ -4,13 +4,14 @@ extends Chapter
 
 const Past := preload("res://scripts/sound/night_2007.gd")
 const Sounds := preload("res://scripts/sound/endings.gd")
-const UNDER := Vector3(7.72, 0.17, -7.38)
-const TABLE_AT := Vector3(-7.0, 0.0, 7.1)
 
 var _camera := Camera3D.new()
 var _water := ColorRect.new()
 var _hum := AudioStreamPlayer.new()
 var _her: Node3D
+
+@onready var _under := game.house.at("tub", Vector3(0.0, 0.17, -0.09))
+@onready var _at_table := game.house.at("computer", Vector3(0.0, 0.0, 0.85))
 
 
 func play() -> void:
@@ -46,11 +47,11 @@ func _see_from_the_water() -> void:
 	surface.visible = false
 	game.set_mood(Game.Mood.RITUAL)
 	game.set_light(1.5, 0.5)
-	_her = _put_her(Vector3(6.55, 0.0, -7.3), Vector3(4.0, 0.0, -6.0))
-	_camera.position = UNDER
+	_her = _put_her(game.house.at("tub", Vector3(0.08, 0.0, 1.08)), game.house.at("tub", Vector3(1.38, 0.0, 3.63)))
+	_camera.position = _under
 	_camera.fov = 72.0
 	_camera.make_current()
-	_camera.look_at(Vector3(6.55, 1.02, -7.32))
+	_camera.look_at(game.house.at("tub", Vector3(0.06, 1.02, 1.08)))
 	var ripple := ShaderMaterial.new()
 	ripple.shader = load("res://scripts/endings/underwater.gdshader")
 	_water.material = ripple
@@ -60,12 +61,15 @@ func _see_from_the_water() -> void:
 	game.open_eyes(3.0)
 	await game.wait(4.5)
 	for i in 3:
-		game.play_at(Sounds.drip(), Vector3(7.0, 0.5, -7.2), -8.0)
+		game.play_at(Sounds.drip(), game.house.at("tub", Vector3(0.18, 0.5, 0.63)), -8.0)
 		await game.wait(0.8)
 	await _dark(1.6)
 	_her.visible = false
-	for i in 7:
-		_step(Vector3(6.4, 0.0, -7.0).lerp(Vector3(3.6, 0.0, -3.6), i / 6.0), -7.0 - i * 1.6)
+	var from := game.house.at("tub", Vector3(0.38, 0.0, 1.23))
+	var away: Array[Vector3] = [from]
+	away.append_array(game.house.steps_between(from, game.house.at("door_kitchen", Vector3(-1.4, 0.0, -0.7)), 6))
+	for i in away.size():
+		_step(away[i], -7.0 - i * 1.6)
 		await game.wait(0.42)
 	game.open_eyes(1.4)
 	await game.wait(2.6)
@@ -81,15 +85,15 @@ func _see_her_write() -> void:
 	create_tween().tween_property(_hum, "volume_db", -16.0, 1.0)
 	game.set_light(0.5, 0.2)
 	_her.visible = true
-	_place_her(TABLE_AT, TABLE_AT + Vector3(0.02, 0.0, 1.0))
+	_place_her(_at_table, game.house.at("computer", Vector3(-0.02, 0.0, -0.15)))
 	_camera.fov = 44.0
-	_camera.position = Vector3(-5.75, 1.32, 5.15)
-	_camera.look_at(Vector3(-6.92, 0.98, 7.6))
+	_camera.position = game.house.at("computer", Vector3(-1.25, 1.32, 2.8))
+	_camera.look_at(game.house.at("computer", Vector3(-0.08, 0.98, 0.35)))
 	await game.wait(0.8)
 	game.open_eyes(2.2)
 	await game.wait(1.6)
 	for i in 14:
-		game.play_at(Sfx.key_click(), Vector3(-7.0, 0.8, 7.6), 2.0)
+		game.play_at(Sfx.key_click(), game.house.at("computer", Vector3(0.0, 0.8, 0.35)), 2.0)
 		await game.wait(randf_range(0.14, 0.42))
 	await game.wait(1.0)
 	var terminal := game.terminal
@@ -114,15 +118,15 @@ func _entrance() -> void:
 	game.house.get_node("ShoesChild").visible = false
 	_hum.stop()
 	_camera.fov = 46.0
-	_camera.position = Vector3(-2.35, 0.75, 6.15)
-	_camera.look_at(Vector3(-2.82, 0.12, 7.75))
+	_camera.position = game.house.at("step", Vector3(-0.25, 0.75, 1.45))
+	_camera.look_at(game.house.at("step", Vector3(0.22, 0.12, -0.15)))
 	game.set_light(1.3, 0.35)
 	for i in 5:
-		_step(Vector3(-4.2, 0.0, 6.0).lerp(Vector3(-2.6, 0.0, 7.6), i / 4.0), -6.0)
+		_step(game.house.at("step", Vector3(1.6, 0.0, 1.6)).lerp(game.house.at("step", Vector3(0.0, 0.0, 0.0)), i / 4.0), -6.0)
 		await game.wait(0.3)
-	game.play_at(Past.sliding_door(1.2, false), Vector3(-2.2, 1.0, 8.2), -3.0)
+	game.play_at(Past.sliding_door(1.2, false), game.house.at("front_door", Vector3(-0.4, 1.0, 0.07)), -3.0)
 	await game.wait(1.5)
-	game.play_at(Past.sliding_door(1.0, true), Vector3(-2.2, 1.0, 8.2), -3.0)
+	game.play_at(Past.sliding_door(1.0, true), game.house.at("front_door", Vector3(-0.4, 1.0, 0.07)), -3.0)
 	await game.wait(1.8)
 	game.open_eyes(1.6)
 	await game.wait(5.0)

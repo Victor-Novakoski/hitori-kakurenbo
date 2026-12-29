@@ -6,22 +6,23 @@ extends Chapter
 const Past := preload("res://scripts/sound/night_2007.gd")
 const Sounds := preload("res://scripts/sound/endings.gd")
 const LIT := Color(1.0, 0.74, 0.42)
-## Do quarto de costura até perto dela.
-const PATH: Array[Vector3] = [
-	Vector3(-6.2, 0.0, -1.7), Vector3(-4.75, 0.0, -1.55), Vector3(-3.95, 0.0, -0.6),
-	Vector3(-3.95, 0.0, 1.5), Vector3(-3.85, 0.0, 3.75), Vector3(-1.7, 0.0, 4.0),
+## Do quarto de costura até perto dela: [lugar, desvio].
+const PATH := [
+	["sewing_room", Vector3(0.1, 0.0, 0.5)], ["door_sewing", Vector3(0.65, 0.0, 0.45)], ["door_sewing", Vector3(1.6, 0.0, -0.35)],
+	["door_guest", Vector3(-0.7, 0.0, -0.35)], ["veranda", Vector3(-3.85, 0.0, 0.15)], ["veranda", Vector3(-1.7, 0.0, 0.4)],
 ]
-const HER_PLACE := Vector3(0.35, 0.0, 3.45)
-const HER_LAMP := Vector3(0.85, 0.0, 3.62)
-const ALTAR := Vector3(2.9, 0.75, 7.75)
-## O lugar ao lado do papai, onde nunca houve foto.
-const EMPTY_PLACE := Vector3(2.805, 0.688, 8.015)
-const ON_ALTAR := Vector3(3.06, 0.482, 7.86)
 
 var _lights: Array[OmniLight3D] = []
 var _her: Node3D
 var _lamp: Node3D
 var _glow := StandardMaterial3D.new()
+
+@onready var _her_place := game.house.at("veranda", Vector3(0.35, 0.0, -0.15))
+@onready var _her_lamp := game.house.at("veranda", Vector3(0.85, 0.0, 0.02))
+@onready var _altar_spot := game.house.at("altar", Vector3(0.0, 0.75, 0.25))
+## O lugar ao lado do papai, onde nunca houve foto.
+@onready var _empty_place := game.house.at("altar", Vector3(0.095, 0.688, -0.015))
+@onready var _on_altar := game.house.at("altar", Vector3(-0.16, 0.482, 0.14))
 
 
 func play() -> void:
@@ -45,18 +46,18 @@ func _prepare_house() -> void:
 	game.house.get_node("Lights/Tv").visible = false
 	game.set_mood(Game.Mood.RITUAL)
 	game.set_light(0.55, 0.3)
-	game.player.place_at(Vector3(-7.05, 0.02, -2.9), PI)
+	game.player.place_at(game.house.at("sewing", Vector3(-0.3, 0.02, 0.9)), game.house.facing("sewing", PI / 2.0))
 	_glow.albedo_color = Color(0.8, 0.7, 0.5)
 	_glow.emission_enabled = true
 	_glow.emission = LIT
 	_glow.emission_energy_multiplier = 1.5
-	for spot in PATH:
-		_put_lamp(spot)
-	_lamp = _put_lamp(HER_LAMP)
+	for spot: Array in PATH:
+		_put_lamp(game.house.at(spot[0], spot[1]))
+	_lamp = _put_lamp(_her_lamp)
 	_her = load("res://assets/furniture/sister_stand.glb").instantiate()
 	add_child(_her)
-	_her.global_position = HER_PLACE
-	_her.rotation.y = PI - 0.15
+	_her.global_position = _her_place
+	_her.rotation.y = game.house.facing("veranda", PI - 0.15)
 	var frogs := AudioStreamPlayer3D.new()
 	frogs.stream = Past.frogs()
 	frogs.volume_db = -15.0
@@ -68,7 +69,7 @@ func _prepare_house() -> void:
 ## Quem chega perto não a encontra. As luzes baixam, sem pressa, e voltam.
 func _she_was_here() -> void:
 	game.think("Alguém deixou luzes acesas.", 4.0)
-	while Vector2(game.player.global_position.x - HER_PLACE.x, game.player.global_position.z - HER_PLACE.z).length() > 2.9:
+	while Vector2(game.player.global_position.x - _her_place.x, game.player.global_position.z - _her_place.z).length() > 2.9:
 		await game.next_frame()
 	game.step = "ela_estava"
 	await _dim(0.0, 2.2)
@@ -79,7 +80,7 @@ func _she_was_here() -> void:
 
 func _take_the_light() -> void:
 	game.think("Uma luz pequena.\nDessas que se deixam acesas para quem ainda não voltou.", 6.0)
-	await game.wait_for_spot("luz", HER_LAMP + Vector3.UP * 0.1, "Pegar a luz")
+	await game.wait_for_spot("luz", _her_lamp + Vector3.UP * 0.1, "Pegar a luz")
 	game.step = "levar_luz"
 	var camera := game.player.camera
 	_lamp.reparent(camera, false)
@@ -89,8 +90,8 @@ func _take_the_light() -> void:
 	light.light_energy = 0.55
 	light.omni_range = 4.5
 	# O altar chama com o sino, uma vez.
-	game.play_at(Sounds.altar_bell(), ALTAR, -10.0, 9.0)
-	game.add_spot("altar", ALTAR, "Deixar a luz ao lado do papai", game.remove_spot.bind("altar"))
+	game.play_at(Sounds.altar_bell(), _altar_spot, -10.0, 9.0)
+	game.add_spot("altar", _altar_spot, "Deixar a luz ao lado do papai", game.remove_spot.bind("altar"))
 
 
 func _altar() -> void:
@@ -100,16 +101,18 @@ func _altar() -> void:
 	var player := game.player
 	game.begin_scene()
 	_lamp.reparent(self, false)
-	_lamp.global_position = ON_ALTAR
-	_lamp.rotation = Vector3(0.0, 0.2, 0.0)
+	_lamp.global_position = _on_altar
+	_lamp.rotation = Vector3(0.0, game.house.facing("altar", 0.2 - PI), 0.0)
 	_lamp.scale = Vector3.ONE * 0.8
 	(_lamp.get_node("Light") as OmniLight3D).light_energy = 0.8
 	_put_her_page()
-	create_tween().set_trans(Tween.TRANS_SINE).tween_property(player, "global_position", Vector3(2.88, player.global_position.y, 6.85), 1.6)
+	var kneel := game.house.at("altar", Vector3(0.02, 0.0, 1.15))
+	kneel.y = player.global_position.y
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(player, "global_position", kneel, 1.6)
 	await game.wait(0.4)
-	player.snap_look_at(Vector3(2.9, 0.68, 8.0), 1.6)
+	player.snap_look_at(game.house.at("altar", Vector3(0.0, 0.68, 0.0)), 1.6)
 	create_tween().set_trans(Tween.TRANS_SINE).tween_property(player.camera, "fov", 42.0, 5.0)
-	game.play_at(Sounds.altar_bell(), ALTAR, -4.0, 7.0)
+	game.play_at(Sounds.altar_bell(), _altar_spot, -4.0, 7.0)
 	await game.wait(3.0)
 	# As outras luzes se apagam uma a uma. Esta fica.
 	for light in _lights:
@@ -162,9 +165,9 @@ func _put_lamp(spot: Vector3) -> Node3D:
 func _put_her_page() -> void:
 	var page: Node3D = load("res://assets/furniture/diary_page.glb").instantiate()
 	add_child(page)
-	page.global_position = EMPTY_PLACE
+	page.global_position = _empty_place
 	# De pé, virada para quem reza.
-	page.basis = Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, PI / 2.0 - 0.18) * Basis.from_scale(Vector3.ONE * 0.74)
+	page.basis = Basis(Vector3.UP, game.house.facing("altar")) * Basis(Vector3.RIGHT, PI / 2.0 - 0.18) * Basis.from_scale(Vector3.ONE * 0.74)
 	var paper := StandardMaterial3D.new()
 	paper.albedo_texture = load("res://assets/diary/luz.webp")
 	paper.roughness = 0.95

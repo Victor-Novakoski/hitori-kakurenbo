@@ -2,18 +2,19 @@ extends "res://scripts/night_2007/past.gd"
 ## A porta da frente aberta e a rua, no presente: a mesma parede e o mesmo quintal
 ## da noite de 2007, com as casas do outro lado. Tudo volta com restore().
 
-const GATE := Vector3(-2.25, 0.02, 14.9)
-const STREET := Vector3(-2.25, 0.0, 14.3)
 
 var _windows: ShaderMaterial
 var _screens: Array[AudioStreamPlayer3D] = []
+
+## No portão, onde quem sai para.
+@onready var gate := game.house.at("front_door", Vector3(-0.35, 0.02, -6.63))
 
 
 func stage() -> void:
 	change(_house.get_node("FrontDoorModel"), "visible", false)
 	change(_house.get_node("OutS"), "visible", false)
 	_open_front_wall()
-	var street := put("ending_street", STREET, PI)
+	var street := put("ending_street", game.house.at("front_door", Vector3(-0.35, 0.0, -6.03)), game.house.facing("front_door"))
 	_windows = ShaderMaterial.new()
 	_windows.shader = load("res://scripts/endings/window.gdshader")
 	for part: MeshInstance3D in street.find_children("*", "MeshInstance3D", true, false):
@@ -51,7 +52,8 @@ func set_screens(amount: float) -> void:
 	_windows.set_shader_parameter("lit", amount)
 	while _screens.size() < int(amount * 4.0):
 		var side := [-3.0, 5.0, -10.0, 12.0][_screens.size()] as float
-		_screens.append(_hum(Sfx.tv_static(), STREET + Vector3(side, 2.0, 7.5), -20.0, 4.0))
+		var window := game.house.at("front_door", Vector3(-0.35 - side, 2.0, -13.53))
+		_screens.append(_hum(Sfx.tv_static(), window, -20.0, 4.0))
 
 
 func hush_street() -> void:

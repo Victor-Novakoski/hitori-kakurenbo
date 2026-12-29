@@ -13,13 +13,6 @@ const Cup := preload("res://scripts/endings/cup.gd")
 const Sounds := preload("res://scripts/sound/endings.gd")
 const FOLDER := "res://scripts/endings/%s.gd"
 
-const TUB := Vector3(7.5, 0.5, -7.3)
-const IN_WATER := Vector3(7.75, 0.36, -7.35)
-const SEWING := Vector3(-7.85, 0.8, -3.1)
-const DOOR := Vector3(-2.4, 1.0, 8.2)
-const LANTERN := Vector3(1.7, 0.95, 1.5)
-const CUP_TABLE := Vector3(-3.62, 0.4, -5.06)
-const CUP_SINK := Vector3(2.95, 0.845, -7.9)
 ## Quando este capítulo começa, e quantos minutos da história passam por minuto
 ## jogado: das 4h40 às 5h, uns 12 minutos com a casa livre. Nas cenas o relógio para.
 const STARTS_AT := 100.0
@@ -37,6 +30,14 @@ const LAST_WORDS := {
 
 var water: SaltWater
 var clock: WallClock
+
+@onready var _tub_spot := game.house.at("tub", Vector3(0.08, 0.5, 0.13))
+@onready var _in_water := game.house.at("tub", Vector3(0.03, 0.36, -0.12))
+@onready var _table := game.house.at("sewing", Vector3(-0.1, 0.8, 0.1))
+@onready var _door := game.house.at("front_door", Vector3(-0.2, 1.0, 0.07))
+@onready var _lantern := game.house.at("lantern", Vector3(0.0, 0.95, 0.0))
+@onready var _cup_table := game.house.at("low_table", Vector3(-0.12, 0.4, 0.24))
+@onready var _cup_sink := game.house.at("counter", Vector3(0.25, 0.845, 0.08))
 
 var _name := ""
 var _choice := ""
@@ -146,7 +147,7 @@ func _read_topic() -> void:
 	await game.call_to_computer()
 	game.set_notes("")
 	await _sit_and_read(true)
-	game.add_spot("pc", Vector3(-7.0, 0.95, 7.6), "Reler o tópico", _sit_and_read.bind(false))
+	game.add_spot("pc", game.house.at("computer", Vector3(0.0, 0.95, 0.35)), "Reler o tópico", _sit_and_read.bind(false))
 
 
 func _sit_and_read(first: bool) -> void:
@@ -177,10 +178,10 @@ func _give_choices() -> void:
 	add_child(water)
 	if water.gulps == 0:
 		water.gulps = SaltWater.GULPS
-	water.put_down(CUP_TABLE)
-	game.add_spot("copo", CUP_TABLE + Vector3.UP * 0.05, "Pegar o copo", _take_cup)
-	game.add_spot("porta", DOOR, "Sair", _touch_door)
-	game.add_spot("lanterna", LANTERN, "Olhar", _look_at_lantern)
+	water.put_down(_cup_table)
+	game.add_spot("copo", _cup_table + Vector3.UP * 0.05, "Pegar o copo", _take_cup)
+	game.add_spot("porta", _door, "Sair", _touch_door)
+	game.add_spot("lanterna", _lantern, "Olhar", _look_at_lantern)
 	game.remove_spot("tv")
 	_update_spots()
 	game.clock_ran_out.connect(_on_clock_ran_out)
@@ -236,31 +237,31 @@ func _update_spots() -> void:
 		label = "Tirar %s da água" % _name
 	if label != _tub_label:
 		_tub_label = label
-		game.add_spot("banheira", TUB, label, _use_tub)
+		game.add_spot("banheira", _tub_spot, label, _use_tub)
 	if _won:
 		return
 	var at_table := "Olhar" if _held == null else "Voltar à costura" if _opened else "Desfazer a costura"
 	if at_table != game.find_spot("costura").get("label", ""):
 		if _held != null:
-			game.add_spot("costura", SEWING, at_table, _unsew)
+			game.add_spot("costura", _table, at_table, _unsew)
 		else:
-			game.add_note("costura", SEWING, "Olhar", "A tesoura, a linha, o lenço da mamãe.\nFalta quem estava aqui.")
+			game.add_note("costura", _table, "Olhar", "A tesoura, a linha, o lenço da mamãe.\nFalta quem estava aqui.")
 	# Sem água no copo, a cozinha ainda tem sal.
 	var dry := water.gulps == 0 and not water.in_mouth
 	if dry and game.find_spot("sal").is_empty():
-		game.add_spot("sal", CUP_SINK, "Encher o copo de água com sal", _fill_cup)
+		game.add_spot("sal", _cup_sink, "Encher o copo de água com sal", _fill_cup)
 
 
 ## O relógio fica numa parede fina: da cozinha, do outro lado, não se vê.
 func _update_clock_spot() -> void:
-	var can_see := not _won and game.player.global_position.x < WallClock.PLACE.x
+	var can_see := not _won and clock.to_local(game.player.global_position).z > 0.0
 	if not can_see:
 		game.remove_spot("relogio")
 	elif game.find_spot("relogio").is_empty():
 		if _read_the_time:
-			game.add_spot("relogio", WallClock.PLACE, "Esperar as cinco horas", _wait_for_five)
+			game.add_spot("relogio", clock.position, "Esperar as cinco horas", _wait_for_five)
 		else:
-			game.add_spot("relogio", WallClock.PLACE, "Ver as horas", _read_clock)
+			game.add_spot("relogio", clock.position, "Ver as horas", _read_clock)
 
 
 func _take_cup() -> void:
@@ -277,7 +278,7 @@ func _fill_cup() -> void:
 	game.remove_spot("copo")
 	water.gulps = SaltWater.GULPS
 	water.take()
-	game.play_at(RoundSounds.splash(), CUP_SINK, -14.0)
+	game.play_at(RoundSounds.splash(), _cup_sink, -14.0)
 	game.think("O sal ainda está no pote.", 3.0)
 
 
@@ -286,20 +287,20 @@ func _use_tub() -> void:
 	if _held != null:
 		_drop_held()
 		_put_in_water()
-		game.play_at(RoundSounds.splash(), TUB, -10.0)
+		game.play_at(RoundSounds.splash(), _tub_spot, -10.0)
 	elif water != null and water.in_mouth:
 		_choice = "won"
 	else:
 		game.doll.vanish()
 		_hold_doll()
-		game.play_at(RoundSounds.splash(), TUB, -14.0)
+		game.play_at(RoundSounds.splash(), _tub_spot, -14.0)
 		game.think("Só um boneco.\nPesa menos do que pesava." if _won else "%s está pingando.\nA costura já está meio frouxa." % _name, 4.5)
 	_update_spots()
 
 
 func _put_in_water() -> void:
-	game.doll.appear(IN_WATER, 0.6)
-	game.doll.rotation = Vector3(-PI / 2.0, PI / 2.0, 0.0)
+	game.doll.appear(_in_water, 0.6)
+	game.doll.rotation = Vector3(-PI / 2.0, game.house.facing("tub", PI), 0.0)
 
 
 ## No colo, de costas para quem o carrega.
@@ -334,7 +335,7 @@ func _touch_door() -> void:
 		_choice = "won"
 	elif game.find_spot("porta").label == "Sair":
 		game.think("Da outra vez foi por aqui.\nVocê também não avisou.", 5.0)
-		game.add_spot("porta", DOOR, "Sair de novo", _touch_door)
+		game.add_spot("porta", _door, "Sair de novo", _touch_door)
 	else:
 		_choice = "door"
 
@@ -357,7 +358,7 @@ func _in_words(minute: int) -> String:
 ## Ficar olhando os ponteiros. Dá para desistir andando.
 func _wait_for_five() -> void:
 	game.clear_thought()
-	game.player.snap_look_at(WallClock.PLACE, 0.8)
+	game.player.snap_look_at(clock.position, 0.8)
 	game.run_clock((Game.CLOCK_END - game.clock) * 60.0 / 9.0)
 	var from := game.player.global_position
 	while not _out_of_time and _choice.is_empty() and from.distance_to(game.player.global_position) < 0.35:
@@ -440,16 +441,16 @@ func _nudge(delta: float) -> void:
 	match _nudges % 4:
 		1:
 			for i in 4:
-				game.play_at(Sounds.drip(), Vector3(8.0, 0.5, -7.4), 4.0, 9.0)
+				game.play_at(Sounds.drip(), game.house.at("tub", Vector3(-0.02, 0.5, -0.37)), 4.0, 9.0)
 				await game.wait(1.1)
 			_whisper("Alguma coisa pinga no banheiro.")
 		2:
 			game.think("Tinha um copo na mesa da TV." if not water.is_carried() else "No tópico diziam como terminar.\nE o que faltou fazer.", 5.0)
 		3:
-			await game.knock(SEWING, 2, 0.4)
+			await game.knock(_table, 2, 0.4)
 			_whisper("Veio da mesa de costura.")
 		0:
-			game.play_at(Sounds.chime(), WallClock.PLACE, 0.0, 9.0)
+			game.play_at(Sounds.chime(), clock.position, 0.0, 9.0)
 			game.think("O relógio não vai esperar.", 4.0)
 
 
@@ -480,10 +481,10 @@ func _after_victory() -> String:
 	_tub_label = ""
 	game.step = "depois"
 	game.think("Acabou.", 4.0)
-	game.call_from(DOOR, DollEyesSound.wood_creak, "A porta da frente está destrancada.", 11.0)
+	game.call_from(_door, DollEyesSound.wood_creak, "A porta da frente está destrancada.", 11.0)
 	_update_spots()
-	game.add_spot("porta", DOOR, "Sair", _touch_door)
-	game.add_note("costura", SEWING, "Olhar", "Não há mais nada para desfazer.")
+	game.add_spot("porta", _door, "Sair", _touch_door)
+	game.add_note("costura", _table, "Olhar", "Não há mais nada para desfazer.")
 	_still = 0.0
 	while _choice.is_empty():
 		await game.next_frame()
@@ -491,10 +492,10 @@ func _after_victory() -> String:
 			continue
 		_update_spots()
 		if _held != null and game.find_spot("lanterna").get("label", "") != "Queimar":
-			game.add_spot("lanterna", LANTERN, "Queimar", func() -> void: _choice = "burned")
+			game.add_spot("lanterna", _lantern, "Queimar", func() -> void: _choice = "burned")
 			game.set_notes("")
 		elif _held == null and game.find_spot("lanterna").get("label", "") != "Olhar":
-			game.add_note("lanterna", LANTERN, "Olhar", "A vela ainda está acesa.")
+			game.add_note("lanterna", _lantern, "Olhar", "A vela ainda está acesa.")
 		_still += get_process_delta_time()
 		if _still > PATIENCE * 0.6:
 			_still = 0.0
@@ -510,11 +511,11 @@ func _walk_out() -> void:
 	game.step = "porta"
 	game.begin_scene()
 	game.clear_thought()
-	game.player.snap_look_at(DOOR, 0.6)
+	game.player.snap_look_at(_door, 0.6)
 	await game.wait(1.0)
 	game.close_eyes()
 	game.phone.visible = false
-	game.play_at(TooLate.Outside.Sounds.sliding_door(1.6, true), DOOR, -3.0)
+	game.play_at(TooLate.Outside.Sounds.sliding_door(1.6, true), _door, -3.0)
 	await game.wait(4.2)
 	await game.knock(game.player.global_position + game.player.global_basis.z * 1.2 + Vector3.UP, 3)
 	await game.wait(1.8)

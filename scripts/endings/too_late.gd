@@ -40,22 +40,23 @@ func _five_in_the_house() -> void:
 	game.tv_sound.stop()
 	await game.wait(1.2)
 	game.think("Cinco horas.\nNão aconteceu nada.", 4.5)
-	_birds(Vector3(0.0, 2.5, 0.0))
-	_birds(Vector3(-2.2, 2.0, 9.2))
-	game.call_from(Vector3(-2.2, 1.0, 8.2), Callable(), "Já é dia lá fora.\nDá para sair pela frente.")
-	await game.wait_for_spot("sair", Vector3(-2.2, 1.0, 8.2), "Abrir a porta")
+	_birds(game.house.at("garden", Vector3(0.0, 2.5, 0.0)))
+	_birds(game.house.at("front_door", Vector3(-0.4, 2.0, -0.93)))
+	var door := game.house.at("front_door", Vector3(-0.4, 1.0, 0.07))
+	game.call_from(door, Callable(), "Já é dia lá fora.\nDá para sair pela frente.")
+	await game.wait_for_spot("sair", door, "Abrir a porta")
 	game.set_notes("")
 	game.begin_scene()
 	await _outside.open_door()
 	game.player.set_physics_process(false)
-	await _walk(Vector3(-2.2, 0.02, 7.7))
-	await _walk(Outside.GATE)
+	await _walk(game.house.at("front_door", Vector3(-0.4, 0.02, 0.57)))
+	await _walk(_outside.gate)
 
 
 func _wait_outside() -> void:
 	game.begin_scene()
 	await _dark(1.4)
-	game.play_at(Outside.Sounds.sliding_door(1.4, true), Outside.DOORWAY + Vector3.UP, -4.0)
+	game.play_at(Outside.Sounds.sliding_door(1.4, true), game.house.at("front_door", Vector3(-0.385, 1.0, 0.0)), -4.0)
 	await game.wait(2.6)
 	game.phone.visible = false
 	game.has_phone = false
@@ -65,7 +66,7 @@ func _wait_outside() -> void:
 	_outside.stage()
 	_outside.dawn(0.0)
 	game.player.set_physics_process(false)
-	game.player.place_at(Outside.GATE, PI)
+	game.player.place_at(_outside.gate, game.house.facing("front_door"))
 	# Lá dentro, o relógio bate sozinho.
 	await clock.strike()
 	clock.stop_ticking()
@@ -75,8 +76,8 @@ func _wait_outside() -> void:
 func _street() -> void:
 	game.step = "rua"
 	var player := game.player
-	player.snap_look_at(Outside.GATE + Vector3(3.0, 1.9, 7.0), 1.6)
-	var birds := _birds(Outside.GATE + Vector3(0.0, 4.0, 5.0))
+	player.snap_look_at(game.house.at("front_door", Vector3(-3.35, 1.92, -13.63)), 1.6)
+	var birds := _birds(game.house.at("front_door", Vector3(-0.35, 4.02, -11.63)))
 	await game.wait(1.8)
 	player.can_look = true
 	game.think("Uma rua como outra qualquer.\nLogo passa o jornal.", 4.5)
@@ -104,7 +105,10 @@ func _birds(at: Vector3) -> AudioStreamPlayer3D:
 func _walk(to: Vector3) -> void:
 	var player := game.player
 	var seconds := player.global_position.distance_to(to) / 1.6
-	player.snap_look_at(Vector3(to.x, player.camera.global_position.y - 0.05, to.z + 4.0), minf(seconds, 1.0))
+	# Olha quatro metros adiante, para fora.
+	var ahead := to + game.house.at("front_door", Vector3(0.0, 0.0, -4.0)) - game.house.at("front_door")
+	ahead.y = player.camera.global_position.y - 0.05
+	player.snap_look_at(ahead, minf(seconds, 1.0))
 	create_tween().tween_property(player, "global_position", to, seconds)
 	var steps := maxi(int(seconds / 0.5), 1)
 	for i in steps:
