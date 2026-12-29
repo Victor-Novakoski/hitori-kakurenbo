@@ -95,6 +95,9 @@ func shot(name: String) -> void:
 ## Anda em linha reta até [param target].
 func walk(target: Vector3, stop := 0.2, limit := 14.0) -> bool:
 	var time := 0.0
+	var last := game.player.global_position
+	var until_look := 0.4
+	var sideways := KEY_D
 	var arrived := false
 	key(KEY_W, true)
 	while time < limit and not arrived:
@@ -107,7 +110,19 @@ func walk(target: Vector3, stop := 0.2, limit := 14.0) -> bool:
 			key(KEY_W, true)
 		await tree.physics_frame
 		time += 1.0 / 60.0
+		until_look -= 1.0 / 60.0
+		if until_look > 0.0:
+			continue
+		# Esbarrou num batente: um passo para o lado, como qualquer pessoa.
+		key(sideways, false)
+		if game.player.global_position.distance_to(last) < 0.05:
+			sideways = KEY_A if sideways == KEY_D else KEY_D
+			key(sideways, true)
+		last = game.player.global_position
+		until_look = 0.4
 	key(KEY_W, false)
+	key(KEY_A, false)
+	key(KEY_D, false)
 	return arrived
 
 

@@ -46,20 +46,40 @@ func settle() -> void:
 
 ## Como a primeira rodada termina: corredor sem fim, portas já abertas.
 func _settle_first_round() -> void:
-	game.house.set_changed(true)
-	game.house.open_doors()
+	if _is_new_house():
+		game.player.place_at(game.house.at("veranda", Vector3.UP * 0.02), game.house.facing("veranda"))
+	else:
+		game.house.set_changed(true)
+		game.house.open_doors()
+		game.player.place_at(Vector3(-ChangingHouse.RING, 0.02, 0.0), PI)
+	_after_change()
+
+
+## A TV calada, a luz fria e o boneco sem o braço que ficou no caminho.
+func _after_change() -> void:
 	game.tv_sound.stop()
 	game.drone.play()
 	game.set_mood(Game.Mood.MAZE)
 	if not game.flags.swapped:
 		game.doll.lose_arm().free()
-	game.player.place_at(Vector3(-ChangingHouse.RING, 0.02, 0.0), PI)
+
+
+## O corredor sem fim é a planta da casa antiga. Na japonesa ele cairia dentro das
+## paredes: até os cômodos que trocam ficarem prontos (parte 3.4 do plano), não há trecho.
+func _is_new_house() -> bool:
+	return not game.house.rooms.is_empty()
 
 
 # --- A casa muda ------------------------------------------------------------
 
 ## Da varanda que chama até as portas abrirem de novo, no oitavo corredor.
 func _house_changes() -> void:
+	if _is_new_house():
+		while game.player.is_hidden:
+			await game.next_frame()
+		await game.blackout(0.6)
+		_after_change()
+		return
 	game.step = "mudar"
 	# Só as batidas chamam.
 	game.set_notes("")
