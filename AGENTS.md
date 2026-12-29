@@ -8,6 +8,9 @@ Siga também `~/projects/AGENTS.md`.
 - Cenas geradas por `tools/build_scenes.gd` (sobrescreve `scenes/*.tscn`).
 - Posição na casa se pede pelo nome: `game.house.at("tub", desvio)` e `facing("tub", giro)`.
   Os nomes ficam em `PLACES`, no mesmo arquivo. Nunca escreva a coordenada no script.
+- A casa japonesa, que vai substituir a antiga, abre com `--house=new` (no jogo, em
+  `run.gd` e em `photo.gd`). A planta é `tools/house_plan.gd`, e os modelos só dela,
+  `tools/blender/house.py`. Ver "Onde parou" em `docs/plano-casa-japonesa.md`.
 - Boneco: `blender --background --factory-startup --python tools/blender/doll.py`
   gera `assets/doll/doll.glb` (feito por código, sem material de terceiros);
   depois rode o `--import`. Com `-- <pasta>` no fim, tira fotos.

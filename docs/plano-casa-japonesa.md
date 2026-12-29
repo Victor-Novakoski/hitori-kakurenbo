@@ -5,28 +5,48 @@ cômodos que trocam terminando no banho, onde fica a banheira do ritual.
 A casa aprovada e o estudo estão em [casa-japonesa.md](casa-japonesa.md).
 
 ## Onde parou (29/12/2026)
-**Leva 1 pronta; a próxima é a leva 2, numa sessão nova.** O jogo ainda usa a casa antiga.
-Suíte: 58 ok. Fotos do final principal e de 2007 comparadas com as de antes: iguais, fora a
-cabeça do boneco, que sempre tomba para um lado sorteado. Mudou só o som de alguns passos
-dela (rodada 1, xícara do cap. 5, final da troca), que agora seguem os caminhos da casa.
+**Levas 1 e 2 prontas; a próxima é a leva 3, numa sessão nova.** O jogo ainda abre na casa
+antiga; `--house=new` abre na japonesa. Suíte na antiga: 58 ok. Na nova já passam `places`,
+`core`, `c1_return` e `c2_your_turn` (faltam as fotos dos dois); o resto é das levas 3 e 4.
 
-Os lugares ficam em `PLACES`, em `tools/build_scenes.gd`. No desvio, +z sai do móvel para o
-cômodo. O teste `places` acusa nome pedido que não existe.
+**O que existe agora**
+- A planta fica em `tools/house_plan.gd`, em meio ken: `ROOMS`, `PLACES`, `WAYS` (por onde
+  ela anda) e `PASSES` (de onde ela vem e para onde vai diante de cada esconderijo). Os
+  modelos só desta casa saem de `tools/blender/house.py`.
+- `places --house=new` confere nomes, caminhos sem parede no meio, os seis esconderijos por
+  dentro e por fora, o boneco boiando no ofurô, cada passo dela na caça e na busca, e o robô
+  andando por todos os cômodos e pelo jardim. Leva 4 segundos.
+- `tools/photo.gd -- <pasta> dentro_KidsWardrobe rua planta --house=new`: de dentro do
+  esconderijo com ela passando, a rua de noite e de dia, e a planta de cima.
+- Pior quadro a 1080 linhas: 8,1 ms (sala de receber, com lanterna). Falta medir com as
+  cenas dos capítulos.
+- Quem joga só alcança um ponto ou esconderijo do próprio cômodo, ou de outro sem parede no
+  meio (`Game._is_behind_wall`).
 
-**O que não se ajusta só movendo o móvel:**
-- 2.4: `NEAR` e `WAY` em `tools/play/bot.gd` são posições fixas da casa antiga.
-- 2.5: em `night_2007/past.gd`, a parede da frente supõe a parede `OutS`, de 16,8 x 2,4 m.
-- 3.1: folhas do diário com desvio até um móvel vizinho ("convite" sai da TV, "cabana" do
-  balcão); `ROOM` em `diary/rest.gd`; o rangido "fora do banheiro" no cap. 2.
-- 3.2: na rodada 1, o boneco aparece "do outro lado do jardim".
-- 3.4: `RING`, em `changing_house.gd` e `c3_its_turn.gd`, ainda é da casa que muda antiga.
-- 3.5: `DOORWAYS` em `rounds/round_2.gd` depende de se ver a mesa.
+**Para a leva 3**
+- 3.1: a água do ofurô está mais alta: usar os lugares `tub_water` e `tub_rim`, que as duas
+  casas têm, no lugar dos desvios em altura. O `step` está na altura do chão da entrada: os
+  sapatos não levam mais os 6 cm. Folhas do diário com desvio até um móvel vizinho
+  ("convite" sai da TV, "cabana" do balcão); `ROOM` em `diary/rest.gd`; o rangido "fora do
+  banheiro" no cap. 2. Os testes `diary` e `c3` põem o jogador em posição fixa da antiga.
+- 3.2: na rodada 1, o boneco aparece "do outro lado do jardim", e um desvio de `door_kids`.
+- 3.4: `RING`, em `changing_house.gd` e `RING_CORNERS` em `tools/play/c3_its_turn.gd`, ainda
+  são da casa que muda antiga.
+- 3.5: `DOORWAYS` em `rounds/round_2.gd` depende de se ver a mesa. `Hunt._walk` tem tempo
+  fixo: na casa maior ela anda mais depressa. Ouvir e ajustar.
+
+**Para a leva 4**
 - 4.1: os passos da irmã até o banheiro vão em linha reta (usar `steps_between`), e as cenas
   precisam de espaço livre: 2,6 m diante da banheira, 3 m diante da mesa de costura.
+  `futon_hers` cai na frente do armário. Em `past.gd`, a sala da família já tem luz de teto
+  (não criar outra), e `lights_off()` precisa apagar também `Family`, `AltarRoom` e os dois
+  `Toilet`.
 - 4.2: caixas no quarto de hóspedes; os 3 passos até a porta, na cena dos desenhos; o lado
-  da luz por baixo das portas.
+  da luz por baixo das portas; a dica "falta o quarto das visitas". `door_kids_parents` agora
+  é a passagem das crianças para o altar.
 - 4.3: luzes de `unplayed.gd` em pontos fixos e o raio de 2,9 m em volta dela; o relógio
   supõe parede fina atrás; as câmeras do final da troca não podem cair dentro de parede.
+- A porta da frente, o quintal e o portão já existem na casa: `past.gd` só abre a porta.
 
 ## Ponto de partida, medido em 29/12/2026
 - Suíte atual: 57 ok, nenhuma falha, 35 segundos.
@@ -125,7 +145,7 @@ Depois da 1.1, as outras quatro andam em paralelo: não dividem arquivos.
 | 2.1 Planta em cômodos, móveis, luzes, lugares e folha em toda porta | `tools/house_plan.gd`, `tools/build_scenes.gd`, `scenes/`, `game.gd` | `run.gd places --house=new` |
 | 2.2 Porta de ripas, ofurô, varal menor | novo `tools/blender/house.py` | fotos |
 | 2.3 Esconderijos: entrar, espiar, vê-la passar | `tools/house_plan.gd`, `rounds/round.gd` | `run.gd places --house=new` e fotos de dentro |
-| 2.4 Ela anda por portas e cômodos; o robô também | `rounds/hunt.gd`, `rounds/search.gd`, `tools/play/bot.gd` | `tools/trial_walk.gd` adaptado |
+| 2.4 Ela anda por portas e cômodos; o robô também | `rounds/hunt.gd`, `rounds/search.gd`, `tools/play/bot.gd` | `run.gd places --house=new` e `tools/trial_walk.gd -- --house=new` |
 | 2.5 Vidro que abre para o jardim, beiral, frente e rua | `tools/house_plan.gd`, `endings/outside.gd`, `night_2007/past.gd` | fotos do jardim e da rua |
 
 **Leva 3. Capítulos 1 a 3 na casa nova**
