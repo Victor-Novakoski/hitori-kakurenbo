@@ -112,8 +112,8 @@ func walk(target: Vector3, stop := 0.2, limit := 14.0) -> bool:
 		if not Input.is_action_pressed("move_forward"):
 			key(KEY_W, true)
 		await tree.physics_frame
-		time += 1.0 / 60.0
-		until_look -= 1.0 / 60.0
+		time += Engine.time_scale / 60.0
+		until_look -= Engine.time_scale / 60.0
 		if until_look > 0.0:
 			continue
 		# Esbarrou num batente: um passo para o lado, como qualquer pessoa.
