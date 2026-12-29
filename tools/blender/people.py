@@ -25,7 +25,7 @@ from props import cloth, ring, shell, shoe  # noqa: E402
 
 TAU = math.tau
 PALETTE.update({
-    "Skin": ((1, 1, 1), .55, 0), "Nail": ((.50, .33, .27), .4, 0), "Scalp": ((.0045, .0035, .0035), .9, 0),
+    "Skin": ((1, 1, 1), .55, 0), "Fingernail": ((1, 1, 1), .4, 0), "Scalp": ((.0045, .0035, .0035), .9, 0),
     "Trousers": ((.035, .037, .045), 1, 0), "Eye": ((.30, .29, .27), .25, 0), "Iris": ((.030, .015, .008), .12, 0), "Pupil": ((.002, .002, .002), .08, 0),
     "Wool": ((.055, .065, .09), 1, 0),
 })
@@ -69,9 +69,9 @@ def limb(bm, points, step=.006, place=Matrix.Identity(4)):
     ritual.chain(bm, [*soft, points[-1]], step)
 
 
-def hand(bm, kit, wrist, way, back, side, size=1.0, curl=.25, spread=.06):
+def hand(bm, wrist, way, back, side, size=1.0, curl=.25, spread=.06):
     """Mão: way é o rumo dos dedos, back o das costas da mão; side 1 põe o polegar
-    em way x back. curl dobra os dedos para a palma."""
+    em way x back. curl dobra os dedos para a palma. Devolve os dedos, para as unhas."""
     way, back = Vector(way).normalized(), Vector(back)
     back = (back - way * back.dot(way)).normalized()
     across = way.cross(back) * side
@@ -82,7 +82,12 @@ def hand(bm, kit, wrist, way, back, side, size=1.0, curl=.25, spread=.06):
 
     def ball(a, w, b, r):
         return (*at(a, w, b), r * size)
-    tips = []
+    digits = []
+
+    def digit(points, up):
+        made = ritual.Digit(points, up, points[-1][3] * 1.50)
+        made.flesh(bm, .0016 * size)
+        digits.append(made)
     for a, r in ((.022, .0135), (.007, .0140), (-.009, .0135), (-.022, .0125)):
         limb(bm, [ball(a * .45, -.012, 0, .017), ball(a * .8, .035, .002, r * 1.02), ball(a, .076, .002, r)], .004)
     limb(bm, [ball(.012, .008, -.006, .016), ball(.026, .034, -.010, .0145)], .004)
@@ -94,13 +99,9 @@ def hand(bm, kit, wrist, way, back, side, size=1.0, curl=.25, spread=.06):
             angle = bend * more
             spot = spot + Vector((math.sin(fan), math.cos(angle), -math.sin(angle))) * length * part
             points.append(ball(*spot, r * thin))
-        limb(bm, points, .0025)
-        tips.append((Vector(points[-1][:3]), Vector(points[-1][:3]) - Vector(points[-2][:3]), r))
-    limb(bm, [ball(.024, .022, -.008, .0135), ball(.042, .046, -.013, .0115), ball(.050, .072, -.014 - .02 * curl, .0098), ball(.050, .092, -.015 - .04 * curl, .0078)], .003)
-    for tip, toward, r in tips:
-        toward.normalize()
-        up = (back - toward * back.dot(toward)).normalized()
-        ritual.nail_plate(kit, tip + up * r * size * .60 - toward * r * size * .55, toward, up, r * 1.45 * size, r * 1.5 * size)
+        digit(points, back)
+    digit([ball(.024, .022, -.008, .0135), ball(.042, .046, -.013, .0115), ball(.050, .072, -.014 - .02 * curl, .0098), ball(.050, .092, -.015 - .04 * curl, .0084)], back * .55 + across * .83)
+    return digits
 
 
 def paint(obj, materials, warm_spots=()):
@@ -114,6 +115,17 @@ def paint(obj, materials, warm_spots=()):
         tint.data[v.index].color = (*pale.lerp(red, max(0, min(1, warm))), 1)
     obj.data.color_attributes.active_color = tint
     obj.data.materials.append(materials["Skin"])
+
+
+def finish_hands(skin, digits, materials, shade):
+    """Vincos e unhas nas mãos já fundidas em [skin], tudo na mesma peça."""
+    ritual.detail(skin, digits)
+    plates = ritual.nails("Nails", skin, digits, materials, -.0006, shade)
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in (plates, skin):
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = skin
+    bpy.ops.object.join()
 
 
 # --- Cabelo ------------------------------------------------------------------------
@@ -293,6 +305,7 @@ def girl(name, materials, hair_look, arms, nod, place, legs, hang):
     """arms: (cotovelo, pulso, rumo dos dedos, costas da mão), direita e esquerda dela,
     nas medidas do tronco, com o quadril na origem. place leva o tronco ao lugar."""
     kit, bm, warm = Kit(3), bmesh.new(), []
+    fine, digits = bmesh.new(), []  # as mãos, numa malha mais miúda que a do corpo
     legs(kit, bm)
     before = len(kit.bm.verts)
     # Tronco: corpete justo e franzido leve na cintura.
@@ -308,7 +321,7 @@ def girl(name, materials, hair_look, arms, nod, place, legs, hang):
     for s, (elbow, wrist, way, back) in zip((-1, 1), arms):
         shoulder, elbow, wrist = Vector((s * .104, 0, .368)), Vector(elbow), Vector(wrist)
         limb(bm, [(*shoulder.lerp(elbow, .15), .027), (*shoulder.lerp(elbow, .55), .0255), (*shoulder.lerp(elbow, .92), .0215), (*elbow, .0215), (*elbow.lerp(wrist, .28), .0215), (*elbow.lerp(wrist, .7), .0170), (*wrist, .0135)], .006, place)
-        hand(bm, kit, place @ wrist, turn @ Vector(way), turn @ Vector(back), -s, .66, .30)
+        digits += hand(fine, place @ wrist, turn @ Vector(way), turn @ Vector(back), -s, .66, .30)
         warm += [(place @ elbow, .045, .45), (place @ (wrist + Vector(way).normalized() * .095), .040, .55)]
     limb(bm, [(0, .004, .36, .042), (0, .0, .42, .036), (0, -.004, .47, .037)], .006, place)
     head = place @ Matrix.Translation((0, -.006, .555)) @ Matrix.Rotation(nod, 4, "X")
@@ -317,8 +330,16 @@ def girl(name, materials, hair_look, arms, nod, place, legs, hang):
     blob(bm, (0, -.018, -.035), (.055, .058, .068))
     bm.verts.ensure_lookup_table()
     bmesh.ops.transform(bm, matrix=head, verts=bm.verts[start:])
-    skin = melt("Skin", bm, .0032, 3, 15000)
-    paint(skin, materials, warm)
+    skin = melt("Skin", bm, .0032, 3, 13000)
+    hands = melt("Hands", fine, .0013, 4, 10000)
+    for part in (skin, hands):
+        paint(part, materials, warm)
+    finish_hands(hands, digits, materials, 1)
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in (hands, skin):
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = skin
+    bpy.ops.object.join()
     # Um forro escuro fecha as frestas entre as mechas.
     start = len(kit.bm.verts)
     kit.loft("Scalp", [ring(rx, ry, z, 0, 7, 32, cy=cy) for z, rx, ry, cy in ((.092, .018, .020, 0), (.079, .042, .048, 0), (.050, .062, .072, 0), (.01, .070, .082, 0), (-.04, .067, .076, -.004), (-.080, .054, .058, -.008), (-.098, .036, .038, -.008))])
@@ -650,13 +671,13 @@ def neck_roll(kit):
 
 
 def person(name, materials, hair_look, arms, hands, extra, low, wide):
-    kit, bm, warm = Kit(5), bmesh.new(), []
+    kit, bm, warm, digits = Kit(5), bmesh.new(), [], []
     for (_, elbow, wrist), (way, back, side, curl) in zip(arms, hands):
         elbow, wrist = Vector(elbow), Vector(wrist)
         limb(bm, [(*elbow.lerp(wrist, .75), .024), (*wrist, .0195), (*(wrist + (wrist - elbow).normalized() * .012), .018)], .006)
-        hand(bm, kit, wrist + (wrist - elbow).normalized() * .020, way, back, side, .98, curl)
+        digits += hand(bm, wrist + (wrist - elbow).normalized() * .020, way, back, side, .98, curl)
         warm.append((wrist + Vector(way).normalized() * .15, .06, .5))
-    skin = melt("Skin", bm, .0030, 3, 12000)
+    skin = melt("Skin", bm, .0015, 5, 20000)
     paint(skin, materials, warm)
     bm = bmesh.new()
     ears(bm)
@@ -667,6 +688,7 @@ def person(name, materials, hair_look, arms, hands, extra, low, wide):
     for part in (skin, sides, front):
         for dot in part.data.color_attributes["Tint"].data:
             dot.color = (*(c * .68 for c in dot.color[:3]), 1)
+    finish_hands(skin, digits, materials, .56)
     hairs, roll = Kit(6), Kit(7)
     brows(hairs, front, wide)
     cuffs(kit, arms)
@@ -754,7 +776,7 @@ def photograph(name, pieces, folder):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials = make_materials()
-    ritual.tint_skin(materials["Skin"])
+    ritual.tint_skin(materials)
     look = doll.hair_material()
     only = ARGS[1:]
     for build in (sister_kneel, sister_stand, sister_hand, sister_wall, you, you_hiding):
