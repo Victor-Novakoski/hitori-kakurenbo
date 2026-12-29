@@ -184,8 +184,8 @@ func _make_places() -> void:
 		root.rooms.append([_area(ROOMS[room][0]), room])
 		root.wings.append([_area(ROOMS[room][0]), ROOMS[room][2]])
 	# A água e a borda da banheira, para as mãos e o rosto no lugar certo.
-	_mark(group, "tub_water", _spot("tub") + Vector3.UP * 0.335, _yaw("tub"))
-	_mark(group, "tub_rim", _spot("tub", Vector3(0.0, 0.43, 0.45)), _yaw("tub"))
+	_mark(group, "tub_water", _spot("tub") + Vector3.UP * 0.405, _yaw("tub"))
+	_mark(group, "tub_rim", _spot("tub", Vector3(0.0, 0.5, 0.44)), _yaw("tub"))
 	root.garden = _area(Rect2(0, 5.8, 12, 6.5))
 	root.floors.append([_area(Rect2(-9, 5, 32, 9)), StepSounds.Floor.EARTH])
 	root.bounds = _area(Rect2(-2, -6, 16, 18.5))
@@ -454,21 +454,20 @@ func _store() -> void:
 
 
 func _bath() -> void:
-	var tub := _model("Tub", "ofuro", _spot("tub"), _yaw("tub"))
-	tub.scale = Vector3(0.72, 1.0, 0.72)
-	_turned("TubFront", "tub", Vector3(0.0, 0.215, 0.45), Vector3(1.26, 0.43, 0.08))
-	_turned("TubSide", "tub", Vector3(0.6, 0.215, 0.0), Vector3(0.08, 0.43, 0.96))
+	_model("Tub", "ofuro_deep", _spot("tub"), _yaw("tub"))
+	_turned("TubFront", "tub", Vector3(0.0, 0.25, 0.44), Vector3(1.26, 0.5, 0.08))
+	_turned("TubSide", "tub", Vector3(0.59, 0.25, 0.0), Vector3(0.08, 0.5, 0.96))
 	var water := StandardMaterial3D.new()
 	water.albedo_color = Color(0.02, 0.03, 0.035)
 	water.roughness = 0.05
-	_box(_spot("tub", Vector3(0.0, 0.335, 0.0)), Vector3(0.89, 0.02, 1.18), water, false).name = "TubWater"
-	_model("Knife", "knife", _spot("tub", Vector3(0.18, 0.434, 0.45)))
+	_box(_spot("tub", Vector3(0.0, 0.395, 0.0)), Vector3(0.85, 0.02, 1.15), water, false).name = "TubWater"
+	_model("Knife", "knife", _spot("tub", Vector3(0.18, 0.504, 0.44)))
 	_box(_at(9.4, -2.6, 0.13), Vector3(0.28, 0.26, 0.2), _wood, false)
 	_model("WasherModel", "washer", _at(10.45, -0.5), -PI / 2.0)
 	_solid("Washer", _at(10.45, -0.5, 0.4), Vector3(0.52, 0.8, 0.52))
 	_model("WashtubModel", "washtub", _spot("washtub"), _yaw("washtub"))
 	_solid("Washtub", _spot("washtub", Vector3(0.0, 0.11, 0.0)), Vector3(0.5, 0.22, 0.5))
-	_hideout("TubSpot", _spot("tub", Vector3(0.03, 0.9, 0.0)), PI / 2.0, _at(8.62, -2.1), _spot("tub", Vector3(0.0, 0.3, 0.1)))
+	_hideout("TubSpot", _spot("tub", Vector3(0.03, 0.93, 0.0)), PI / 2.0, _at(8.62, -2.1), _spot("tub", Vector3(0.0, 0.3, 0.1)))
 
 
 ## Quase vazia. Tokonoma com rolo e vaso, e as prateleiras ao lado.
@@ -524,8 +523,7 @@ func _laundry() -> void:
 	_wardrobe("LaundryWardrobe", "laundry_wardrobe")
 	_model("BasketModel", "laundry_basket", _at(12.4, 0.36))
 	_solid("Basket", _at(12.4, 0.36, 0.15), Vector3(0.44, 0.3, 0.44))
-	var line := _model("Clothesline", "clothesline", _spot("clothesline"), _yaw("clothesline"))
-	line.scale = Vector3(0.43, 1.0, 0.43)
+	_model("Clothesline", "clothesline_small", _spot("clothesline"), _yaw("clothesline"))
 
 
 ## Os dois sanitários, com os chinelos só deles.
