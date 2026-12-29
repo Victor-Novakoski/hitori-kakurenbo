@@ -14,6 +14,10 @@ cena de teste saíram. Quem salvou na casa antiga continua de onde estava. Está
 dela nas rodadas 2 e 3 (`FASTEST` em `hunt.gd`), se as oito portas cansam, e se "banheiro" é
 mesmo o banho, com a banheira do ritual.
 
+**O retorno dele está todo junto (29/12/2026, à noite):** motivo da volta, mãos e unhas, rua
+nova, passos gravados, jardim com vizinhos e sons da noite. Suíte: 68 ok. Jardim com a rua
+nova: até 6,5 ms por quadro. De fora, só a `feat/tres-bonecas`: modelos que nenhuma cena usa.
+
 **Conferido na leva 5**
 - Suíte (`tools/play/all.sh`): 67 ok. `rooms` com 30 sementes, sem falha.
 - Salvamento da casa antiga: `run.gd continue:casa_antiga`, com um arquivo gerado nela
