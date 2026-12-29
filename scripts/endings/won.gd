@@ -10,8 +10,10 @@ const Sounds := preload("res://scripts/sound/endings.gd")
 const PHRASE := "eu venci"
 ## As posições daqui são medidas na banheira (_tub): +x corre pela borda, -z vai para dentro.
 const STAND := Vector3(0.03, 0.02, 1.01)
-## A borda da banheira, por onde passa a linha do que se escreve.
-const RIM := Vector3(0.0, 0.4312, 0.642)
+## Da marca "tub_rim" até a linha do que se escreve.
+const ABOVE_RIM := Vector3(0.0, 0.0012, 0.012)
+## O ofurô é mais estreito: as três frases encolhem para caber na borda.
+const NARROW := 0.85
 ## Onde cada frase começa ao longo da borda.
 const STARTS: Array[float] = [-0.62, -0.15, 0.32]
 const SIZE := 0.047
@@ -33,6 +35,9 @@ var _listening := false
 var _writing := false
 var _drip := true
 var _lamp := SpotLight3D.new()
+## A borda da banheira, no referencial dela.
+var _rim := Vector3.ZERO
+var _scale := 1.0
 
 
 func play() -> void:
@@ -45,6 +50,8 @@ func play() -> void:
 	_tub.position = game.house.at("tub")
 	_tub.rotation.y = game.house.facing("tub")
 	add_child(_tub)
+	_rim = _tub.to_local(game.house.at("tub_rim")) + ABOVE_RIM
+	_scale = 1.0 if game.house.rooms.is_empty() else NARROW
 	_light_the_rim()
 	_hint = game.get_node("Ui/Hint").duplicate()
 	game.ui.add_child(_hint)
@@ -100,7 +107,7 @@ func _light_the_rim() -> void:
 	_lamp.shadow_enabled = true
 	_tub.add_child(_lamp)
 	_lamp.position = Vector3(0.48, 1.55, 1.28)
-	_lamp.look_at(_tub.to_global(Vector3(-0.02, 0.4, 0.38)))
+	_lamp.look_at(_tub.to_global(_rim + Vector3(-0.02, -0.0312, -0.262)))
 
 
 func _throw_the_cup() -> void:
@@ -194,8 +201,8 @@ func _third() -> void:
 	game.step = "letra_dela"
 	var hers := _new_line(2, "")
 	# Ao lado da sua mão, que ficou onde estava.
-	hers.position.x += 0.165
-	hers.scale = Vector3.ONE * SIZE * 1.15
+	hers.position.x += 0.165 * _scale
+	hers.scale = Vector3.ONE * SIZE * 1.15 * _scale
 	await hers.write_to(hers.count(), 1.45)
 	await game.wait(1.0)
 	game.say("[font_size=24]eu venci[/font_size]")
@@ -242,7 +249,10 @@ func _ripple() -> void:
 		ring.material_override = shine
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_tub.add_child(ring)
-		ring.position = Vector3(at.x, 0.347, at.z)
+		ring.position = Vector3(at.x, _tub.to_local(game.house.at("tub_water")).y + 0.012, at.z)
+		# No ofurô, os anéis não passam das tábuas.
+		if not game.house.rooms.is_empty():
+			ring.position = Vector3(clampf(at.x, -0.2, 0.2), ring.position.y, clampf(at.z, -0.08, 0.08))
 		ring.scale = Vector3(0.05, 0.05, 0.05)
 		var tween := create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 		tween.tween_property(ring, "scale", Vector3(0.30, 0.05, 0.30), 3.4)
@@ -282,13 +292,13 @@ func _new_line(turn: int, text: String) -> Handwriting:
 	var line := Handwriting.new()
 	_tub.add_child(line)
 	line.compose(text, HERS if text.is_empty() else YOURS)
-	line.basis = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * SIZE)
-	line.position = RIM + Vector3(STARTS[turn], 0.0, 0.0)
+	line.basis = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP) * Basis.from_scale(Vector3.ONE * SIZE * _scale)
+	line.position = _rim + Vector3(STARTS[turn] * _scale, 0.0, 0.0)
 	return line
 
 
 func _middle(turn: int) -> Vector3:
-	return Vector3(STARTS[turn] + 0.2, RIM.y, RIM.z - 0.09)
+	return Vector3((STARTS[turn] + 0.2) * _scale, _rim.y, _rim.z - 0.09)
 
 
 ## O corpo anda e a cabeça já aponta para onde ele vai parar.
