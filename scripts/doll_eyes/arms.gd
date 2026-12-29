@@ -39,6 +39,9 @@ func _ready() -> void:
 		arm.layers = 1 | OWN_LAYER
 		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var cloth: StandardMaterial3D = arm.mesh.surface_get_material(0).duplicate()
+		# Perto de parede ou de lençol, a mão não entra neles.
+		cloth.use_z_clip_scale = true
+		cloth.z_clip_scale = 0.3
 		arm.set_surface_override_material(0, cloth)
 		_cloth.append(cloth)
 		_arms.append(arm)
