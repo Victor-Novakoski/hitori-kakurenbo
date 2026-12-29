@@ -93,14 +93,14 @@ func _close_eyes_and_count(numbers: int) -> void:
 	game.clear_thought()
 	game.close_eyes()
 	_choose_place()
-	var from := game.player.global_position
+	var steps := game.house.steps_between(game.player.global_position, _front(place), numbers * 2)
 	for i in numbers:
 		game.show_center("[E] contar" if i == 0 else "")
 		await game.interacted
 		game.show_center(Game.COUNT_WORDS[i])
-		game.footstep(from.lerp(_front(place), (i + 0.6) / numbers) + Vector3.UP * 0.1, 1.0)
+		game.footstep(steps[i * 2] + Vector3.UP * 0.1, 1.0)
 		await game.wait(0.35)
-		game.footstep(from.lerp(_front(place), (i + 1.0) / numbers) + Vector3.UP * 0.1, 1.0)
+		game.footstep(steps[i * 2 + 1] + Vector3.UP * 0.1, 1.0)
 		await game.wait(0.4)
 	game.show_center("")
 	await game.wait(1.0)
@@ -114,12 +114,14 @@ func _go_hide() -> void:
 		var from := radar.source if radar.source.is_finite() else game.player.global_position
 		_choose_place()
 		game.step = "se_escondendo"
+		var path := game.house.way(from, _front(place))
+		var length := ChangingHouse.length_of(path)
 		var time := 0.0
 		game.say(NOT_YET)
 		while time < 6.0:
 			if time > 3.0:
 				game.say("")
-			radar.source = from.lerp(_front(place), time / 6.0)
+			radar.source = ChangingHouse.along(path, length * time / 6.0)
 			time += get_process_delta_time()
 			await game.next_frame()
 		await game.wait(randf_range(1.0, 3.0))
@@ -194,12 +196,16 @@ func _runs_past() -> void:
 	await game.wait(1.0)
 
 
+## Os passos vão de [param from] até as costas do jogador, e dali para longe.
 func _run_from(from: Vector3, count: int) -> void:
-	var past := game.player.global_position + game.player.global_basis.z * 1.3
-	var out := past + from.direction_to(past) * 4.0
+	var back := game.player.global_basis.z
+	var past := game.player.global_position + back * minf(1.3, maxf(clear_distance(back) - 0.2, 0.0))
+	var path := game.house.way(from, past)
+	var length := ChangingHouse.length_of(path)
+	var out := game.house.way_away(game.player.global_position, past)
 	for i in count:
 		var t := float(i + 1) / count
-		radar.source = from.lerp(past, minf(t * 2.0, 1.0)).lerp(out, maxf(t * 2.0 - 1.0, 0.0))
+		radar.source = ChangingHouse.along(path, length * t * 2.0) if t <= 0.5 else ChangingHouse.along(out, 4.0 * (t * 2.0 - 1.0))
 		game.footstep(radar.source + Vector3.UP * 0.1, 1.0)
 		await game.wait(0.27)
 
@@ -367,6 +373,9 @@ func _show_steps() -> void:
 		return
 	var across := out.cross(Vector3.UP)
 	for i in 5:
+		# Num cômodo apertado, a trilha para na parede.
+		if game.house.room_at(end + out * (0.27 * i - 0.4)) != game.house.room_at(end):
+			break
 		var foot: Node3D = (load("res://assets/furniture/wet_foot_%s.glb" % ("right" if i % 2 == 0 else "left")) as PackedScene).instantiate()
 		add_child(foot)
 		foot.global_position = end + out * (0.27 * i - 0.55) + across * (0.07 if i % 2 == 0 else -0.07)

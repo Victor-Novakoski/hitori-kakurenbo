@@ -53,7 +53,7 @@ func begin() -> void:
 	water.game = game
 	add_child(radar)
 	add_child(water)
-	at = far_point()
+	at = game.house.far_from(game.player.global_position)
 	_omens.shuffle()
 	var places := open_places()
 	haunt = places.pick_random()
@@ -96,16 +96,25 @@ func search(moves: int, meets_her: bool) -> void:
 ## Ela se afasta do jogador, sem pressa, por [param seconds].
 func stay_far(seconds: float) -> void:
 	var time := 0.0
+	var path: Array[Vector3] = []
+	var gone := 0.0
+	var until_new_way := 0.0
 	while time < seconds:
 		var delta := get_process_delta_time()
-		at = at.move_toward(far_point(), 1.6 * delta)
+		until_new_way -= delta
+		if until_new_way <= 0.0:
+			until_new_way = 0.5
+			path = game.house.way_away(game.player.global_position, at)
+			gone = 0.0
+		gone += 1.6 * delta
+		at = ChangingHouse.along(path, gone)
 		time += delta
 		await game.next_frame()
 
 
-## O canto da varanda mais longe do jogador.
+## O lugar mais longe do jogador a que ela chega sem passar por ele.
 func far_point() -> Vector3:
-	return game.house.far_from(game.player.global_position)
+	return game.house.way_away(game.player.global_position, at)[-1]
 
 
 ## Os esconderijos que ainda aceitam alguém.
@@ -296,8 +305,8 @@ func _driven_off() -> void:
 	game.doll.vanish()
 	game.set_mood(Game.Mood.DARK)
 	at = game.house.on_way(at)
-	for i in 5:
-		game.footstep(at.lerp(far_point(), i / 5.0))
+	for point in game.house.steps_between(at, far_point(), 5):
+		game.footstep(point)
 		await game.wait(0.26)
 	at = far_point()
 	await game.wait(1.6)
@@ -389,7 +398,7 @@ func _seal_after_leaving(spot: Marker3D) -> void:
 
 # --- Andar ------------------------------------------------------------------
 
-## Ela anda pela varanda até [param target] em [param seconds], ou só
+## Ela anda pela casa até [param target] em [param seconds], ou só
 ## [param part] do caminho. Só o som.
 func _walk(target: Vector3, seconds: float, part := 1.0) -> void:
 	var path := game.house.way(at, target)

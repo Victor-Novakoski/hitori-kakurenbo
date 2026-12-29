@@ -51,6 +51,8 @@ func _check_new_house() -> void:
 		check(hit.is_empty(), "de %s ao caminho bate em %s" % [room[1], hit])
 	_check_tub()
 	await _check_hideouts(body)
+	await _check_her_ways()
+	await _walk_everywhere()
 
 
 ## Em cada esconderijo: alcança-se do cômodo dele e não do vizinho, e de dentro ela
@@ -98,6 +100,64 @@ func _check_tub() -> void:
 		check(game.doll.is_seen(), "a borda do ofurô esconde o boneco de quem está a %.2f m" % away)
 	game.doll.vanish()
 	camera.global_transform = before
+
+
+## Quem joga chega a todo cômodo, a todo esconderijo e onde se usa cada ponto.
+func _walk_everywhere() -> void:
+	var goals: Array[Vector3] = []
+	for room: Array in game.house.rooms:
+		goals.append(game.house.at(room[1]))
+	for spot in game.hideouts.get_children():
+		goals.append(spot.get_node("Front").global_position)
+	for id: String in NEAR:
+		goals.append(near(id))
+	for goal in goals:
+		if not await route(goal):
+			check(false, "o robô não chegou a " + _plan(goal))
+			game.player.place_at(goal, 0.0)
+
+
+## Longe da vista, ela também anda por portas: nenhum passo da caça nem da busca
+## atravessa parede.
+func _check_her_ways() -> void:
+	var hunt := game.make_part("res://scripts/rounds/round_2.gd") as Hunt
+	hunt.begin()
+	var search := hunt.game.make_part("res://scripts/rounds/search.gd") as Search
+	search.radar = hunt.radar
+	search.water = hunt.water
+	for room: String in ["study", "kids_room", "store", "guest_room"]:
+		game.player.place_at(game.house.at(room), 0.0)
+		await _watch(hunt.stay_far.bind(8.0), hunt.radar, "stay_far com o jogador em " + room)
+		await _watch(hunt._walk.bind(hunt._arrival(hunt.haunt), 4.0), hunt.radar, "a vinda até " + hunt.haunt.name)
+		await _watch(hunt._driven_off, hunt.radar, "a fuga do sal")
+		await _watch(search._go_hide, hunt.radar, "a troca de esconderijo")
+		await _watch(search._run_from.bind(search._front(search.place), 7), hunt.radar, "a corrida")
+	hunt._told_old_place = true
+	game.drop_part(search)
+	game.drop_part(hunt)
+	game.say("")
+	game.clear_thought()
+
+
+## Joga [param action] e confere cada passo que ela dá, pela TV.
+func _watch(action: Callable, radar: Radar, what: String) -> void:
+	var state := {"done": false}
+	var run := func() -> void:
+		await action.call()
+		state.done = true
+	run.call()
+	var last := radar.source
+	while not state.done:
+		await tree.process_frame
+		var now := radar.source
+		# De um salto a outro ela já não está ali: só o que é andado conta.
+		if last.is_finite() and now.is_finite() and last.distance_to(now) < 1.0:
+			var query := PhysicsRayQueryParameters3D.create(last + Vector3.UP * 1.1, now + Vector3.UP * 1.1, 1, [game.player.get_rid()])
+			var hit := game.get_world_3d().direct_space_state.intersect_ray(query)
+			if last.distance_to(now) > 0.001 and not hit.is_empty():
+				check(false, "%s atravessa %s em %s" % [what, game.house.get_path_to(hit.collider), _plan(now)])
+				return
+		last = now
 
 
 ## O que a casa nova tem de outro jeito: paredes, vigas, vidros e o anel.

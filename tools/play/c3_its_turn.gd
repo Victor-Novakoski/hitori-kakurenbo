@@ -56,7 +56,7 @@ func play() -> void:
 		await secs(0.3)
 	check(not game.player.is_hidden and game.player.can_walk and game.player.can_look, "anda e olha no fim")
 	await check_light("fim das rodadas")
-	await route(NEAR.pc)
+	await route(near("pc"))
 
 
 ## Vigia: fora do armário e dos vultos, ela nunca muda de pose à vista. E fotografa

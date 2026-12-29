@@ -3,14 +3,16 @@
 ## cena e escolhe os ramos é tools/play/run.gd.
 extends RefCounted
 
-## Onde parar para usar um ponto. Quem não está aqui é achado por _stand_near().
+## Onde parar para usar um ponto: [lugar da casa, desvio]. Quem não está aqui é achado por
+## _stand_near(). Ver near().
 const NEAR := {
-	"pc": Vector3(-7, 0, 6.9), "boneco": Vector3(-7.2, 0, -2.7), "costura": Vector3(-7.2, 0, -3.1),
-	"arroz": Vector3(2.0, 0, -7.2), "linha": Vector3(5.0, 0, -3.2), "banheira": Vector3(6.6, 0, -7.2),
-	"furar": Vector3(6.6, 0, -7.2), "tv": Vector3(-2.6, 0, -7.1), "porta": Vector3(-2.6, 0, 7.1),
-	"relogio": Vector3(-1.0, 0, -5.6),
+	"pc": ["computer", Vector3(0, 0, 1.05)], "boneco": ["sewing", Vector3(-0.5, 0, 0.75)], "costura": ["sewing", Vector3(-0.1, 0, 0.75)],
+	"arroz": ["counter", Vector3(-0.7, 0, 0.78)], "linha": ["kids_desk", Vector3(0, 0, 0.75)], "banheira": ["tub", Vector3(0.18, 0, 1.03)],
+	"furar": ["tub", Vector3(0.18, 0, 1.03)], "tv": ["tv", Vector3(-0.57, 0, 0.86)], "porta": ["front_door", Vector3(0, 0, 1.17)],
+	"relogio": ["wall_clock", Vector3(0, 0, 0.885)],
 }
-## Pontos de passagem de um lado da casa; o outro é espelhado.
+## Pontos de passagem de um lado da casa antiga; o outro é espelhado. Na japonesa, o robô
+## anda pelos caminhos dela, de porta em porta.
 const WAY := [
 	[6.3, -2.2], [6.3, 2.2], [2.2, -6.1], [2.2, 6.1], [6.1, -6.1], [6.1, 6.1], [3.6, -3.6], [3.6, 3.6],
 	[3.6, -2.2], [3.6, 2.2], [2.2, -3.6], [2.2, 3.6], [4.9, -2.2], [4.9, 2.2], [2.2, -4.9], [2.2, 4.9],
@@ -109,10 +111,17 @@ func walk(target: Vector3, stop := 0.2, limit := 14.0) -> bool:
 	return arrived
 
 
+## Onde parar para usar o ponto [param id], que está em NEAR.
+func near(id: String) -> Vector3:
+	return game.house.at(NEAR[id][0], NEAR[id][1])
+
+
 ## Anda desviando de paredes e móveis.
 func route(target: Vector3, stop := 0.25) -> bool:
 	var points: Array[Vector3] = []
-	for side: float in [-1.0, 1.0]:
+	if not game.house.rooms.is_empty():
+		points.assign(game.house.way_points)
+	for side: float in [-1.0, 1.0] if points.is_empty() else []:
 		for point: Array in WAY:
 			points.append(Vector3(side * point[0], 0.0, point[1]))
 		points.append(Vector3(0.0, 0.0, side * 3.6))
@@ -148,7 +157,7 @@ func aim(target: Vector3) -> void:
 func use(id: String, held := 0.07) -> void:
 	await until(func() -> bool: return not game.find_spot(id).is_empty(), 10.0, "ponto " + id)
 	var spot := game.find_spot(id)
-	if spot.is_empty() or not await route(NEAR.get(id, _stand_near(spot.at))):
+	if spot.is_empty() or not await route(near(id) if id in NEAR else _stand_near(spot.at)):
 		return
 	await aim(spot.at)
 	check(game.spot_in_reach().get("id", "nada") == id, "mirou %s e achou %s" % [id, game.spot_in_reach().get("id", "nada")])
@@ -208,8 +217,16 @@ func check_light(where: String) -> void:
 
 
 func _is_clear(from: Vector3, to: Vector3) -> bool:
-	from.y = 0.3
-	to.y = 0.3
+	# Na casa japonesa há degrau e tina baixos.
+	for height: float in [0.3] if game.house.rooms.is_empty() else [0.3, 0.08]:
+		if not _is_clear_at(from, to, height):
+			return false
+	return true
+
+
+func _is_clear_at(from: Vector3, to: Vector3, height: float) -> bool:
+	from.y = height
+	to.y = height
 	if from.distance_to(to) < 0.05:
 		return true
 	var side := (to - from).normalized().cross(Vector3.UP) * 0.25
@@ -235,6 +252,10 @@ func _stand_near(at: Vector3) -> Vector3:
 			var spot := at + Vector3(distance, 0.0, 0.0).rotated(Vector3.UP, i * TAU / 16.0)
 			spot.y = 0.82
 			query.transform.origin = spot
+			# Do outro lado da parede não serve.
+			var room := game.house.room_at(at)
+			if room != "" and game.house.room_at(spot) != room:
+				continue
 			if game.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
 				return Vector3(spot.x, 0.0, spot.z)
 	return Vector3(at.x, 0.0, at.z)

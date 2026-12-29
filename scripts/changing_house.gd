@@ -38,6 +38,7 @@ var corridors := 0
 var _side := -1
 var _direction := 1
 var _props: Array[Node3D] = []
+var _graph: AStar3D
 
 @onready var _maze: Node3D = $Maze
 @onready var _places: Node3D = $Places
@@ -237,17 +238,60 @@ func far_from(point: Vector3) -> Vector3:
 	return best
 
 
+## O caminho de [param from] até o ponto mais longe de [param point] a que se chega sem
+## passar perto dele. Na casa antiga, em linha reta, pelo jardim.
+func way_away(point: Vector3, from: Vector3) -> Array[Vector3]:
+	if rooms.is_empty():
+		return [from, far_from(point)]
+	var flat := Vector3(point.x, 0.0, point.z)
+	var start := _nearest_link(from)
+	var margin := minf(flat.distance_to(start[0]), 3.0) - 0.1
+	var is_safe := func(a: Vector3, b: Vector3) -> bool:
+		return Geometry3D.get_closest_point_to_segment(flat, a, b).distance_to(flat) >= margin
+	# Ponto alcançado -> o anterior.
+	var before := {}
+	var open: Array[int] = []
+	for end: int in [start[1], start[2]]:
+		if is_safe.call(start[0], way_points[end]):
+			before[end] = -1
+			open.append(end)
+	var best := -1
+	var farthest := flat.distance_to(start[0])
+	while not open.is_empty():
+		var here: int = open.pop_front()
+		if way_points[here].distance_to(flat) > farthest:
+			farthest = way_points[here].distance_to(flat)
+			best = here
+		for next in _way_graph().get_point_connections(here):
+			if next not in before and is_safe.call(way_points[here], way_points[next]):
+				before[next] = here
+				open.append(next)
+	var path: Array[Vector3] = []
+	while best != -1:
+		path.push_front(way_points[best])
+		best = before[best]
+	path.push_front(start[0])
+	path.push_front(from)
+	return path
+
+
+func _way_graph() -> AStar3D:
+	if _graph == null:
+		_graph = AStar3D.new()
+		for i in way_points.size():
+			_graph.add_point(i, way_points[i])
+		for i in range(0, way_links.size(), 2):
+			_graph.connect_points(way_links[i], way_links[i + 1])
+	return _graph
+
+
 ## Por onde se anda de um ponto a outro, do primeiro ao último.
 func way(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var enter := _nearest_link(from)
 	var leave := _nearest_link(to)
 	var middle: Array[Vector3] = []
 	if enter[1] != leave[1] or enter[2] != leave[2]:
-		var graph := AStar3D.new()
-		for i in way_points.size():
-			graph.add_point(i, way_points[i])
-		for i in range(0, way_links.size(), 2):
-			graph.connect_points(way_links[i], way_links[i + 1])
+		var graph := _way_graph()
 		var shortest := INF
 		for start: int in [enter[1], enter[2]]:
 			for end: int in [leave[1], leave[2]]:

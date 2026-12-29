@@ -95,7 +95,7 @@ func _cup() -> void:
 
 func _win() -> void:
 	await _cup()
-	await route(NEAR.banheira)
+	await route(near("banheira"))
 	await aim(game.house.at("tub", Vector3(0.08, 0.5, 0.13)))
 	await shot("banheira")
 	key(KEY_Q, true)

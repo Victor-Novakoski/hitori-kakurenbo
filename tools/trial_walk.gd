@@ -1,6 +1,7 @@
 ## Casa de teste: entra em todo cômodo, por mais de um caminho, andando como quem joga.
 ## Com uma pasta no fim e janela, só tira fotos: claras, escuras e a planta de cima.
-## Uso: godot --headless --path . --script tools/trial_walk.gd
+## Com --house=new, os mesmos caminhos no jogo de verdade, e não na casa de teste.
+## Uso: godot --headless --path . --script tools/trial_walk.gd [-- --house=new]
 ##      godot --path . --audio-driver Dummy --script tools/trial_walk.gd -- <pasta>
 extends SceneTree
 
@@ -53,7 +54,8 @@ var failures := 0
 func _initialize() -> void:
 	Settings.path = OS.get_user_data_dir() + "/settings_trial_test.cfg"
 	seed(1)
-	change_scene_to_file("res://scenes/trial_house.tscn")
+	Memory.path = OS.get_user_data_dir() + "/memory_trial_test.json"
+	change_scene_to_file("res://scenes/game.tscn" if _in_game() else "res://scenes/trial_house.tscn")
 	_run()
 
 
@@ -63,12 +65,18 @@ func _run() -> void:
 	house = current_scene
 	await create_timer(1.0).timeout
 	var args := OS.get_cmdline_user_args()
-	if args.is_empty():
+	if _in_game():
+		await _walk()
+	elif args.is_empty():
 		await _walk()
 	else:
 		await _photograph(args[0])
 	print("falhas: ", failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _in_game() -> bool:
+	return "--house=new" in OS.get_cmdline_user_args()
 
 
 func _walk() -> void:
