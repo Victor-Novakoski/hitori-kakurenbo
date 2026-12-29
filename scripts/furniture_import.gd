@@ -5,7 +5,7 @@ extends EditorScenePostImport
 
 ## Rasteiros demais para a sombra aparecer; sem ela, o quadro fica mais leve. A do telhado
 ## é a do forro do beiral, em tools/house_plan.gd.
-const NO_SHADOW: Array[String] = ["garden", "wall_drawings", "calendar", "house_roof"]
+const NO_SHADOW: Array[String] = ["garden", "wall_drawings", "calendar", "house_roof", "yard_base", "yard_plants", "yard_beyond"]
 const SURFACE := preload("res://shaders/surface.gdshader")
 # nome: [cor, aspereza, tipo de superfície]
 const LOOKS := {
@@ -28,6 +28,9 @@ const LOOKS := {
 	"Leather": [Color(0.11, 0.075, 0.055), 0.5, 7],
 	"Cardboard": [Color(0.4, 0.29, 0.18), 0.95, 7],
 	"Wicker": [Color(0.4, 0.28, 0.15), 0.8, 1],
+	"Foliage": [Color(0.075, 0.11, 0.06), 1.0, 5],
+	"DeadLeaf": [Color(0.24, 0.13, 0.065), 1.0, 6],
+	"OldWall": [Color(0.2, 0.18, 0.15), 1.0, 7],
 	"Tile": [Color(0.4, 0.48, 0.48), 0.3, 4],
 	"Ceramic": [Color(0.5, 0.52, 0.52), 0.3, 7],
 	"BookBlue": [Color(0.09, 0.13, 0.2), 0.8, 7],

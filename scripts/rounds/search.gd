@@ -392,7 +392,7 @@ func _show_steps() -> void:
 		var foot: Node3D = (load("res://assets/furniture/wet_foot_%s.glb" % ("right" if i % 2 == 0 else "left")) as PackedScene).instantiate()
 		add_child(foot)
 		foot.global_position = end + out * (0.27 * i - 0.55) + across * (0.07 if i % 2 == 0 else -0.07)
-		foot.global_position.y = 0.006
+		foot.global_position.y = game.house.ground_under(foot.global_position) + 0.006
 		foot.rotation.y = atan2(-out.x, -out.z) + randf_range(-0.1, 0.1)
 		_steps.append(foot)
 	_forget_steps(end)

@@ -238,7 +238,7 @@ func _leave_steps(spot: Marker3D, front: Vector3) -> void:
 	var across := inward.cross(Vector3.UP)
 	for side: float in [-1.0, 1.0]:
 		var place := front + inward * 0.45 + across * 0.07 * side
-		place.y = 0.005
+		place.y = game.house.ground_under(place) + 0.005
 		game.house.put_model("wet_foot_right" if side > 0.0 else "wet_foot_left", place, atan2(inward.x, inward.z))
 
 

@@ -1,7 +1,7 @@
 ## Fotografa cômodos de dentro do jogo e mede o tempo de quadro na placa.
 ## Uso: godot --path . --disable-vsync --audio-driver Dummy --script tools/photo.gd -- <pasta> [vista ...]
 ## Sem vistas, fotografa todas as de VIEWS. "planta" é de cima e tira o forro (peça por último).
-## Cenas montadas, uma por vez: pegadas, reflexo e reflexo_trocado. Para medir, abra uma cópia só de cada vez.
+## Cenas montadas, uma por vez: pegadas, pegadas_jardim, reflexo e reflexo_trocado. Para medir, abra uma cópia só de cada vez.
 ## "dentro_KidsWardrobe" é de dentro do esconderijo, com ela passando.
 ## "rua" abre a porta da frente e fotografa a saída, de noite e ao amanhecer.
 ## "nome:ritual" usa a luz de depois da contagem, com lanterna.
@@ -31,6 +31,9 @@ const VIEWS := {
 	"varanda_jardim": [[5.5, 4.3, 1.45], [5.2, 9.0, 0.0]],
 	"jardim": [[7.0, 11.5, 0.9], [4.5, 4.0, 1.0]],
 	"jardim_casa": [[1.5, 12.8, 0.9], [7.0, 3.0, 1.3]],
+	"jardim_oeste": [[-6.5, 11.6, 1.0], [3.0, 3.0, 0.9]],
+	"jardim_canto": [[-4.5, 9.0, 1.0], [-2.0, 6.0, -0.45]],
+	"jardim_muro": [[6.0, 6.2, 1.0], [2.0, 13.7, 0.6]],
 	"beiral": [[5.5, 6.6, 1.0], [11.0, 4.6, 2.2]],
 	"sair": [[5.5, 3.6, 1.45], [5.5, 6.5, -0.2]],
 	"sanitario": [[13.6, 2.6, 1.45], [15.4, 2.4, 0.3]],
@@ -63,7 +66,7 @@ func _run(folder: String, names: PackedStringArray) -> void:
 	root.scaling_3d_scale = clampf(1080.0 / root.size.y, 0.25, 2.0)
 	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 	for entry in names:
-		if entry in ["reflexo", "reflexo_trocado", "pegadas"]:
+		if entry in ["reflexo", "reflexo_trocado", "pegadas", "pegadas_jardim"]:
 			await _stage(game, entry)
 			root.get_texture().get_image().save_png("%s/%s.png" % [folder, entry])
 			continue
@@ -172,8 +175,8 @@ func _shoot_plan(game: Game, folder: String) -> void:
 
 ## Monta de improviso o que só aparece no fim da história.
 func _stage(game: Game, what: String) -> void:
-	if what == "pegadas":
-		game.player.place_at(game.house.at("guest_room", Vector3.UP * 0.02), 0.0)
+	if what.begins_with("pegadas"):
+		game.player.place_at(game.house.at("guest_room", Vector3.UP * 0.02) if what == "pegadas" else game.house.at("garden", Vector3(3.2, 0.02, 0.6)), 0.0)
 		game.has_phone = true
 		game.make_part("res://scripts/rounds/round_1.gd").finds_you()
 		await create_timer(9.7).timeout
