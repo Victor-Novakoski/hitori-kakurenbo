@@ -43,7 +43,8 @@ Siga também `~/projects/AGENTS.md`.
   catálogo de `tools/sound_report.gd` e em `_warm()` de `scripts/sound/ambience.gd`; confira com
   `godot --headless --path . --script tools/sound_report.gd -- <pasta>`.
 - Exportar: `mkdir -p build/linux && godot --headless --path . --export-release Linux`
-  (precisa dos modelos de exportação do Godot instalados).
+  (precisa dos modelos de exportação do Godot instalados). Para Windows, `build/windows` e
+  `--export-release Windows`. Uma exportação por vez: as duas usam o mesmo arquivo em `/tmp`.
 - Todo apagão usa `blackout()` e devolve a luz com `set_mood()`. Espera é
   `game.wait()` ou `game.next_frame()`, que param na pausa.
 - História, regras e o que cada teste ensinou: `docs/historia.md` (spoilers).
