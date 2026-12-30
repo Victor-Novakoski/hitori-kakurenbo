@@ -195,6 +195,13 @@ func through_rooms(photos := true) -> void:
 			await shot("dentro%d_%s" % [rooms.count, next.name])
 	if rooms.count >= ShuffledRooms.LAST:
 		await walk_in(rooms, game.house.at("tub", Vector3(-0.2, 0.0, 1.35)))
+		# Quem volta à porta por onde entrou não acha outro banho.
+		await aim(rooms._room_of_player().node.transform * game.house.at("tub", Vector3(0.0, 0.4, 0.0)))
+		await until(func() -> bool: return rooms.beyond == null and not game.find_spot("porta_0").is_empty(), 8.0, "a porta do banho se fechar")
+		if not game.find_spot("porta_0").is_empty():
+			game.find_spot("porta_0").action.call()
+			await secs(0.3)
+		check(rooms.beyond == null and rooms.count == ShuffledRooms.LAST, "a porta do banho dá noutro banho")
 		await aim(rooms._room_of_player().node.transform * game.house.at("tub", Vector3(0.0, 0.4, 0.0)))
 		if photos:
 			await secs(0.5)

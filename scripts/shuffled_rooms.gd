@@ -208,7 +208,7 @@ func _show_spots(room: Room) -> void:
 		var door := room.doors[i]
 		if door == way or (beyond == room and door == room.entry):
 			continue
-		game.add_spot("porta_%d" % i, room.to_world(door) * Vector3(0.0, 1.05, -0.02), "Abrir", open.bind(room, door))
+		game.add_spot("porta_%d" % i, room.to_world(door) * Vector3(0.0, 1.05, -0.02), "Abrir", _refuse if room.number == LAST else open.bind(room, door))
 
 
 func _drop_spots() -> void:
@@ -216,6 +216,12 @@ func _drop_spots() -> void:
 	if is_instance_valid(game):
 		for i in 6:
 			game.remove_spot("porta_%d" % i)
+
+
+## Do banho não se sai: a porta daria noutro banho.
+func _refuse() -> void:
+	game.play(Sfx.knock(), -10.0)
+	game.think("Trancada.\nVocê não trancou.", 3.0)
 
 
 ## Abre [param door] (await): fecha a que estiver aberta, encosta o cômodo sorteado e corre
