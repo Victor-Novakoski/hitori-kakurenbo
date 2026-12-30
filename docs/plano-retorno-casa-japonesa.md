@@ -57,4 +57,6 @@ a porta destrancada), e valeu a proposta: você acorda no quarto, com a porta j�
 - **Capítulo 5 sem direção (30/12):** no fim, "achar quem está respirando" não dizia nada na tela, e
   a respiração se ouve na casa toda. Agora há objetivo, e depois de 20 s ele diz o armário. Quem já
   está no cômodo para onde a casa chama (costura, quarto, altar) não precisa mais sair e voltar.
+- **A fazer:** na rodada 3, em 6 de 80 partidas de teste o vulto ficou menos de 0,45 s à vista
+  (quem joga vira na hora em que ele cruza). O ramo `r3_escondido` falha nessas; nada trava.
 - **A fazer:** a vista da sala com a lanterna acesa passa de 10 ms (10,5 a 10,7 sem ela; 11,5 com ela).

@@ -1,4 +1,4 @@
-# Jogo de terror (nome provisório)
+# Hitori Kakurenbo
 
 Terror psicológico curto em primeira pessoa, feito em Godot 4.8, baseado na
 lenda japonesa Hitori Kakurenbo. Por enquanto existe um trecho de cerca de 10
