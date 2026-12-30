@@ -563,7 +563,6 @@ func _bath() -> void:
 	_solid("Washer", _at(10.45, -0.5, 0.4), Vector3(0.52, 0.8, 0.52))
 	_model("WashtubModel", "washtub", _spot("washtub"), _yaw("washtub"))
 	_solid("Washtub", _spot("washtub", Vector3(0.0, 0.11, 0.0)), Vector3(0.5, 0.22, 0.5))
-	_hideout("TubSpot", _spot("tub", Vector3(0.03, 0.93, 0.0)), PI / 2.0, _at(8.62, -2.1), _spot("tub", Vector3(0.0, 0.3, 0.1)))
 
 
 ## Quase vazia. Tokonoma com rolo e vaso, e as prateleiras ao lado.
@@ -648,11 +647,12 @@ func _piece(name: String, file: String, at: Vector3, yaw: float, size: Vector3) 
 # --- Esconderijos -------------------------------------------------------------
 
 ## Por onde ela passa diante de cada um: [de onde vem, para onde vai], em meio ken. Os
-## dois pontos ficam fora da vista de quem está dentro, atrás de uma parede ou folha.
+## dois pontos ficam fora da vista de quem está dentro, atrás de uma parede ou folha. Num
+## cômodo de uma porta só, ela volta por onde veio: do outro lado não teria como ir embora.
 const PASSES := {
 	"GuestWardrobeSpot": [[5.65, -3.7], [5.65, 0.7]], "KidsWardrobeSpot": [[11.3, 4.67], [11.3, 0.4]],
-	"ParentsWardrobeSpot": [[2.8, -1.6], [-1.4, -1.6]], "StoreWardrobeSpot": [[10.0, -4.5], [10.0, -4.5]],
-	"LaundryWardrobeSpot": [[11.5, 1.4], [11.5, 1.4]], "TubSpot": [[8.55, -0.22], [8.55, -0.22]],
+	"ParentsWardrobeSpot": [[2.8, -1.6], [2.8, -1.6]], "StoreWardrobeSpot": [[10.0, -4.5], [10.0, -4.5]],
+	"LaundryWardrobeSpot": [[11.5, 1.4], [11.5, 1.4]],
 }
 
 

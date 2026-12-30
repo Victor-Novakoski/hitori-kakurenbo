@@ -1,8 +1,8 @@
 ## Plano: hide (se esconde ou é achado), outcome (0 a 2) e watch_doll (olha o
 ## boneco na sala de visitas). Nas rodadas 2 e 3, style diz como se joga:
 ## moves (troca de lugar e usa a água), dry (fica no mesmo lugar, sem água), salt
-## (cospe nela), early (solta a água cedo) ou open (nunca se esconde). tub fica
-## na banheira com água de sobra. blind: procura de armário em armário, sem saber
+## (cospe nela), early (solta a água cedo) ou open (nunca se esconde). stays fica
+## no mesmo armário com água de sobra, vindo de um salvamento em que a banheira servia. blind: procura de armário em armário, sem saber
 ## onde ela está. peeks_early: olha o armário certo enquanto ela ainda se esconde.
 extends "res://tools/play/bot.gd"
 
@@ -20,7 +20,7 @@ const BRANCHES := {
 	"r2_trocado": {"flags": {"round": 2, "swapped": true}, "blind": true, "found": true},
 	"r2_espia_cedo": {"flags": {"round": 2, "swapped": true}, "peeks_early": true, "found": true},
 	"r3_escondido": {"flags": {"round": 3, "hideouts": ["GuestWardrobeSpot", "KidsWardrobeSpot"]}, "found": false},
-	"r3_banheira": {"flags": {"round": 3, "gulps": 6, "hideouts": ["TubSpot"]}, "style": "tub", "found": false},
+	"r3_mesmo_armario": {"flags": {"round": 3, "gulps": 6, "hideouts": ["TubSpot"]}, "style": "stays", "found": false},
 	"r3_nao_olha": {"flags": {"round": 3, "gulps": 1}, "looks": false, "found": false},
 	"r3_sem_agua": {"flags": {"round": 3, "gulps": 0}, "style": "dry", "found": true},
 	"r3_no_aberto": {"flags": {"round": 3}, "style": "open", "found": true},
@@ -285,7 +285,7 @@ func _choose_place(hunt: Hunt) -> void:
 		return
 	if game.player.is_hidden and (style != "moves" or game.hideout != hunt.haunt or game.must_stay_hidden):
 		return
-	var places := hunt.open_places().filter(func(s: Marker3D) -> bool: return s != hunt.haunt and s.name != "TubSpot")
+	var places := hunt.open_places().filter(func(s: Marker3D) -> bool: return s != hunt.haunt)
 	# Fechado com linha não abre: aí ele escolhe outro, como qualquer pessoa.
 	if style != "moves" and hunt.haunt in hunt.open_places():
 		places = [hunt.haunt]
@@ -298,8 +298,7 @@ func _choose_place(hunt: Hunt) -> void:
 	var here := game.player.global_position
 	places.sort_custom(func(a: Marker3D, b: Marker3D) -> bool: return a.global_position.distance_to(here) < b.global_position.distance_to(here))
 	var spot: Marker3D = places[0]
-	# Diante da banheira ela para longe do braço de quem joga.
-	await route(near("banheira") if spot.name == "TubSpot" else hunt.front_of(spot))
+	await route(hunt.front_of(spot))
 	await aim(spot.global_position)
 	await tap(KEY_E)
 	await secs(0.2)

@@ -313,9 +313,7 @@ func _meet() -> void:
 
 func _wardrobes() -> Array[Marker3D]:
 	var spots: Array[Marker3D] = []
-	for spot: Marker3D in game.hideouts.get_children():
-		if spot.name != "TubSpot":
-			spots.append(spot)
+	spots.assign(game.hideouts.get_children())
 	return spots
 
 

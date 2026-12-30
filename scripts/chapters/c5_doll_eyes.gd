@@ -470,8 +470,8 @@ func _someone() -> void:
 	await game.wait(2.5)
 
 
-## Onde quem joga se escondeu na primeira rodada. Quem não se escondeu, ou ficou na
-## banheira, que não tem ripas, está no armário das crianças.
+## Onde quem joga se escondeu na primeira rodada. Quem não se escondeu, ou salvou quando
+## a banheira ainda servia, está no armário das crianças.
 func _last_wardrobe() -> String:
 	var spot := "" if game.flags.hideouts.is_empty() else String(game.flags.hideouts[0]).trim_suffix("Spot")
 	return spot if spot in WARDROBES else "KidsWardrobe"

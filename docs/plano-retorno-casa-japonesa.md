@@ -35,9 +35,10 @@ a porta destrancada), e valeu a proposta: você acorda no quarto, com a porta j�
   achamos passo descalço em tatame nem meia em azulejo: o dela no tatame é carpete com molhado, e o
   de quem joga no azulejo é chinelo.
 
-## Parte 4. Esconderijo e sustos (a fazer; pedido em 29/12/2026)
+## Parte 4. Esconderijo e sustos (pedido em 29/12/2026; feito em 30/12, falta ele jogar)
 - **Só armários para se esconder.** Decidido pelo victor: não faz sentido se esconder na banheira,
-  que é onde ela está. Sai `TubSpot` de esconderijo; a banheira do ritual e do labirinto fica.
+  que é onde ela está. `TubSpot` saiu; o nome fica em `game.gd` só para partidas salvas de antes.
+  A banheira do ritual, do labirinto e dos finais fica. Na rodada 3, sempre sobram 2 armários.
 - **Faltou susto.** Ele jogou e só sentiu a agonia dos passos e de não a ver. A ideia dele: ela
   aparecer no canto, como vulto, ou simplesmente estar lá.
 - **Por que ele não viu os vultos:** em 80 partidas do robô, 44% dos 305 vultos não entraram na
@@ -47,7 +48,10 @@ a porta destrancada), e valeu a proposta: você acorda no quarto, com a porta j�
     A TV se cala; some quando se desvia o olhar. Sem lugar à frente, fica de lado.
   - Vulto: um por rodada, de 0,6 a 0,95 s na luz da lanterna, e um passo depois. Só conta se foi visto.
   - Nunca as duas em menos de 10 s, nem a primeira logo antes do susto do armário.
-- **A fazer:** o looping começa no instante em que ele sai do armário na rodada 1, e parece que foi
-  pego. Dar um respiro; avisar antes de sair com ela a caminho; dizer que ser achado de novo troca
-  os papéis.
+- **O looping parecia castigo:** começava no instante em que ele saía do armário na rodada 1. Agora
+  ele pensa "Ela não me achou.", e os cômodos só trocam depois de 7 s e a 3 m do armário (ou 20 s).
+- **Avisos:** nas rodadas 2 e 3, com ela a caminho, o primeiro [E] só avisa. Sem água, ele fica
+  sabendo que ser achado troca os papéis.
+- **Armário da mamãe:** ela ficava presa no canto sem porta, e a TV pulsava o tempo todo, até antes do
+  susto do armário. Agora volta por onde veio.
 - **A fazer:** a vista da sala com a lanterna acesa passa de 10 ms (10,5 a 10,7 sem ela; 11,5 com ela).

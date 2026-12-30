@@ -35,7 +35,7 @@ func play() -> void:
 		else:
 			await search(2, false)
 	game.must_stay_hidden = false
-	allow_hiding(false)
+	game.can_hide = false
 	game.set_notes("")
 	game.set_mood(Game.Mood.RITUAL)
 
@@ -94,9 +94,9 @@ func _is_in_line(spot: Vector3) -> bool:
 
 func _count() -> void:
 	game.step = "contando"
-	allow_hiding(true)
+	game.can_hide = true
 	game.call_to_hide("Ela está contando.\nVocê ainda não se escondeu.", haunt)
-	game.show_goal("se esconder num armário ou na banheira")
+	game.show_goal("se esconder num armário")
 	await stay_far(14.0)
 	await count_aloud(Game.COUNT_WORDS)
 	game.set_notes("")

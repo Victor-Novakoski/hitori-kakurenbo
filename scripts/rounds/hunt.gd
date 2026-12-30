@@ -75,7 +75,7 @@ func begin() -> void:
 
 ## Joga as visitas em ordem (await). Devolve false se o jogador virou quem procura.
 func hunt(visits: Array) -> bool:
-	allow_hiding(true)
+	game.can_hide = true
 	game.set_mood(Game.Mood.DARK)
 	_glimpse()
 	_waits_outside(visits.size())
@@ -95,7 +95,7 @@ func hunt(visits: Array) -> bool:
 
 ## Quem trocou de papel conta e procura (await). Ver Search.
 func search(moves: int, meets_her: bool) -> void:
-	allow_hiding(false)
+	game.can_hide = false
 	var had_threads := not _threads.is_empty()
 	_open_all()
 	if had_threads:
@@ -147,9 +147,10 @@ func front_of(spot: Marker3D) -> Vector3:
 	return front - AWAY if spot in _sealed else front
 
 
-## Fecha um esconderijo com a linha vermelha até o fim da rodada. A banheira não fecha.
+## Fecha um esconderijo com a linha vermelha até o fim da rodada.
+## Dois ficam sempre abertos: o de onde ele sai e outro.
 func seal(spot: Marker3D) -> void:
-	if spot in _sealed or spot.name == "TubSpot" or open_places().size() <= 3:
+	if spot in _sealed or open_places().size() <= 2:
 		return
 	var wardrobe: Node3D = game.house.get_node(String(spot.name).trim_suffix("Spot"))
 	var thread: Node3D = (load("res://assets/furniture/thread_seal.glb") as PackedScene).instantiate()

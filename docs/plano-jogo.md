@@ -105,7 +105,7 @@ func play() -> void:
 	await run_part("res://scripts/chapters/c5_mother.gd")  # parte em outro arquivo
 
 func fake_flags() -> Dictionary:              # só o que o capítulo 4 decidiria
-	return {"hideouts": ["TubSpot"]}
+	return {"hideouts": ["KidsWardrobeSpot"]}
 
 func settle() -> void:                        # a casa como este capítulo a deixa
 	game.set_mood(Game.Mood.RITUAL)

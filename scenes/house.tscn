@@ -1141,7 +1141,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.02, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.002, -1.02, -0.9828)
 
 [node name="To" type="Marker3D" parent="Hideouts/ParentsWardrobeSpot" unique_id=2008707059]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.82, -1.02, -0.9828)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.002, -1.02, -0.9828)
 
 [node name="StoreWardrobeSpot" type="Marker3D" parent="Hideouts" unique_id=654705442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.102, 1.02, -3.185)
@@ -1157,21 +1157,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0019999, -1.02, -0.9099998
 
 [node name="To" type="Marker3D" parent="Hideouts/StoreWardrobeSpot" unique_id=1812981707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0019999, -1.02, -0.90999985)
-
-[node name="TubSpot" type="Marker3D" parent="Hideouts" unique_id=1921755867]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.464, 0.93, -2.0084)
-
-[node name="Front" type="Marker3D" parent="Hideouts/TubSpot" unique_id=58636150]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.097399876, -0.93, -1.6197996)
-
-[node name="Seat" type="Marker3D" parent="Hideouts/TubSpot" unique_id=1393797773]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.029999975, -0.63, -0.10000038)
-
-[node name="From" type="Marker3D" parent="Hideouts/TubSpot" unique_id=732024341]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8081999, -0.93, -1.6834999)
-
-[node name="To" type="Marker3D" parent="Hideouts/TubSpot" unique_id=1755149538]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8081999, -0.93, -1.6834999)
 
 [node name="KidsWardrobeSpot" type="Marker3D" parent="Hideouts" unique_id=1399122726]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.27035, 1.02, 2.275)

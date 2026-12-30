@@ -4,6 +4,7 @@ extends "res://tools/play/bot.gd"
 
 const BRANCHES := {
 	"escondido": {},
+	"salvo_na_banheira": {"flags": {"hideouts": ["TubSpot"], "outcome": 0}},
 	"trocado": {"stay": true, "flags": {"swapped": true, "hideouts": [], "outcome": -1, "used_own_nail": true, "looked_back": 2}},
 }
 const Past := preload("res://scripts/night_2007/past.gd")

@@ -126,7 +126,7 @@ func _shoot_street(game: Game, folder: String) -> void:
 
 
 ## De dentro de um esconderijo, com ela a caminho, parada diante das ripas e encostada
-## nelas: dentro_KidsWardrobe, dentro_Tub.
+## nelas: dentro_KidsWardrobe.
 func _shoot_inside(game: Game, folder: String, entry: String) -> void:
 	var round_part := game.make_part("res://scripts/rounds/round_1.gd") as Round
 	game.set_mood(game.Mood.DARK)

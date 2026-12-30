@@ -51,7 +51,7 @@ const COUNT_WORDS: Array[String] = [
 	"ichi", "ni", "san", "shi", "go", "roku", "shichi", "hachi", "kyuu", "juu"
 ]
 const HIDEOUT_NAMES := {
-	"TubSpot": "na banheira",
+	"TubSpot": "na banheira",  # já não é esconderijo; fica para partidas salvas de antes
 	"KidsWardrobeSpot": "no guarda-roupa do nosso quarto",
 	"ParentsWardrobeSpot": "no guarda-roupa da mamãe",
 	"StoreWardrobeSpot": "no armário das caixas",
@@ -783,7 +783,7 @@ func call_to_hide(hint: String, except: Marker3D = null) -> void:
 	for spot: Marker3D in hideouts.get_children():
 		var front: Vector3 = spot.get_node("Front").global_position
 		var is_better := front.distance_to(player.global_position) < best.distance_to(player.global_position)
-		if spot != except and spot.name != "TubSpot" and is_better:
+		if spot != except and is_better:
 			best = front
 	call_from(best + Vector3.UP, DollEyesSound.wood_creak, hint, 8.0, -7.0)
 

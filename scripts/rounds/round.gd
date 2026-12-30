@@ -9,38 +9,24 @@ const AT_SLATS := 1.41
 ## dá para olhar direito.
 const GLIMPSE_TIME := Vector2(0.6, 0.95)
 
-var _tub_note := {}
-
 
 ## O jogador pode se esconder enquanto ela conta até dez (await), e a contagem
 ## acaba em [param seconds]. Depois, quem se escondeu não sai mais, e o lugar vai
 ## para game.flags.hideouts. Para soltar: release().
 func count_down(seconds: float) -> void:
 	game.step = "esconder"
-	game.think("Ela vai contar até dez.\nUm armário, a banheira: qualquer lugar em que você caiba.", 7.0)
+	game.think("Ela vai contar até dez.\nUm armário em que você caiba.", 7.0)
 	game.call_to_hide("Você ainda não se escondeu.")
-	game.show_goal("se esconder num armário ou na banheira")
-	allow_hiding(true)
+	game.show_goal("se esconder num armário")
+	game.can_hide = true
 	await game.wait(maxf(seconds - 8.0, 2.0))
 	await count_aloud(Game.COUNT_WORDS)
 	game.set_notes("")
 	game.step = "escuro"
-	allow_hiding(false)
+	game.can_hide = false
 	game.must_stay_hidden = true
 	if game.player.is_hidden:
 		game.flags.hideouts.append(String(game.hideout.name))
-
-
-## Abre ou fecha os esconderijos. Com eles abertos, a banheira deixa de ser um ponto
-## de olhar, que responderia a [E] no lugar do esconderijo.
-func allow_hiding(value: bool) -> void:
-	game.can_hide = value
-	if value and _tub_note.is_empty():
-		_tub_note = game.find_spot("banheira")
-		game.remove_spot("banheira")
-	elif not value and not _tub_note.is_empty():
-		game.add_spot("banheira", _tub_note.at, _tub_note.label, _tub_note.action)
-		_tub_note = {}
 
 
 ## Ela conta, na tela.

@@ -47,8 +47,7 @@ func _check_ways() -> void:
 
 
 ## Em cada esconderijo: alcança-se do cômodo dele e não do vizinho, e de dentro ela
-## aparece diante das ripas e some nas duas pontas do caminho. Da banheira, ela para mais
-## longe do que o braço de quem joga alcança.
+## aparece diante das ripas e some nas duas pontas do caminho.
 func _check_hideouts(body: Shape3D) -> void:
 	var player := game.player
 	var round_part := game.make_part("res://scripts/rounds/round_1.gd") as Round
@@ -64,7 +63,7 @@ func _check_hideouts(body: Shape3D) -> void:
 			if room != "" and room != game.house.room_at(front) and _hit_between(here, here, body).is_empty():
 				check(game.hideout_in_reach() != spot, "%s está ao alcance de quem está em %s" % [spot.name, room])
 		player.place_at(front, spot.global_rotation.y + PI)
-		check(game.hideout_in_reach() == spot or spot.name == "TubSpot", "%s não está ao alcance de quem está na frente" % spot.name)
+		check(game.hideout_in_reach() == spot, "%s não está ao alcance de quem está na frente" % spot.name)
 		game.hide_in(spot)
 		await tree.physics_frame
 		game.doll.appear(front, Round.AT_SLATS)
@@ -73,14 +72,15 @@ func _check_hideouts(body: Shape3D) -> void:
 			game.doll.appear(end, Round.AT_SLATS)
 			check(not game.doll.is_seen(), "%s: ela aparece e some à vista, em %s" % [spot.name, _plan(end)])
 		game.doll.vanish()
+		var last := round_part.sides_of(front, spot)[1]
+		check(game.house.way_away(player.global_position, last)[-1].distance_to(player.global_position) > 6.0, "%s: ela não tem como ir embora" % spot.name)
 		game.leave_hideout()
 		check(player.global_position.is_equal_approx(front), "%s: quem sai volta para onde estava" % spot.name)
-		if spot.name != "TubSpot":
-			game.phone.visible = true
-			await tree.physics_frame
-			var ahead := round_part.waiting_spot()
-			check(ahead != Vector3.INF, "%s: não há onde ela esperar quem sai" % spot.name)
-			game.phone.visible = false
+		game.phone.visible = true
+		await tree.physics_frame
+		var ahead := round_part.waiting_spot()
+		check(ahead != Vector3.INF, "%s: não há onde ela esperar quem sai" % spot.name)
+		game.phone.visible = false
 	player.set_physics_process(true)
 	game.drop_part(round_part)
 

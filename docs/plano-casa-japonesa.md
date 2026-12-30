@@ -125,7 +125,7 @@ som do piso segue o cômodo.
 | `ParentsWardrobe` | Guarda-roupa que já está no quarto dos pais | igual |
 | `StoreWardrobe` | Armário que já está no depósito | igual |
 | `LaundryWardrobe` | Quartinho da roupa, atrás de um varal menor | igual |
-| `TubSpot` | Banheira | igual |
+| `TubSpot` | Banheira | saiu em 30/12/2026 |
 
 - O armário do escritório fica fechado. Ele não serve para os pais: do lado deles o vão
   tem 0,91 m, e o esconderijo precisa de 1,18 m.

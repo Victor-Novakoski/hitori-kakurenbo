@@ -28,7 +28,7 @@ func play() -> void:
 		else:
 			await search(1, true)
 	game.must_stay_hidden = false
-	allow_hiding(false)
+	game.can_hide = false
 	game.set_notes("")
 	game.set_mood(Game.Mood.RITUAL)
 	game.tv_sound.stop()
@@ -51,7 +51,7 @@ func _rules_change() -> void:
 	await game.wait(4.2)
 	game.say("")
 	game.step = "contando"
-	allow_hiding(true)
+	game.can_hide = true
 	game.call_to_hide("Você ainda não se escondeu.", haunt)
 	game.show_goal("se esconder num armário que ainda abre")
 	await stay_far(13.0)
@@ -92,6 +92,8 @@ func _beside_you() -> void:
 	# De onde ela está, longe. É o último som antes do silêncio.
 	game.play_at(LaughSounds.held(), at + Vector3.UP, 0.0, 6.0)
 	await stay_far(4.5)
+	# Longe, mas a casa é curta: daqui em diante a TV não sente nada.
+	radar.source = Vector3.INF
 	var fade := create_tween().set_parallel()
 	fade.tween_property(radar, "quiet", 1.0, 9.0)
 	fade.tween_property(game.drone, "volume_db", -70.0, 9.0)
@@ -103,9 +105,8 @@ func _beside_you() -> void:
 	var side := 1.0 if yaw > 0.0 else -1.0
 	game.step = "ao_lado"
 	var beside := player.global_position + spot.global_basis.x * side * 0.36
-	# Na banheira, a água esconde as pernas.
-	beside.y = 0.0 if spot.name == "TubSpot" else 0.04
-	game.doll.appear(beside, 1.05 if spot.name == "TubSpot" else 1.2)
+	beside.y = 0.04
+	game.doll.appear(beside, 1.2)
 	var glow := _face_glow(player.camera.global_position + spot.global_basis.x * side * 0.05 - spot.global_basis.z * 0.16)
 	var time := 0.0
 	var called := false
