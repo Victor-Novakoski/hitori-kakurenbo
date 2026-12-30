@@ -21,7 +21,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 2)
 	add_title("Opções", 30)
 	_add_slider("volume", "Volume geral")
-	_add_choice("loud", "Teto para sons fortes")
+	_add_choice("loud", "Volume máximo dos sustos")
 	_add_slider("sensitivity", "Sensibilidade do mouse")
 	_add_choice("invert_y", "Inverter o mouse na vertical")
 	_add_slider("fov", "Campo de visão")

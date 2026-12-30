@@ -120,7 +120,7 @@ func _catalog() -> void:
 	_add("birds", Use.LOOP, _far(-8.0, 9.0, 3.0), EndingSounds.birds, false)
 	_add("underwater", Use.LOOP, -7.0, EndingSounds.underwater, false)
 	_add("altar_bell", Use.ALERT, _far(-4.0, 7.0, 3.0), EndingSounds.altar_bell, false)
-	_add("laugh_2007", Use.ALERT, -10.0, LaughSounds.together, false)
+	_add("laugh_2007", Use.ALERT, -15.0, LaughSounds.together, false)
 	_add("laugh_door", Use.ALERT, _far(-9.0, 4.0, 3.0), LaughSounds.behind_door, false)
 	_add("laugh_held", Use.ALERT, _far(0.0, 6.0, 9.0), LaughSounds.held, false)
 	_add("c5_step", Use.HAND, -17.0, DollEyesSound.cloth_step)

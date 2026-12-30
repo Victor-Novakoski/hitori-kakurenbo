@@ -69,7 +69,7 @@ func _notice() -> void:
 	var page := MenuPage.new()
 	page.add_title("Antes de começar")
 	page.add_text("Use fones de ouvido.")
-	page.add_text("Há sustos e sons repentinos. Em Opções dá para baixar o teto dos sons fortes.")
+	page.add_text("Há sustos e sons repentinos.")
 	page.add_text("O jogo salva sozinho no começo de cada capítulo.")
 	page.add_gap(14)
 	page.add_item("Entendi", func() -> void:

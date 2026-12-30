@@ -69,7 +69,7 @@ func _bedroom() -> void:
 	_look_around()
 	game.show_center("abril de 2007")
 	# Acaba quando os olhos abrem: ninguém ri na frente de quem joga.
-	game.play_at(LaughSounds.together(), game.player.camera.global_position, -10.0)
+	game.play_at(LaughSounds.together(), game.player.camera.global_position, -15.0)
 	await game.wait(3.5)
 	game.show_center("")
 	game.step = "quarto"
