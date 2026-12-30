@@ -19,11 +19,11 @@ const NOT_YET := "mada da yo\n[font_size=22]ainda não[/font_size]"
 const LEFTOVERS: Array[String] = [
 	"Vazio. A madeira ainda está quente.",
 	"Ninguém. O chão está molhado.",
-	"Só roupa. Uma manga balança.",
+	"Vazio. O ar aqui dentro está gelado.",
 	"Vazio. Alguém riscou a madeira por dentro, na altura dos meus joelhos.",
 ]
 ## No armário errado, a TV diz se é longe ou perto.
-const COLD: Array[String] = ["Só roupa pendurada.\nDaqui a TV chia lisa. Ela está longe.", "Nada. A TV nem mudou.", "Escuro. Cheiro de naftalina.\nFrio."]
+const COLD: Array[String] = ["Vazio.\nDaqui a TV chia lisa. Ela está longe.", "Nada. A TV nem mudou.", "Escuro. Cheiro de naftalina.\nFrio."]
 const WARM: Array[String] = ["Não é este.\nMas a TV está pulsando.", "Vazio. Está quente.", "Aqui não. Ela está perto."]
 
 var radar: Radar

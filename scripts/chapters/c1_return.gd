@@ -54,7 +54,7 @@ func _look_in_wardrobe() -> void:
 	game.flags.saw_wardrobe = true
 	game.play(DollEyesSound.wood_creak(), -8.0)
 	game.add_note("armario", game.house.at("kids_wardrobe", Vector3(0.0, 1.0, 0.25)), "Olhar", "Você já olhou.")
-	game.think("As roupas dela. As suas.\nNinguém teve coragem de dar.", 4.5)
+	game.think("Vazio. Aqui ficavam as roupas dela e as suas.\nSó sobrou o cheiro.", 4.5)
 
 
 ## [E] passa para a próxima frase.

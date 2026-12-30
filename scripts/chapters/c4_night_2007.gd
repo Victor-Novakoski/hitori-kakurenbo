@@ -18,7 +18,7 @@ const TRIES := {
 	"tv": ["tv", Vector3(0.0, 0.7, 0.2), "Desligar a TV", "A página dizia para nunca desligar.\nVocê tira a mão."],
 	"banheira": ["tub", Vector3(0.08, 0.5, 0.13), "Tirar o boneco da água", "A água está gelada.\nA sua mão não entra."],
 	"cama": ["kids_futon", Vector3(0.0, 0.15, 0.0), "Cobrir a cabeça", "Ainda é a mesma noite."],
-	"roupas": ["kids_wardrobe", Vector3(0.0, 1.0, 0.25), "Procurar por ela", "As roupas dela. As suas.\nMais ninguém."],
+	"roupas": ["kids_wardrobe", Vector3(0.0, 1.0, 0.25), "Procurar por ela", "É aqui que ela sempre se esconde.\nHoje, não."],
 	"pc": ["computer", Vector3(0.0, 0.95, 0.35), "Ler como termina", "Precisava de um copo de água com sal.\nVocês não leram até aqui."],
 }
 
