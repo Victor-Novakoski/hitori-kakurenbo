@@ -54,4 +54,7 @@ a porta destrancada), e valeu a proposta: você acorda no quarto, com a porta j�
   sabendo que ser achado troca os papéis.
 - **Armário da mamãe:** ela ficava presa no canto sem porta, e a TV pulsava o tempo todo, até antes do
   susto do armário. Agora volta por onde veio.
+- **Capítulo 5 sem direção (30/12):** no fim, "achar quem está respirando" não dizia nada na tela, e
+  a respiração se ouve na casa toda. Agora há objetivo, e depois de 20 s ele diz o armário. Quem já
+  está no cômodo para onde a casa chama (costura, quarto, altar) não precisa mais sair e voltar.
 - **A fazer:** a vista da sala com a lanterna acesa passa de 10 ms (10,5 a 10,7 sem ela; 11,5 com ela).

@@ -119,10 +119,15 @@ func is_seen(point: Vector3) -> bool:
 
 
 ## Espera (await) o jogador chegar a outra parte da casa: frente, fundos, banho, salas do sul
-## ou varanda.
-func next_corner() -> void:
+## ou varanda. Chegar a [param room], para onde a casa chama, também vale, e quem já está
+## lá não precisa sair e voltar: só ouve o chamado antes.
+func next_corner(room: String) -> void:
+	var is_there := func() -> bool: return game.house.room_at(game.player.global_position) == room
+	if is_there.call():
+		await game.wait(2.0)
+		return
 	var start := _wing()
-	while _wing() in [-1, start]:
+	while _wing() in [-1, start] and not is_there.call():
 		if _wing() == -1:
 			start = -1
 		await game.next_frame()

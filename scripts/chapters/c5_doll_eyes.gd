@@ -17,6 +17,16 @@ const WARDROBES: Array[String] = ["KidsWardrobe", "ParentsWardrobe", "StoreWardr
 ## Olhos a um palmo das ripas; e onde o boneco para na rodada 1, visto de dentro.
 const AT_SLATS := 0.62
 const AT_FRONT := 1.15
+## Segundos procurando quem respira até o objetivo dizer o cômodo.
+const LOST_AFTER := 20.0
+## Como ela chama o lugar de cada armário.
+const PLACES := {
+	"KidsWardrobe": "no armário do nosso quarto",
+	"ParentsWardrobe": "no armário da mamãe",
+	"StoreWardrobe": "no armário das caixas",
+	"GuestWardrobe": "no armário da sala",
+	"LaundryWardrobe": "no armário da lavanderia",
+}
 const COUNT_GAPS: Array[float] = [1.0, 1.0, 1.1, 1.3, 1.6, 1.9, 2.2, 2.5, 2.8, 3.2]
 
 var then: HouseThen
@@ -144,7 +154,7 @@ func _shoes() -> void:
 	_call_from(_sounds.sliding_door, game.house.at("front_door", Vector3(0.0, 1.0, 0.07)), 7.5, -3.0)
 	_hint("mexeram na porta da entrada.")
 	game.show_goal("olhar os sapatos, na entrada")
-	await then.next_corner()
+	await then.next_corner("genkan")
 	then.turn_year("home")
 	await game.wait_for_spot("sapatos", game.house.at("step", Vector3(0.15, 0.1, 0.05)), "Olhar")
 	_stop_calling()
@@ -169,7 +179,7 @@ func _sewing() -> void:
 	_play_on(_sounds.sewing_machine, game.house.at("sewing", Vector3(0.0, 0.8, 0.05)), 3.0)
 	_hint("a mamãe está costurando.")
 	game.show_goal("ir ao quarto de costura")
-	await then.next_corner()
+	await then.next_corner("sewing_room")
 	then.turn_year("summer")
 	then.weather("")
 	then.outside(_sounds.cicadas, -12.0)
@@ -202,7 +212,7 @@ func _behind_the_sheets() -> void:
 	_call_from(_sounds.wood_creak, game.house.at("laundry_wardrobe", Vector3(0.0, 1.0, 0.35)), 5.5, 0.0)
 	_hint("tem um armário atrás de onde ficam os lençóis.")
 	game.show_goal("olhar no armário da lavanderia")
-	await then.next_corner()
+	await then.next_corner("laundry")
 	then.turn_year("autumn")
 	then.arms.age(0.25)
 	then.weather("rain")
@@ -254,7 +264,7 @@ func _drawings() -> void:
 	_call_from(_sounds.tape, game.house.at("drawings", Vector3(0.0, 1.1, 0.235)), 4.5, 3.0)
 	_hint("tem alguém mexendo no nosso quarto.")
 	game.show_goal("voltar ao nosso quarto")
-	await then.next_corner()
+	await then.next_corner("kids_room")
 	then.turn_year("winter")
 	then.arms.age(0.5)
 	then.weather("snow")
@@ -301,7 +311,7 @@ func _altar() -> void:
 	_call_from(_sounds.altar_bell, game.house.at("altar", Vector3(0.0, 0.6, 0.3)), 8.0, 2.0)
 	_hint("esse é o sino do altar.")
 	game.show_goal("ir ao altar")
-	await then.next_corner()
+	await then.next_corner("altar_room")
 	then.turn_year("years")
 	then.arms.age(0.7)
 	then.weather("")
@@ -332,7 +342,7 @@ func _last_light() -> void:
 	then.later([game.house.at("step", HouseThen.SHOES_WOMAN + Vector3.UP * 0.1)], _shoes_left)
 	_hint("falta o armário da sala.")
 	game.show_goal("olhar no armário da sala")
-	await then.next_corner()
+	await then.next_corner("tv_room")
 	then.turn_year("empty")
 	then.arms.age(0.85)
 	_misses.assign([""])
@@ -366,9 +376,7 @@ func _count_again() -> void:
 	_call_from(_sounds.wood_creak, then.tv_at, 9.0, -6.0)
 	_hint("quem procura conta na sala da tv.")
 	game.show_goal("contar na sala da TV")
-	# A TV e o armário da sala são o mesmo cômodo: não há para onde virar.
-	if game.house.wing_at(game.player.global_position) != game.house.wing_at(then.tv_at):
-		await then.next_corner()
+	await then.next_corner("tv_room")
 	then.turn_year("nobody")
 	then.arms.age(1.0)
 	then.outside(_sounds.wind, -9.0)
@@ -426,11 +434,20 @@ func _someone() -> void:
 	_play_on(Sfx.breath(), place.to_global(Vector3(0.0, 1.0, 0.0)), 2.0)
 	_lure.pitch_scale = 0.9
 	_think("você veio.")
-	_hint("dá para ouvir respirar.")
+	# Só o som não basta: a respiração se ouve na casa toda.
+	game.show_goal("achar quem está respirando")
 	var front := place.to_global(Vector3(0.0, 0.0, AT_FRONT))
-	while not _is_near(front, 0.6):
+	var lost := 0.0
+	# Quem vem rente à parede e se encosta nas ripas também chegou.
+	while not _is_near(front, 0.6) and not _is_near(_front_of(ward), 0.6):
+		if lost < LOST_AFTER and lost + get_process_delta_time() >= LOST_AFTER:
+			_think("está respirando %s." % PLACES[ward])
+			_hint("está respirando %s." % PLACES[ward])
+			game.show_goal("olhar " + PLACES[ward])
+		lost += get_process_delta_time()
 		await game.next_frame()
 	game.step = "olhos_frente"
+	game.set_notes("")
 	game.begin_scene()
 	then.arms.pose("down", 2.0)
 	await _stand(place, AT_FRONT - 0.22, 0.97, 1.6)

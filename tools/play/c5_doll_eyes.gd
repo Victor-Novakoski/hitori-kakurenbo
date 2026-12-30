@@ -3,8 +3,11 @@
 extends "res://tools/play/bot.gd"
 
 const BRANCHES := {
+	"adiantado": {"early": true, "flags": {"hideouts": ["KidsWardrobeSpot"]}},
 	"visitas": {"last": "GuestWardrobe"},
 	"trocado": {"flags": {"swapped": true, "hideouts": [], "outcome": -1}, "last": "KidsWardrobe", "wanders": true},
+	"mamae": {"flags": {"swapped": true, "hideouts": ["ParentsWardrobeSpot"], "outcome": 0}, "last": "ParentsWardrobe", "lost": true},
+	"caixas": {"flags": {"hideouts": ["StoreWardrobeSpot"]}, "last": "StoreWardrobe"},
 	"lencois": {"flags": {"hideouts": ["LaundryWardrobeSpot", "TubSpot"]}, "last": "LaundryWardrobe"},
 }
 
@@ -18,6 +21,9 @@ func play() -> void:
 	var started := Time.get_ticks_msec()
 	_count_time()
 	await until(func() -> bool: return not game.busy, 40.0, "abrir os olhos")
+	if plan.get("early", false):
+		await _ahead_of_the_house()
+		return
 	var then: HouseThen = chapter.then
 	check(game.player.eye_height < 1.0, "câmera baixa")
 	check(game.house.visible, "a casa está à vista")
@@ -144,15 +150,18 @@ func play() -> void:
 	check(plan.get("last", last) == last, "o armário do fim: " + last)
 	var ward: Node3D = game.house.get_node(last)
 	await until(func() -> bool: return then.has("you"), 5.0, "alguém no armário")
-	# O ponto de frente passa da mesa baixa, na sala, e da porta, nos lençóis:
-	# chega-se pelo lado, sem cruzar a frente do armário.
-	var far: Vector3 = {"GuestWardrobe": Vector3(0.75, 0, 1.9), "LaundryWardrobe": Vector3(-0.98, 0, 0.93)}.get(last, Vector3(0.1, 0, 2.1))
-	await route(ward.to_global(far))
-	check(game.step == "olhos_armario", "de longe, ela ainda anda")
-	await aim(ward.to_global(Vector3(0, 1.0, 0.3)))
-	await shot("armario_longe")
-	# Aqui ela para sozinha, antes de chegar.
-	await walk(ward.to_global(Vector3(0, 0, 1.0)), 0.2, 1.2)
+	check("respirando" in game._notes.text, "o objetivo diz o que procurar: " + game._notes.text)
+	if plan.get("lost", false):
+		# Quem fica na sala da TV sem saber para onde ir.
+		await secs(21.0)
+		check("armário da mamãe" in game._notes.text and "armário da mamãe" in game._thought.text, "quem se perde lê o lugar: " + game._notes.text)
+		await shot("perdido")
+	if last == "StoreWardrobe":
+		# O depósito é estreito: quem entra já está na frente, e a cena começa no caminho.
+		route(ward.to_global(Vector3(0.0, 0.0, 1.0)))
+		await until(func() -> bool: return game.step == "olhos_frente", 25.0, "ela parar na frente")
+	else:
+		await _come_close(ward, last)
 	check(game.step == "olhos_frente", "ela para na frente")
 	var person: Person = then.find_children("*", "Person", true, false)[0]
 	var chest := func() -> float: return person._breathing[0].get_blend_shape_value(0)
@@ -177,6 +186,66 @@ func play() -> void:
 	_compare(after, _snapshot(), "settle() e o fim jogado")
 	check(game.player.global_position.distance_to(game.house.at("beside_computer", Vector3(0.0, 0.02, 0.0))) < 0.1, "de pé diante do computador")
 	print("      %s: %.0f s de história, em %.0f s" % [last, _time, (Time.get_ticks_msec() - started) / 1000.0])
+
+
+func _come_close(ward: Node3D, last: String) -> void:
+	# O ponto de frente passa da mesa baixa, na sala, e da porta, nos lençóis:
+	# chega-se pelo lado, sem cruzar a frente do armário.
+	var far: Vector3 = {"GuestWardrobe": Vector3(0.75, 0, 1.9), "LaundryWardrobe": Vector3(-0.98, 0, 0.93)}.get(last, Vector3(0.1, 0, 2.1))
+	await route(ward.to_global(far))
+	check(game.step == "olhos_armario", "de longe, ela ainda anda")
+	await aim(ward.to_global(Vector3(0, 1.0, 0.3)))
+	await shot("armario_longe")
+	# Aqui ela para sozinha, antes de chegar.
+	await walk(ward.to_global(Vector3(0, 0, 1.0)), 0.2, 1.2)
+
+
+## Quem chega ao cômodo antes de a casa chamar não precisa sair e voltar.
+func _ahead_of_the_house() -> void:
+	var ready := func(id: String) -> void:
+		await until(func() -> bool: return not game.find_spot(id).is_empty(), 15.0, "parado no cômodo, a casa seguir até " + id)
+	await use("espiar_KidsWardrobe")
+	await until(func() -> bool: return not game.busy, 25.0, "os pais chegarem")
+	await route(game.house.at("genkan"))
+	await use("sapatos")
+	await route(game.house.at("sewing", Vector3(-0.2, 0.0, 1.5)))
+	check(game.step == "olhos_sapatos", "na costura antes da hora")
+	await ready.call("vestido")
+	await use("vestido")
+	await until(func() -> bool: return game.step == "olhos_lencois", 25.0, "os lençóis")
+	await use("espiar_LaundryWardrobe")
+	await ready.call("chamar")
+	for i in 3:
+		await use("chamar")
+		await secs(0.1)
+	await use("xicara")
+	await route(game.house.at("kids_room", Vector3(-0.1, 0.0, 0.3)))
+	check(game.step == "olhos_xicara", "no quarto antes da hora")
+	# De costas para a parede: os desenhos não somem à vista.
+	await aim(game.house.at("door_kids", Vector3(0.0, 0.8, 0.0)))
+	await until(func() -> bool: return game.step == "olhos_desenhos", 15.0, "os desenhos")
+	await secs(3.0)
+	await walk(game.house.at("drawings", Vector3(0.5, 0.0, 1.035)), 0.6)
+	await ready.call("desenho_0")
+	for i in 4:
+		await use("desenho_%d" % i)
+		await secs(0.75)
+	await route(game.house.at("altar_room", Vector3(0.5, 0.0, 0.8)))
+	check(game.step == "olhos_desenhos", "no altar antes da hora")
+	await aim(game.house.at("veranda", Vector3(0.0, 1.0, 0.0)))
+	await ready.call("altar")
+	await use("altar")
+	await use("retrato")
+	await route(game.house.at("tv_room", Vector3(0.0, 0.0, 0.3)))
+	check(game.step == "olhos_altar", "na sala antes da hora")
+	await until(func() -> bool: return game.step == "olhos_vazia", 20.0, "a casa vazia")
+	await use("espiar_GuestWardrobe")
+	await ready.call("contar")
+	await use("contar")
+	await until(func() -> bool: return game.step == "olhos_armario", 60.0, "hoje")
+	var ward: Node3D = game.house.get_node("KidsWardrobe")
+	route(ward.to_global(Vector3(0.0, 0.0, 0.7)))
+	await until(func() -> bool: return game.step == "olhos_fim", 60.0, "o fim")
 
 
 func _count_time() -> void:
