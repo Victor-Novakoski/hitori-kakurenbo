@@ -41,6 +41,7 @@ const DEFAULT_FLAGS := {
 	"outcome": -1,  # desfecho da primeira rodada, 0 a 2
 	"swapped": false,  # foi achado e virou quem procura
 	"salt_used_on_her": false,
+	"was_there": false,  # ela já o esperou parada fora do armário
 	"gulps": 3,  # goles de água salgada que restam
 	"pages": [],  # páginas e desenhos achados, por id
 	"ending": "",

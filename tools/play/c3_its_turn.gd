@@ -34,6 +34,10 @@ var _seen: Array[String] = []
 var _started := 0
 var glimpses := 0
 var photos := 0
+## O maior tempo que um vulto ficou à vista nesta rodada, em segundos.
+var shown := 0.0
+## Vezes em que ela esperou, parada, quem saiu do armário.
+var waited := 0
 ## Armários que o ramo blind ainda não olhou.
 var _unseen: Array[Marker3D] = []
 
@@ -75,7 +79,8 @@ func _watch_her() -> void:
 		last = pose + [showing and not doll.awake and not doll.still]
 		if doll.visible and doll.still:
 			passing += 1.0 if showing else 0.0
-			if passing == 14.0:
+			shown = maxf(shown, passing / 60.0)
+			if passing == 14.0 and showing:
 				glimpses += 1
 				await shot("vulto%d" % glimpses)
 		else:
@@ -182,7 +187,11 @@ func _hunt_round(number: int) -> void:
 		await _react(hunt)
 		await secs(0.1)
 	await secs(0.3)
-	print("      vultos: %d" % glimpses)
+	print("      vultos: %d, à vista por %.2f s; ela esperou: %d" % [glimpses, shown, waited])
+	if not was_swapped and not game.flags.swapped and plan.get("style", "moves") == "moves":
+		check(shown >= Round.GLIMPSE_TIME.x * 0.75, "um vulto que dá para ver na rodada %d: %.2f s" % [number, shown])
+		check(game.flags.was_there and waited <= 1, "ela esperou fora do armário uma vez: %d" % waited)
+	shown = 0.0
 	print("      rodada %d: %.1f min, %s" % [number, _minutes(), "trocado" if game.flags.swapped else "escondido"])
 	var style: String = plan.get("style", "moves")
 	check(_minutes() < 8.0, "a rodada %d durou %.1f min" % [number, _minutes()])
@@ -276,6 +285,7 @@ func _choose_place(hunt: Hunt) -> void:
 	if game.player.is_hidden:
 		await tap(KEY_E)
 		await secs(0.2)
+		await _meet_outside(hunt)
 	var here := game.player.global_position
 	places.sort_custom(func(a: Marker3D, b: Marker3D) -> bool: return a.global_position.distance_to(here) < b.global_position.distance_to(here))
 	var spot: Marker3D = places[0]
@@ -285,6 +295,26 @@ func _choose_place(hunt: Hunt) -> void:
 	await tap(KEY_E)
 	await secs(0.2)
 	check(game.player.is_hidden, "escondeu-se em " + spot.name)
+
+
+## Quem sai e a encontra ali olha um instante, desvia o olhar, e ela não está mais.
+func _meet_outside(hunt: Hunt) -> void:
+	if not hunt.is_there:
+		return
+	waited += 1
+	# De cara para a parede, ela está de lado: vira-se para sair e ela está ali.
+	if not game.doll.is_seen():
+		await aim(game.doll.global_position + Vector3.UP * 0.8)
+	check(game.doll.is_seen() and hunt.is_in_beam(game.doll.global_position + Vector3.UP), "quem sai a vê, na luz da lanterna")
+	check(hunt.radar.quiet == 1.0, "a TV se cala com ela ali")
+	await secs(0.3)
+	await shot("ela_esta_la")
+	await secs(0.5)
+	check(game.doll.visible, "ela fica enquanto se olha")
+	game.player.rotation.y += PI
+	await secs(0.5)
+	check(not game.doll.visible, "ela some quando se desvia o olhar")
+	await until(func() -> bool: return not hunt.is_there, 5.0, "a rodada seguir")
 
 
 func _at_the_door(hunt: Hunt) -> void:

@@ -75,6 +75,12 @@ func _check_hideouts(body: Shape3D) -> void:
 		game.doll.vanish()
 		game.leave_hideout()
 		check(player.global_position.is_equal_approx(front), "%s: quem sai volta para onde estava" % spot.name)
+		if spot.name != "TubSpot":
+			game.phone.visible = true
+			await tree.physics_frame
+			var ahead := round_part.waiting_spot()
+			check(ahead != Vector3.INF, "%s: não há onde ela esperar quem sai" % spot.name)
+			game.phone.visible = false
 	player.set_physics_process(true)
 	game.drop_part(round_part)
 

@@ -227,7 +227,7 @@ Proposta, ainda sem decisão: medir o medo com quem nunca jogou.
 - **Ela pode ser vista se mexendo (mudou em 29/12/2026).** Antes, nunca. Agora, em três
   casos: vulto que cruza o canto do olho; chegando, passando ou parando diante das ripas;
   e encostando nelas quando acha quem joga. Uma vez por rodada ela pode passar direto,
-  dar esperança e voltar sem barulho. À vista e fora disso continua parada, e só muda de
+  dar esperança e voltar sem barulho. Uma vez por partida, espera parada quem sai do armário. À vista e fora disso continua parada, e só muda de
   pose quando ninguém olha. Perseguir continua proibido.
 - **O que some, some junto.** Os pontos da boneca de 2007 ficavam no ar depois dela.
 - **Quem viu um final quer os outros.** O menu tem "Finais", com uma pista para cada um.

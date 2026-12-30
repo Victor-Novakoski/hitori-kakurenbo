@@ -39,6 +39,15 @@ a porta destrancada), e valeu a proposta: você acorda no quarto, com a porta j�
 - **Só armários para se esconder.** Decidido pelo victor: não faz sentido se esconder na banheira,
   que é onde ela está. Sai `TubSpot` de esconderijo; a banheira do ritual e do labirinto fica.
 - **Faltou susto.** Ele jogou e só sentiu a agonia dos passos e de não a ver. A ideia dele: ela
-  aparecer no canto, como vulto, ou simplesmente estar lá. Falta desenhar e ele aprovar.
-- Já existem vultos (`_glimpses` em `scripts/rounds/hunt.gd`, até 2 por rodada), e ele não notou
-  nenhum. Primeiro descobrir por quê; só depois criar aparições novas.
+  aparecer no canto, como vulto, ou simplesmente estar lá.
+- **Por que ele não viu os vultos:** em 80 partidas do robô, 44% dos 305 vultos não entraram na
+  tela ou duraram menos de 0,3 s, muitos no escuro, e contavam mesmo sem ninguém ver.
+- **Feito em 30/12/2026, falta ele jogar** (`hunt.gd`, `round.gd`):
+  - Ela já está lá: uma vez por partida, parada na luz para quem sai do armário depois de uma visita.
+    A TV se cala; some quando se desvia o olhar. Sem lugar à frente, fica de lado.
+  - Vulto: um por rodada, de 0,6 a 0,95 s na luz da lanterna, e um passo depois. Só conta se foi visto.
+  - Nunca as duas em menos de 10 s, nem a primeira logo antes do susto do armário.
+- **A fazer:** o looping começa no instante em que ele sai do armário na rodada 1, e parece que foi
+  pego. Dar um respiro; avisar antes de sair com ela a caminho; dizer que ser achado de novo troca
+  os papéis.
+- **A fazer:** a vista da sala com a lanterna acesa passa de 10 ms (10,5 a 10,7 sem ela; 11,5 com ela).

@@ -43,6 +43,12 @@ var _told_old_place := false
 var _resting := false
 ## Se ela já fingiu ir embora nesta rodada.
 var _teased := false
+## Visitas que já acabaram nesta rodada.
+var _visits_done := 0
+## Está parada à vista de quem acabou de sair do armário: ver _waits_outside().
+var is_there := false
+## Foi vista agora há pouco: nunca duas aparições seguidas.
+var _seen_lately := false
 
 
 func _exit_tree() -> void:
@@ -68,14 +74,18 @@ func begin() -> void:
 func hunt(visits: Array) -> bool:
 	allow_hiding(true)
 	game.set_mood(Game.Mood.DARK)
-	_glimpses(2)
+	_glimpse()
+	_waits_outside(visits.size())
 	for i in visits.size():
 		game.step = "longe"
 		_omen_in_a_while()
 		await stay_far(randf_range(15.0, 23.0) + (16.0 if _resting else 0.0))
 		_resting = false
+		while is_there:
+			await game.next_frame()
 		if not await _visit(visits[i]):
 			return false
+		_visits_done += 1
 	game.step = "longe"
 	return true
 
@@ -411,7 +421,9 @@ func _walk(target: Vector3, seconds: float, part := 1.0) -> void:
 	while time < seconds:
 		at = ChangingHouse.along(path, total * part * time / seconds)
 		if time >= next_step:
-			game.footstep(at + Vector3.UP * 0.1)
+			# Parada à vista de quem joga, ela não anda noutro lugar.
+			if not is_there:
+				game.footstep(at + Vector3.UP * 0.1)
 			next_step += PACE
 		time += get_process_delta_time()
 		await game.next_frame()
@@ -420,24 +432,84 @@ func _walk(target: Vector3, seconds: float, part := 1.0) -> void:
 
 # --- Entre as visitas -------------------------------------------------------
 
-## Até [param count] vultos na rodada, só enquanto ela está longe e quem joga anda.
-## Ela está mesmo ali: a TV pulsa junto.
-func _glimpses(count: int) -> void:
-	while count > 0:
-		await game.wait(randf_range(6.0, 14.0))
-		var time := 0.0
-		while time < 20.0:
-			time += get_process_delta_time()
+## Um vulto na rodada, só enquanto ela está longe. Ela está mesmo ali: a TV pulsa junto, e
+## um passo molhado fica depois dela. O que ninguém viu não conta, e ela tenta de novo.
+func _glimpse() -> void:
+	await game.wait(randf_range(4.0, 12.0))
+	while true:
+		await game.next_frame()
+		if game.step != "longe" or game.player.is_hidden or game.doll.visible or is_there or _seen_lately:
+			continue
+		var way := glimpse_way()
+		if way.is_empty():
+			continue
+		at = way[0]
+		game.doll.cross(way[0], way[1], 1.25, glimpse_speed(way))
+		var seen := 0.0
+		while game.doll.visible and game.doll.still:
+			seen += get_process_delta_time() if game.doll.is_seen() else 0.0
 			await game.next_frame()
-			if game.step != "longe" or game.player.is_hidden or game.doll.visible or game.player.velocity.length() < 0.5:
-				continue
-			var way := glimpse_way()
-			if way.is_empty():
-				continue
-			at = way[0]
-			count -= 1
-			await game.doll.cross(way[0], way[1], 1.25, 2.3)
-			break
+		if seen > 0.0:
+			_rest_from_her()
+			game.footstep(way[1] + Vector3.UP * 0.1)
+		if seen >= GLIMPSE_TIME.x * 0.75:
+			return
+		await game.wait(randf_range(2.0, 5.0))
+
+
+## Uma vez por partida, quem sai do armário depois de uma visita a encontra ali, parada,
+## na luz da lanterna. Nenhum som: a TV se cala. Some quando se desvia o olhar. Não vem
+## depois da última das [param visits] visitas, para não gastar o silêncio do fim.
+func _waits_outside(visits: int) -> void:
+	var after := randi_range(1, 2)
+	var was_hidden := game.player.is_hidden
+	while not game.flags.was_there and _visits_done < visits - 1:
+		await game.next_frame()
+		var left := was_hidden and not game.player.is_hidden
+		was_hidden = game.player.is_hidden
+		# Os passos indo embora também contam: a visita já acabou.
+		if not left or _visits_done + int(game.step == "indo") < after or game.step not in ["indo", "longe"]:
+			continue
+		# Com a água no rosto, ela não volta logo.
+		if _resting or _seen_lately or game.doll.visible or not game.phone.visible:
+			continue
+		var spot := waiting_spot()
+		if spot != Vector3.INF:
+			await _stands_at(spot)
+
+
+func _stands_at(spot: Vector3) -> void:
+	var doll := game.doll
+	game.flags.was_there = true
+	is_there = true
+	radar.quiet = 1.0
+	doll.appear(spot, 1.25)
+	var time := 0.0
+	var unseen := 0.0
+	var was_seen := false
+	# Depois de vista, um instante sem olhar já basta, mas não o tranco de quem vira a cabeça.
+	while (unseen < 0.25 or not was_seen) and time < 12.0 and not game.player.is_hidden and game.player.global_position.distance_to(spot) > 1.3:
+		time += get_process_delta_time()
+		unseen = 0.0 if doll.is_seen() else unseen + get_process_delta_time()
+		was_seen = was_seen or doll.is_seen()
+		await game.next_frame()
+	if doll.is_seen():
+		await game.blackout(0.3)
+		game.set_mood(Game.Mood.DARK)
+	doll.vanish()
+	# Quem saiu sem a ver ainda pode encontrá-la noutra vez.
+	game.flags.was_there = was_seen
+	at = far_point()
+	await game.wait(2.5)
+	create_tween().tween_property(radar, "quiet", 0.0, 2.0)
+	is_there = false
+	_rest_from_her()
+
+
+func _rest_from_her() -> void:
+	_seen_lately = true
+	await game.wait(10.0)
+	_seen_lately = false
 
 
 ## Uma coisa estranha por intervalo, e nem sempre.
@@ -446,7 +518,7 @@ func _omen_in_a_while() -> void:
 		return
 	var omen: Callable = _omens.pop_back()
 	await game.wait(randf_range(4.0, 9.0))
-	if game.step == "longe":
+	if game.step == "longe" and not is_there:
 		omen.call()
 
 
@@ -465,4 +537,5 @@ func _steps_on_roof() -> void:
 func _tv_stops() -> void:
 	radar.quiet = 1.0
 	await game.wait(3.5)
-	radar.quiet = 0.0
+	if not is_there:
+		radar.quiet = 0.0
