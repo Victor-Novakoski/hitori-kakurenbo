@@ -34,3 +34,11 @@ a porta destrancada), e valeu a proposta: você acorda no quarto, com a porta j�
 - Feito em 29/12/2026, com a escolha dele: `assets/steps/`, fontes em `assets/steps/origem.md`. Não
   achamos passo descalço em tatame nem meia em azulejo: o dela no tatame é carpete com molhado, e o
   de quem joga no azulejo é chinelo.
+
+## Parte 4. Esconderijo e sustos (a fazer; pedido em 29/12/2026)
+- **Só armários para se esconder.** Decidido pelo victor: não faz sentido se esconder na banheira,
+  que é onde ela está. Sai `TubSpot` de esconderijo; a banheira do ritual e do labirinto fica.
+- **Faltou susto.** Ele jogou e só sentiu a agonia dos passos e de não a ver. A ideia dele: ela
+  aparecer no canto, como vulto, ou simplesmente estar lá. Falta desenhar e ele aprovar.
+- Já existem vultos (`_glimpses` em `scripts/rounds/hunt.gd`, até 2 por rodada), e ele não notou
+  nenhum. Primeiro descobrir por quê; só depois criar aparições novas.
