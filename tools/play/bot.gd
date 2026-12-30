@@ -37,6 +37,15 @@ func check(ok: bool, what: String) -> void:
 		failures.append("%s  (%s)" % [what, where])
 
 
+## Conta daqui em diante quantas vezes [param sound] toca num ponto da casa: [vezes].
+func count_plays(sound: AudioStream) -> Array[int]:
+	var count: Array[int] = [0]
+	game.child_entered_tree.connect(func(node: Node) -> void:
+		if node is AudioStreamPlayer3D and node.stream == sound:
+			count[0] += 1)
+	return count
+
+
 func secs(seconds: float) -> void:
 	await tree.create_timer(seconds, true, true).timeout
 
@@ -143,12 +152,15 @@ func through_rooms(photos := true) -> void:
 	var rooms := part.rooms
 	var seen: Array[String] = [rooms.current.name]
 	check(not game.house.visible and game.house.changed, "só o cômodo avulso está à vista")
+	var laughs := count_plays(LaughSounds.behind_door())
 	await secs(0.3)
 	if photos:
 		await shot("fechado")
 	while game.step == "labirinto" and rooms.count < ShuffledRooms.LAST:
 		await until(func() -> bool: return not rooms._is_moving and rooms._spots_of != null, 8.0, "as portas responderem")
 		var here := rooms._room_of_player()
+		if here.number == 4 and not rooms.closed_doors(here).is_empty():
+			await until(func() -> bool: return part.has_laughed, 4.0, "a risada atrás da porta")
 		check(here.node.get_children().all(func(item: Node) -> bool: return not item.name.begins_with("Yard") and not item.name.begins_with("Street")), "o quintal não entra em %s" % here.name)
 		var doors := here.doors.filter(func(door: ShuffledRooms.Door) -> bool: return door != rooms.way and not (rooms.beyond == here and door == here.entry))
 		if doors.is_empty():
@@ -208,6 +220,7 @@ func through_rooms(photos := true) -> void:
 			await shot("banho")
 	await until(func() -> bool: return not is_instance_valid(rooms) or rooms.is_queued_for_deletion() or game.house.visible, 25.0, "a casa voltar")
 	check(game.house.visible and not game.house.changed, "a casa voltou")
+	check(laughs[0] == 1, "uma risada só no labirinto: %d" % laughs[0])
 	check(game.house.room_at(game.player.global_position) == "bath", "quem joga continua no banho")
 	await secs(1.2)
 

@@ -89,6 +89,11 @@ Decidido em 28/12/2026: o jogo é só com texto e som.
   frase começa a se escrever sozinha, na letra dela.
 - **Fórum:** "digitando...", pausa, a mensagem apagada e outra no lugar.
 - O medo vem do som: chiado, madeira, água, respiração, silêncio.
+- **A exceção: três risadas de criança** (29/12/2026, ideia do victor, que escolheu as gravações).
+  Uma vez cada, sem palavra, e ninguém comenta: na tela preta de abril de 2007, vocês brincando;
+  atrás de uma porta do labirinto, no cômodo com o seu nome, e quem abre não acha ninguém; e o
+  riso preso, longe, antes do silêncio do susto ao lado (rodada 3, só para quem não trocou de
+  papel). Nunca quando ela acha você: ela se diverte, não é vilã. `scripts/sound/laughs.gd`.
 
 Se um dia houver voz, no máximo sussurros curtos. Opção vista:
 [VOICEVOX](https://voicevox.hiroshiba.jp/term/), grátis, roda no Linux, pede

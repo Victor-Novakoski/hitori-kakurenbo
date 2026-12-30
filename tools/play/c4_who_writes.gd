@@ -33,10 +33,12 @@ func _night_2007() -> void:
 	# O boneco ainda está atrás da cadeira, e a tela já é preta: o estado do capítulo 4.
 	var before := _house_state()
 	var chosen := game.flags.duplicate(true)
+	var laughs := count_plays(LaughSounds.together())
 	await until(func() -> bool: return game.step == "quarto", 20.0, "a noite de 2007 começar")
 	var past: Past = _part(Past)
 	var sister: Sister = _part(Sister)
 	await secs(3.5)
+	check(laughs[0] == 1, "vocês riem antes de abrir os olhos: %d" % laughs[0])
 	check(game.player.camera.position.y < 1.2, "os olhos são de criança")
 	check(game.house.is_visible_in_tree(), "a casa continua à vista em 2007")
 	_check_place(sister, "kids_room")

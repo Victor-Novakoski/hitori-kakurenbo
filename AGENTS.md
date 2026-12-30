@@ -38,8 +38,8 @@ Siga também `~/projects/AGENTS.md`.
   `--shots=<pasta>`, tira fotos: olhe as imagens, o teste não enxerga.
   Com janela, `--fixed-fps 60` também acelera as fotos.
   Tempo de quadro das cenas (até 10 ms): some `--measure`, um ramo e uma cópia por vez.
-- Sons são gerados por código (`scripts/sfx.gd` e `scripts/sound/`), menos os passos, que são
-  gravações CC0 em `assets/steps/` (origem e licença em `origem.md`, ali). Som novo entra no
+- Sons são gerados por código (`scripts/sfx.gd` e `scripts/sound/`), menos passos e risadas, que são
+  gravações CC0 em `assets/steps/` e `assets/laughs/` (origem e licença em `origem.md`, ali). Som novo entra no
   catálogo de `tools/sound_report.gd` e em `_warm()` de `scripts/sound/ambience.gd`; confira com
   `godot --headless --path . --script tools/sound_report.gd -- <pasta>`.
 - Exportar: `mkdir -p build/linux && godot --headless --path . --export-release Linux`

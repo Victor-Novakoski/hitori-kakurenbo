@@ -89,6 +89,9 @@ func _beside_you() -> void:
 	game.must_stay_hidden = true
 	game.flags.hideouts.append(String(spot.name))
 	await stay_far(9.0)
+	# De onde ela está, longe. É o último som antes do silêncio.
+	game.play_at(LaughSounds.held(), at + Vector3.UP, 0.0, 6.0)
+	await stay_far(4.5)
 	var fade := create_tween().set_parallel()
 	fade.tween_property(radar, "quiet", 1.0, 9.0)
 	fade.tween_property(game.drone, "volume_db", -70.0, 9.0)

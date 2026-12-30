@@ -68,6 +68,8 @@ func _bedroom() -> void:
 	var spool := _past.put("spool", game.house.at("kids_desk", Vector3(0.0, 0.701, 0.05)), game.house.facing("kids_desk"))
 	_look_around()
 	game.show_center("abril de 2007")
+	# Acaba quando os olhos abrem: ninguém ri na frente de quem joga.
+	game.play_at(LaughSounds.together(), game.player.camera.global_position, -10.0)
 	await game.wait(3.5)
 	game.show_center("")
 	game.step = "quarto"

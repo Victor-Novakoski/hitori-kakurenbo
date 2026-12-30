@@ -201,6 +201,19 @@ func _room_of_player() -> Room:
 	return beyond if beyond != null and _depth() > 0.0 else current
 
 
+## O cômodo em que o jogador já entrou e está, ou null enquanto uma porta corre.
+func current_room() -> Room:
+	if current == null or _is_moving:
+		return null
+	var here := _room_of_player()
+	return here if here.was_entered else null
+
+
+## As portas de [param room] que estão fechadas agora.
+func closed_doors(room: Room) -> Array[Door]:
+	return room.doors.filter(func(door: Door) -> bool: return door != way and not (beyond == room and door == room.entry))
+
+
 func _show_spots(room: Room) -> void:
 	_drop_spots()
 	_spots_of = room

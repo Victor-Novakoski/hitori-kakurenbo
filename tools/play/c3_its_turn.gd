@@ -40,12 +40,14 @@ var _unseen: Array[Marker3D] = []
 
 func play() -> void:
 	_watch_her()
+	var laughs := count_plays(LaughSounds.held())
 	if plan.get("flags", {}).get("round", 1) == 1:
 		await _first_round()
 		await _changing_house()
 	await _until_round_starts()
 	for number in range(maxi(game.flags.round, 2), 4):
 		await _hunt_round(number)
+	check(laughs[0] == int("susto" in _seen), "o riso preso só vem antes do susto ao lado: %d" % laughs[0])
 	for spot in game.hideouts.get_children():
 		check(spot.global_position.length() < 20.0, "esconderijo devolvido: " + spot.name)
 	check(game._spots.all(func(s: Dictionary) -> bool: return not s.id.begins_with("fresta_") and not s.id.begins_with("linha_")), "sem pontos esquecidos")

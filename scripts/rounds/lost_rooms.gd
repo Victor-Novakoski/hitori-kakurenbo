@@ -14,7 +14,10 @@ const PATIENCE := 14.0
 const SCROLL := "居"
 
 var rooms: ShuffledRooms
+var has_laughed := false
+
 var _until_knock := PATIENCE
+var _until_laugh := 1.0
 
 
 func play() -> void:
@@ -46,6 +49,7 @@ func play() -> void:
 	game.set_mood(Game.Mood.MAZE)
 	while not (rooms.current.number == ShuffledRooms.LAST and rooms.current.was_entered):
 		_knock_for_who_waits(get_process_delta_time())
+		_laugh_once(get_process_delta_time())
 		await game.next_frame()
 	await _at_the_bath()
 
@@ -74,6 +78,23 @@ func _call_inside() -> void:
 				best = spot
 		await game.knock(best + Vector3.UP)
 		await game.wait(5.0)
+
+
+## Uma criança ri atrás de uma porta fechada, no cômodo com o nome de quem joga, ou no
+## seguinte para quem passou correndo. Quem abre não acha ninguém.
+func _laugh_once(delta: float) -> void:
+	var here := rooms.current_room()
+	if has_laughed or here == null or here.number not in [4, 5]:
+		return
+	var doors := rooms.closed_doors(here)
+	if doors.is_empty():
+		return
+	_until_laugh -= delta
+	if _until_laugh > 0.0:
+		return
+	has_laughed = true
+	_until_knock = PATIENCE
+	game.play_at(LaughSounds.behind_door(), here.to_world(doors.pick_random()) * Vector3(0.0, 1.0, 0.5), -9.0)
 
 
 func _knock_for_who_waits(delta: float) -> void:
