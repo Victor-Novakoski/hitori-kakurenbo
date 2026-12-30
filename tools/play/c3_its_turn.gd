@@ -15,6 +15,7 @@ const BRANCHES := {
 	"r2_sem_sal": {"flags": {"round": 2}, "style": "dry", "found": true},
 	"r2_sal": {"flags": {"round": 2}, "style": "salt", "found": false},
 	"r2_solta_cedo": {"flags": {"round": 2}, "style": "early", "found": true},
+	"r2_sai_cedo": {"flags": {"round": 2}, "style": "leaves", "found": true},
 	"r2_no_aberto": {"flags": {"round": 2}, "style": "open", "found": true},
 	"r2_trocado": {"flags": {"round": 2, "swapped": true}, "blind": true, "found": true},
 	"r2_espia_cedo": {"flags": {"round": 2, "swapped": true}, "peeks_early": true, "found": true},
@@ -135,8 +136,13 @@ func _changing_house() -> void:
 		await tap(KEY_E)
 		await secs(0.3)
 	await secs(0.3)
+	if plan.get("hide", true):
+		check(game.step == "mudar" and "Ela não me achou" in game._thought.text, "quem sai sabe que passou: " + game._thought.text)
+		await secs(5.0)
+		check(game.step == "mudar" and game.room_light > 0.0, "a casa espera antes de mudar")
 	if game.step == "mudar":
-		await route(game.house.at("tv_room"))
+		await route(game.house.at("guest_room"))
+	await until(func() -> bool: return game.step == "labirinto", 25.0, "os cômodos trocarem")
 	await through_rooms()
 	check(game.doll._arm_left.visible == game.flags.swapped, "o braço só fica para quem se escondeu")
 
@@ -236,6 +242,9 @@ func _react(hunt: Hunt) -> void:
 				check(not game.doll.visible and hunt.radar.wanted_level() < before, "longe dele a TV sossega")
 		"contando", "longe", "ultima_espera":
 			await _choose_place(hunt)
+		"vindo":
+			if plan.get("style", "") == "leaves" and game.player.is_hidden:
+				await _leave_while_she_comes()
 		"na_porta":
 			await _at_the_door(hunt)
 		"achado":
@@ -295,6 +304,16 @@ func _choose_place(hunt: Hunt) -> void:
 	await tap(KEY_E)
 	await secs(0.2)
 	check(game.player.is_hidden, "escondeu-se em " + spot.name)
+
+
+## Com ela a caminho, o primeiro [E] só avisa. O segundo sai, e ela o acha.
+func _leave_while_she_comes() -> void:
+	check(not game.leave_warning.is_empty(), "o aviso espera quem quer sair")
+	await tap(KEY_E)
+	check(game.player.is_hidden and "Ela está vindo" in game._thought.text, "o primeiro [E] avisa")
+	await secs(0.5)
+	await tap(KEY_E)
+	check(not game.player.is_hidden, "o segundo [E] sai")
 
 
 ## Quem sai e a encontra ali olha um instante, desvia o olhar, e ela não está mais.

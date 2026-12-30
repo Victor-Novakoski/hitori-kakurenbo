@@ -10,6 +10,12 @@ const BRIGHTNESS: Array[float] = [1.7, 1.7, 1.7, 1.5, 1.4, 1.3, 1.4, 0.9, 1.6]
 const INK := Color(0.16, 0.02, 0.015, 0.95)
 ## Segundos parado até baterem numa porta.
 const PATIENCE := 14.0
+## Quem se escondeu sai e a casa fica quieta: ele passou. Os cômodos só trocam depois deste
+## tempo, em segundos, e com ele a esta distância do armário, em metros.
+const RELIEF := 7.0
+const RELIEF_AWAY := 3.0
+## Quem não sai de perto do armário não espera para sempre.
+const RELIEF_LIMIT := 20.0
 ## O rolo do tokonoma: antes "esperar"; depois que a casa muda, "estar aqui".
 const SCROLL := "居"
 
@@ -24,6 +30,8 @@ func play() -> void:
 	game.step = "mudar"
 	# Só as batidas chamam.
 	game.set_notes("")
+	if not game.flags.swapped:
+		await _relief()
 	_call_inside()
 	var start := ""
 	while start == "":
@@ -64,6 +72,18 @@ static func leave_signs(of: Game) -> void:
 	(of.house.get_node("ScrollInk") as Label3D).text = SCROLL
 	of.add_note("rolo", of.house.get_node("ScrollInk").global_position, "Olhar", "Não é mais \"esperar\".\nAgora está escrito \"estar aqui\".")
 	(of.house.get_node("ToiletSlippers") as Node3D).rotation.y = PI / 2.0 + 0.04
+
+
+## Sem isto, a luz falha no instante em que ele sai, e parece que ela o achou.
+func _relief() -> void:
+	while game.player.is_hidden:
+		await game.next_frame()
+	var closet := game.player.global_position
+	game.think("Acabou.\nEla não me achou.", 4.5)
+	var time := 0.0
+	while time < RELIEF or (time < RELIEF_LIMIT and game.player.global_position.distance_to(closet) < RELIEF_AWAY):
+		time += get_process_delta_time()
+		await game.next_frame()
 
 
 ## Batidas no cômodo mais perto, para quem está na varanda ou onde os cômodos não trocam.

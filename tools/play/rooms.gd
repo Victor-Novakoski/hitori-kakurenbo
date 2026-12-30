@@ -92,7 +92,8 @@ func _pass_through() -> void:
 		await part.play()
 		state.done = true
 	run.call()
-	await secs(0.1)
+	# Quem fica parado também acaba lá, depois do respiro.
+	await until(func() -> bool: return game.step == "labirinto", LostRooms.RELIEF_LIMIT + 2.0, "o respiro acabar")
 	await through_rooms()
 	await until(func() -> bool: return state.done, 5.0, "o trecho acabar")
 	check(game.doll._arm_left.visible == game.flags.swapped, "o braço só fica para quem se escondeu")

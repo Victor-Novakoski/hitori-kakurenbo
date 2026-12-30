@@ -40,6 +40,8 @@ var _sealed: Array[Marker3D] = []
 var _threads: Array[Node3D] = []
 var _omens: Array[Callable] = [_knocks_far, _steps_on_roof, _tv_stops]
 var _told_old_place := false
+## Já se sabe que, sem água, ser achado troca os papéis.
+var _told_dry := false
 var _resting := false
 ## Se ela já fingiu ir embora nesta rodada.
 var _teased := false
@@ -52,6 +54,7 @@ var _seen_lately := false
 
 
 func _exit_tree() -> void:
+	game.leave_warning = ""
 	_open_all()
 
 
@@ -185,6 +188,7 @@ func has_hidden_in(spot: Marker3D) -> bool:
 
 func _visit(kind: Visit) -> bool:
 	game.step = "vindo"
+	game.leave_warning = "Ela está vindo.\nSe eu sair agora, ela me ouve."
 	match kind:
 		Visit.TURNS_BACK:
 			await _walk(game.house.on_way(front_of(haunt)), 8.0, 0.6)
@@ -209,6 +213,7 @@ func _visit(kind: Visit) -> bool:
 		target = game.hideout
 		await _walk(_arrival(target), 2.5)
 	var goes_on := true
+	game.leave_warning = ""
 	if has_hidden_in(target):
 		goes_on = await _at_your_door()
 	else:
@@ -308,6 +313,9 @@ func _at_your_door() -> bool:
 		at = sides[1]
 	game.say("")
 	game.must_stay_hidden = false
+	if water.gulps == 0 and not _told_dry:
+		_told_dry = true
+		game.think("Era o último gole.\nSe ela me achar agora, quem procura sou eu.", 5.0)
 	return true
 
 
@@ -331,6 +339,7 @@ func _driven_off() -> void:
 ## e isto devolve true.
 func caught() -> bool:
 	finds += 1
+	game.leave_warning = ""
 	game.step = "achado"
 	game.must_stay_hidden = true
 	if water.gulps == 0:
@@ -364,7 +373,8 @@ func caught() -> bool:
 	game.doll.vanish()
 	game.set_mood(Game.Mood.DARK)
 	game.say("mais uma vez.")
-	game.think("O copo virou. Não sobrou água.", 4.5)
+	_told_dry = true
+	game.think("O copo virou. Não sobrou água.\nSe ela me achar de novo, quem procura sou eu.", 6.0)
 	at = game.house.on_way(game.player.global_position)
 	await game.wait(3.0)
 	game.say("")

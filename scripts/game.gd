@@ -111,6 +111,8 @@ var seated := false
 var can_hide := false
 ## Se sair do esconderijo está proibido agora ("Ainda não.").
 var must_stay_hidden := false
+## O que se pensa na primeira tentativa de sair do esconderijo; só a segunda sai. Vazio, sai logo.
+var leave_warning := ""
 ## Onde o jogador se escondeu por último, ou null.
 var hideout: Marker3D
 ## Se o jogador tem a lanterna do celular e pode ligá-la com [F].
@@ -564,6 +566,10 @@ func hide_in(spot: Marker3D) -> void:
 func leave_hideout() -> void:
 	if must_stay_hidden:
 		think("Ainda não.", 1.5)
+		return
+	if not leave_warning.is_empty():
+		think(leave_warning, 3.5)
+		leave_warning = ""
 		return
 	player.leave_hideout()
 	_low_pass.cutoff_hz = 18000.0
