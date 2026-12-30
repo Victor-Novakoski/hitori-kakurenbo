@@ -24,8 +24,8 @@ Ninguém fala no jogo: a história vem do texto, do som e da própria casa.
 **Windows:** baixe o zip em
 [Releases](https://github.com/Victor-Novakoski/hitori-kakurenbo/releases/latest),
 extraia numa pasta e abra `Hitori Kakurenbo.exe`. O Windows pode mostrar um aviso,
-porque o jogo não tem assinatura paga. Esta versão foi exportada no Linux e ainda
-não foi testada num Windows de verdade: se algo falhar, abra uma
+porque o jogo não tem assinatura paga. Já foi aberto num Windows de verdade, mas ainda
+não jogado até o fim nele: se algo falhar, abra uma
 [issue](https://github.com/Victor-Novakoski/hitori-kakurenbo/issues).
 
 **Pelo código**, com o [Godot 4.8](https://godotengine.org/) instalado:

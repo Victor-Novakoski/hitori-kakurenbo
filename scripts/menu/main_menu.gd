@@ -3,8 +3,8 @@ extends Node3D
 ## A tela inicial: a casa parada, vista do jardim, e a lista. É a primeira cena;
 ## com --chapter ou --continue, passa direto para o jogo.
 
-## Título provisório. Só existe aqui: vale para o menu e para a janela.
-const TITLE := "Mou ii kai?"
+## Título do jogo. Só existe aqui: vale para o menu e para a janela.
+const TITLE := "Hitori Kakurenbo"
 const GAME := "res://scenes/game.tscn"
 ## Capítulo do encerramento, em Game.CHAPTERS.
 const ENDING_CHAPTER := 6

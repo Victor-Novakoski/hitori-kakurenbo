@@ -65,7 +65,7 @@ Depois do primeiro final, o menu deixa recomeçar do capítulo 6 e mostra "Finai
 vistos e uma pista para cada um que falta.
 **[proposta]** Ela se chama Akari. O nome nunca é dito: só dá para montar com as
 páginas do diário. O nome de quem joga é o digitado.
-**[proposta]** Título provisório: *Mou ii kai?*
+Título: *Hitori Kakurenbo* (o provisório era *Mou ii kai?*).
 
 ## Arquitetura
 - `scripts/game.gd` e `scenes/game.tscn`: o núcleo. Jogador, casa, boneco, terminal,
